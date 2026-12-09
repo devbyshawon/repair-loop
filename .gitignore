@@ -27,3 +27,4 @@ npm-debug.log*
 coverage/
 
 svg/
+.inventory-test-tokens.json

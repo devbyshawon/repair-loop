@@ -55,6 +55,19 @@ const userSchema = new mongoose.Schema(
             required: true,
         },
 
+        staffRole: {
+    type: String,
+    enum: [
+        "Inventory Officer",
+        "Repair Centre Manager",
+        "Technician",
+        "Delivery Staff",
+    ],
+    required: function () {
+        return this.role === "Staff";
+    },
+},
+
         isEmailVerified: {
             type: Boolean,
             default: false,
