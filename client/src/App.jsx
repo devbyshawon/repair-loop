@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
 import CustomerDashboard from "./pages/CustomerDashboard";
+import InventoryPage from "./pages/InventoryPage";
 import { VerifyEmailPage, VerificationPendingPage, 
     VerificationExpiredPage, VerificationSuccessPage, } from "./pages/auth/VerifyEmailPage.jsx";
 import { ForgotPasswordPage, ResetEmailSentPage, ResetPasswordPage, 
@@ -65,6 +66,8 @@ function App() {
                     element={<ResetPasswordExpiredPage />}
                 />
 
+                {/* F2: Inventory */}
+                <Route path="/inventory" element={<InventoryPage />} />
                 {/* Default route */}
                 <Route path="/" element={<Navigate to="/login" replace />} />
 
