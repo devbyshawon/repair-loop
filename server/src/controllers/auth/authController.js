@@ -1,12 +1,12 @@
 const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 
-const User = require("../models/User");
-const sendEmail = require("../services/emailService");
-const generateVerificationToken = require("../utils/generateVerificationToken");
+const User = require("../../models/User");
+const sendEmail = require("../../services/emailService");
+const generateVerificationToken = require("../../utils/generateVerificationToken");
 
 const jwt = require("jsonwebtoken");
-const googleClient = require("../utils/googleClient");
+const googleClient = require("../../utils/googleClient");
 
 const isValidEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -243,6 +243,7 @@ const registerCustomer = async (req, res, next) => {
             email: newUser.email,
             role: newUser.role,
             isEmailVerified: newUser.isEmailVerified,
+            emailVerificationLastSentAt: new Date(),
             },
         });
     }
@@ -275,19 +276,47 @@ const registerCustomer = async (req, res, next) => {
     }
 };
 
-
 const registerWithGoogle = async (req, res, next) => {
     try {
-        const { credential, acceptedTerms } = req.body;
-        if (!credential) {
+        const { code, acceptedTerms } = req.body;
+
+        if (!code) {
             return res.status(400).json({
                 success: false,
-                message: "Google credential is required.",
+                message: "Google authorization code is required.",
             });
         }
 
+        // Validate Google's popup-flow CSRF protection header.
+        if (
+            req.get("X-Requested-With") !== "XmlHttpRequest"
+        ) {
+            return res.status(403).json({
+                success: false,
+                message: "Invalid Google authentication request.",
+            });
+        }
+
+        if (acceptedTerms !== true) {
+            return res.status(400).json({
+                success: false,
+                message: "You must accept the Terms and Conditions.",
+            });
+        }
+
+        // Exchange authorization code for Google tokens.
+        const { tokens } = await googleClient.getToken(code);
+
+        if (!tokens.id_token) {
+            return res.status(401).json({
+                success: false,
+                message: "Google did not return a valid ID token.",
+            });
+        }
+
+        // Verify the Google ID token.
         const ticket = await googleClient.verifyIdToken({
-            idToken: credential,
+            idToken: tokens.id_token,
             audience: process.env.GOOGLE_CLIENT_ID,
         });
 
@@ -316,16 +345,11 @@ const registerWithGoogle = async (req, res, next) => {
             });
         }
 
-        if (acceptedTerms !== true) {
-            return res.status(400).json({
-                success: false,
-                message: "You must accept the Terms and Conditions.",
-            });
-        }
-
         let user = await User.findOne({ googleId });
+
         if (!user) {
             const existingUser = await User.findOne({ email });
+
             if (existingUser) {
                 return res.status(409).json({
                     success: false,
@@ -380,25 +404,197 @@ const registerWithGoogle = async (req, res, next) => {
         });
 
     } catch (error) {
-        if (error.code === 11000) {
-            return res.status(409).json({
-                success: false,
-                message: "This Google account or email is already registered.",
-            });
-        }
+        console.error("Google registration error:", error);
 
-        if (
-            error.message?.includes("Token used too early") ||
-            error.message?.includes("Invalid token")
-        ) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid or expired Google credential.",
-            });
-        }
-
-        next(error);
+        return next(error);
     }
 };
 
-module.exports = { registerCustomer, registerWithGoogle, };
+const loginCustomer = async (req, res, next) => {
+    try {
+        const { email, password } = req.body;
+        if (!email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and password are required.",
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        if (!isValidEmail(normalizedEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid email address.",
+            });
+        }
+
+        const user = await User.findOne({ email: normalizedEmail, }).select("+password");
+        if (!user || user.authProvider !== "local" || !user.password) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password.",
+            });
+        }
+
+        const isPasswordCorrect = await bcrypt.compare(password, user.password);
+        if (!isPasswordCorrect) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password.",
+            });
+        }
+
+        if (user.role !== "Customer") {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to access customer login.",
+            });
+        }
+
+        if (!user.isEmailVerified) {
+            return res.status(403).json({
+                success: false,
+                message: "Please verify your email before logging in.",
+                emailVerified: false,
+            });
+        }
+
+        const token = jwt.sign(
+            {
+                id: user._id,
+                role: user.role,
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Login successful.",
+            token,
+            user: {
+                id: user._id,
+                fullName: user.fullName,
+                email: user.email,
+                phone: user.phone,
+                role: user.role,
+                isEmailVerified: user.isEmailVerified,
+                authProvider: user.authProvider,
+            },
+        });
+
+    } catch (error) {
+        console.error("Customer login error:", error);
+        return next(error);
+    }
+};
+
+const loginWithGoogle = async (req, res, next) => {
+    try {
+        const { code } = req.body;
+
+        if (!code) {
+            return res.status(400).json({
+                success: false,
+                message: "Google authorization code is required.",
+            });
+        }
+
+        // Validate Google's popup-flow CSRF protection header.
+        if (req.get("X-Requested-With") !== "XmlHttpRequest") {
+            return res.status(403).json({
+                success: false,
+                message: "Invalid Google authentication request.",
+            });
+        }
+
+        // Exchange authorization code for Google tokens.
+        const { tokens } = await googleClient.getToken(code);
+
+        if (!tokens.id_token) {
+            return res.status(401).json({
+                success: false,
+                message: "Google did not return a valid ID token.",
+            });
+        }
+
+        // Verify Google ID token.
+        const ticket = await googleClient.verifyIdToken({
+            idToken: tokens.id_token,
+            audience: process.env.GOOGLE_CLIENT_ID,
+        });
+
+        const payload = ticket.getPayload();
+
+        if (
+            !payload ||
+            !payload.sub ||
+            !payload.email ||
+            payload.email_verified !== true
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Google account information could not be verified.",
+            });
+        }
+
+        const user = await User.findOne({
+            googleId: payload.sub,
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "No RepairLoop account found. Please register first.",
+            });
+        }
+
+        if (user.authProvider !== "google") {
+            return res.status(401).json({
+                success: false,
+                message: "Please sign in using your registered login method.",
+            });
+        }
+
+        if (user.role !== "Customer") {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to access customer login.",
+            });
+        }
+
+        const token = jwt.sign(
+            {
+                id: user._id,
+                role: user.role,
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Google login successful.",
+            token,
+            user: {
+                id: user._id,
+                fullName: user.fullName,
+                email: user.email,
+                phone: user.phone,
+                role: user.role,
+                isEmailVerified: user.isEmailVerified,
+                authProvider: user.authProvider,
+            },
+        });
+
+    } catch (error) {
+        console.error("Google login error:", error);
+        return next(error);
+    }
+};
+
+module.exports = { registerCustomer, registerWithGoogle, loginCustomer, loginWithGoogle };

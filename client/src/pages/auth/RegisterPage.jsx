@@ -1,13 +1,42 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import AuthBranding from "../../components/auth/AuthBranding";
 import { registerCustomer, googleRegister } from "../../services/authService";
-import { GoogleLogin } from "@react-oauth/google";
 
 import bangladeshFlag from "../../assets/icons/bangladesh.svg";
+import googleIcon from "../../assets/icons/google.svg"
 
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
+const PasswordVisibilityIcon = ({ visible }) => {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            {visible ? (
+                <>
+                    <path d="M3 3L21 21" />
+                    <path d="M10.58 10.59a2 2 0 0 0 2.83 2.83" />
+                    <path d="M9.88 5.09A10.94 10.94 0 0 1 12 4.9c5 0 8.27 4.11 9.5 7.1a11.8 11.8 0 0 1-2.04 3.06" />
+                    <path d="M6.61 6.61A12.2 12.2 0 0 0 2.5 12c1.23 2.99 4.5 7.1 9.5 7.1a10.9 10.9 0 0 0 4.02-.76" />
+                </>
+            ) : (
+                <>
+                    <path d="M2.5 12s3.27-7.1 9.5-7.1 9.5 7.1 9.5 7.1-3.27 7.1-9.5 7.1S2.5 12 2.5 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                </>
+            )}
+        </svg>
+    );
+};
 
 const RegisterPage = () => {
     const [formData, setFormData] = useState({
@@ -25,6 +54,7 @@ const RegisterPage = () => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [serverMessage, setServerMessage] = useState("");
     const [messageType, setMessageType] = useState("");
+    const navigate = useNavigate();
 
     const handleChange = (event) => {
         const { name, value, checked, type } = event.target;
@@ -145,14 +175,7 @@ const RegisterPage = () => {
 
             const response = await registerCustomer(registrationData);
 
-            if (response.success && response.emailSent) {
-                setMessageType("success");
-
-                setServerMessage(
-                    "Your account has been created successfully! " +
-                    "Please check your email to verify your account."
-                );
-
+            if (response.success) {
                 setFormData({
                     fullName: "",
                     email: "",
@@ -162,25 +185,18 @@ const RegisterPage = () => {
                     acceptedTerms: false,
                 });
 
-            } else if (response.success && !response.emailSent) {
-                setMessageType("warning");
-
-                setServerMessage(
-                    "Your account was created, but we couldn't send the " +
-                    "verification email. Please try requesting a new " +
-                    "verification email later."
-                );
-
-                setFormData({
-                    fullName: "",
-                    email: "",
-                    phone: "",
-                    password: "",
-                    confirmPassword: "",
-                    acceptedTerms: false,
+                navigate("/verification-pending", {
+                    state: {
+                        email: registrationData.email,
+                        emailSent: response.emailSent,
+                    },
                 });
+            } else {
+                setMessageType("error");
+                setServerMessage(
+                    response.message || "Registration failed. Please try again."
+                );
             }
-
         } catch (error) {
             const responseData = error.response?.data;
 
@@ -196,37 +212,38 @@ const RegisterPage = () => {
         }
     };
 
-    const handleGoogleRegistration = async (credentialResponse) => {
+    
+    const handleGoogleRegistration = async (codeResponse) => {
         if (!formData.acceptedTerms) {
             setErrors((previous) => ({
                 ...previous,
                 acceptedTerms: "Please accept the Terms and Conditions.",
             }));
+            return;
+        }
 
+        if (codeResponse.error || !codeResponse.code) {
             setMessageType("error");
             setServerMessage(
-                "Please accept the Terms and Conditions first."
+                "Google authentication failed. Please try again."
             );
-
             return;
         }
 
         setServerMessage("");
         setMessageType("");
+        setIsSubmitting(true);
 
         try {
-            if (!credentialResponse.credential) {
-                throw new Error("Google did not return an ID token.");
-            }
-
-            setIsSubmitting(true);
-
             const response = await googleRegister(
-                credentialResponse.credential,
+                codeResponse.code,
                 formData.acceptedTerms
             );
 
-            localStorage.setItem("repairloopToken", response.token);
+            localStorage.setItem(
+                "repairloopToken",
+                response.token
+            );
 
             localStorage.setItem(
                 "repairloopUser",
@@ -250,11 +267,66 @@ const RegisterPage = () => {
         }
     };
 
+    
+    const startGoogleRegistration = () => {
+        if (!formData.acceptedTerms) {
+            setErrors((previous) => ({
+                ...previous,
+                acceptedTerms: "Please accept the Terms and Conditions.",
+            }));
+
+            setServerMessage("");
+            setMessageType("");
+            return;
+        }
+
+        if (!window.google?.accounts?.oauth2) {
+            setMessageType("error");
+            setServerMessage(
+                "Google authentication is not loaded. Please refresh."
+            );
+            return;
+        }
+
+        const codeClient = window.google.accounts.oauth2.initCodeClient({
+            client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+
+            scope: "openid email profile",
+
+            ux_mode: "popup",
+
+            select_account: true,
+
+            callback: handleGoogleRegistration,
+
+            error_callback: (error) => {
+                setMessageType("error");
+                setServerMessage(
+                    error.type === "popup_closed"
+                        ? "Google sign-in was cancelled."
+                        : "Unable to open Google sign-in. Please try again."
+                );
+            },
+        });
+
+        codeClient.requestCode();
+    };
+
     return (
         <div className="auth-page">
 
             {/* LEFT BRANDING PANEL */}
-            <AuthBranding />
+            <AuthBranding
+                title={<>Welcome to<br />RepairLoop</>}
+                description={
+                    <>
+                        Your trusted platform for reliable<br />
+                        repair services and seamless<br />
+                        service management.
+                    </>
+                }
+                footer="Repair services, made simpler."
+            />
 
             {/* RIGHT REGISTRATION AREA */}
             <main className="auth-main">
@@ -271,22 +343,24 @@ const RegisterPage = () => {
                     </p>
 
                     {/* GOOGLE REGISTRATION */}
-                    <div className="auth-google-button">
-                        <GoogleLogin
-                            onSuccess={handleGoogleRegistration}
-                            onError={() => {
-                                setMessageType("error");
-                                setServerMessage(
-                                    "Google authentication failed."
-                                );
-                            }}
-                            text="continue_with"
-                            theme="outline"
-                            size="large"
-                            shape="rectangular"
-                            width="600"
+
+                    
+                    <button
+                        type="button"
+                        className="auth-google-button"
+                        onClick={startGoogleRegistration}
+                        disabled={isSubmitting}
+                    >
+                        <img
+                            src={googleIcon}
+                            alt="Google"
+                            className="auth-google-logo"
                         />
-                    </div>
+
+                        <span className="auth-google-text">
+                            Continue with Google
+                        </span>
+                    </button>
 
                     {/* EMAIL DIVIDER */}
                     <div className="auth-divider">
@@ -453,11 +527,7 @@ const RegisterPage = () => {
                                         showPassword ? "Hide password" : "Show password"
                                     }
                                 >
-                                    {showPassword ? (
-                                        <VisibilityOff fontSize="small" />
-                                    ) : (
-                                        <Visibility fontSize="small" />
-                                    )}
+                                    <PasswordVisibilityIcon visible={showPassword} />
                                 </button>
 
                             </div>
@@ -513,9 +583,9 @@ const RegisterPage = () => {
                                     }
                                 >
                                     {showConfirmPassword ? (
-                                        <VisibilityOff fontSize="small" />
+                                        <PasswordVisibilityIcon visible={showPassword} />
                                     ) : (
-                                        <Visibility fontSize="small" />
+                                        <PasswordVisibilityIcon visible={showConfirmPassword} />
                                     )}
                                 </button>
 
@@ -564,7 +634,7 @@ const RegisterPage = () => {
                         {/* SERVER RESPONSE */}
                         {serverMessage && (
                             <div
-                                className={`auth-feedback auth-feedback--${messageType}`}
+                                className={`auth-feedback auth-feedback--register auth-feedback--${messageType}`}
                                 role="status"
                                 aria-live="polite"
                             >

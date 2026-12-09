@@ -1,8 +1,79 @@
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
 import RegisterPage from "./pages/auth/RegisterPage";
-import "./styles/auth.css";
+import LoginPage from "./pages/auth/LoginPage";
+import CustomerDashboard from "./pages/CustomerDashboard";
+import { VerifyEmailPage, VerificationPendingPage, 
+    VerificationExpiredPage, VerificationSuccessPage, } from "./pages/auth/VerifyEmailPage.jsx";
+import { ForgotPasswordPage, ResetEmailSentPage, ResetPasswordPage, 
+    PasswordResetSuccessPage, ResetPasswordExpiredPage, } from "./pages/auth/PasswordResetPages.jsx";
 
 function App() {
-    return <RegisterPage />;
+    return (
+        <BrowserRouter>
+            <Routes>
+
+                {/* AUTH-01: Registration */}
+                <Route path="/register" element={<RegisterPage />} />
+
+                {/* AUTH-02: Login */}
+                <Route path="/login" element={<LoginPage />} />
+
+                <Route
+                    path="/customer/dashboard"
+                    element={<CustomerDashboard />}
+                />
+
+                {/* AUTH-03: Email Verification */}
+                <Route path="/verify-email" element={<VerifyEmailPage />} />
+                <Route
+                    path="/verification-pending"
+                    element={<VerificationPendingPage />}
+                />
+                <Route
+                    path="/verification-expired"
+                    element={<VerificationExpiredPage />}
+                />
+                <Route
+                    path="/verification-success"
+                    element={<VerificationSuccessPage />}
+                />
+
+                {/* AUTH-04: Password Recovery */}
+                <Route
+                    path="/forgot-password"
+                    element={<ForgotPasswordPage />}
+                />
+
+                <Route
+                    path="/reset-email-sent"
+                    element={<ResetEmailSentPage />}
+                />
+
+                <Route
+                    path="/reset-password"
+                    element={<ResetPasswordPage />}
+                />
+
+                <Route
+                    path="/password-reset-success"
+                    element={<PasswordResetSuccessPage />}
+                />
+
+                <Route
+                    path="/reset-password-expired"
+                    element={<ResetPasswordExpiredPage />}
+                />
+
+                {/* Default route */}
+                <Route path="/" element={<Navigate to="/login" replace />} />
+
+                {/* Unknown route */}
+                <Route path="*" element={<Navigate to="/login" replace />} />
+
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;

@@ -30,6 +30,24 @@ const userSchema = new mongoose.Schema(
             select: false,
         },
 
+        passwordResetToken: {
+            type: String,
+            default: null,
+            select: false,
+        },
+
+        passwordResetExpires: {
+            type: Date,
+            default: null,
+            select: false,
+        },
+
+        passwordResetLastSentAt: {
+            type: Date,
+            default: null,
+            select: false,
+        },
+
         role: {
             type: String,
             enum: ["Customer", "Staff", "Admin"],
@@ -49,6 +67,12 @@ const userSchema = new mongoose.Schema(
         },
 
         emailVerificationExpires: {
+            type: Date,
+            default: null,
+            select: false,
+        },
+
+        emailVerificationLastSentAt: {
             type: Date,
             default: null,
             select: false,
