@@ -1,6 +1,6 @@
 const express = require("express");
 const cors = require("cors");
-
+const loanRequestRoutes = require("./routes/loanRequestRoutes");
 const authRoutes = require("./routes/authRoutes");
 const loanDeviceRoutes = require("./routes/loanDeviceRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
@@ -25,6 +25,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/loan-devices", loanDeviceRoutes);
+app.use("/api/loan-requests", loanRequestRoutes);
 
 app.use((req, res) => {
     res.status(404).json({
