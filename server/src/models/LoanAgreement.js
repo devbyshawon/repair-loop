@@ -147,7 +147,40 @@ const loanAgreementSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+        inspectionHistory: {
+      type: [
+        {
+          inspectedBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+          },
 
+          inspectedAt: {
+            type: Date,
+            required: true,
+          },
+
+          accepted: {
+            type: Boolean,
+            required: true,
+          },
+
+          condition: {
+            type: conditionRecordSchema,
+            required: true,
+          },
+
+          discrepancies: {
+            type: String,
+            trim: true,
+            maxlength: 2000,
+            default: "",
+          },
+        },
+      ],
+      default: [],
+    },
     closedAt: {
       type: Date,
       default: null,
