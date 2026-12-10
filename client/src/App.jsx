@@ -6,6 +6,7 @@ import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import InventoryPage from "./pages/InventoryPage";
+import PurchaseOrdersPage from "./pages/PurchaseOrdersPage";
 
 import {
     VerifyEmailPage,
@@ -90,6 +91,22 @@ function App() {
                             ]}
                         >
                             <InventoryPage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                {/* F6: Purchase Orders */}
+                <Route
+                    path="/purchase-orders"
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "Inventory Officer",
+                                "Manager",
+                                "Admin",
+                            ]}
+                        >
+                            <PurchaseOrdersPage />
                         </ProtectedRoute>
                     }
                 />
