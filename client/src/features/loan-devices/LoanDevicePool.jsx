@@ -15,7 +15,7 @@ import {
 
 const API_URL = "http://localhost:1660/api/loan-devices";
 
-function LoanDevicePool() {
+function LoanDevicePool({ onRequest }) {
   const [devices, setDevices] = useState([]);
   const [category, setCategory] = useState("");
   const [searchInput, setSearchInput] = useState("");
@@ -190,6 +190,13 @@ function LoanDevicePool() {
                         ? device.accessories.join(", ")
                         : "None listed"}
                     </Typography>
+                    <Button
+  variant="contained"
+  disabled={!onRequest}
+  onClick={() => onRequest?.(device)}
+>
+  {onRequest ? "Request device" : "Sign in to request"}
+</Button>
                   </Stack>
                 </CardContent>
               </Card>
