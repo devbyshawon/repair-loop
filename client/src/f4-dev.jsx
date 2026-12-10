@@ -9,7 +9,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-
+import MyLoanAgreements from "./features/loan-devices/MyLoanAgreements";
 import LoanDevelopmentLogin from "./dev/LoanDevelopmentLogin";
 import LoanDevicePool from "./features/loan-devices/LoanDevicePool";
 import LoanRequestDialog from "./features/loan-devices/LoanRequestDialog";
@@ -87,12 +87,19 @@ function LoanDevelopmentPage() {
             />
 
             {session && (
-              <MyLoanRequests
-                key={session.user.id}
-                token={session.token}
-                refreshKey={requestRefresh}
-              />
-            )}
+  <MyLoanRequests
+    key={session.user.id}
+    token={session.token}
+    refreshKey={requestRefresh}
+  />
+)}
+
+{session && (
+  <MyLoanAgreements
+    key={session.user.id}
+    token={session.token}
+  />
+)}
 
             {session && selectedDevice && (
               <LoanRequestDialog
