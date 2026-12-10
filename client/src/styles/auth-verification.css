@@ -1,67 +1,354 @@
-
-/* =========================================
-   AUTH-03: EMAIL VERIFICATION
-========================================= */
-
-/* Keep the original AUTH-01 / AUTH-02 card dimensions */
-
-.verification-card {
-    overflow: hidden;
-}
-
-/* Main content inside the existing card */
-
-.verification-content {
-    position: absolute;
-    top: 0;
-    left: 0;
-
-    width: 100%;
-    height: 100%;
-
-    padding: 38px 39px;
-
+/* Verification Pending */
+.verification-icon {
+    margin-top: 45px;
     display: flex;
-    flex-direction: column;
     align-items: center;
-
-    text-align: center;
-    overflow-y: auto;
+    justify-content: center;
+    position: relative;
+    margin-left: 259px;
 }
 
-/* Override the absolute positioning used by shared auth headings */
-
-.verification-content .auth-form-heading {
-    position: static;
-
+.verification-heading {
     width: 100%;
-    min-height: auto;
-
-    margin: 22px 0 10px;
-
+    margin: 35px 0 40px;
     color: var(--color-text-primary);
     font-family: 'Inter', sans-serif;
-    font-size: 25px;
+    font-size: 30px;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.25;
     text-align: center;
 }
 
-.verification-content .auth-form-description {
-    position: static;
-
+.verification-description {
     width: 100%;
-    min-height: auto;
-
-    margin: 0;
-
-    color: var(--color-text-secondary);
+    max-width: 470px;
+    text-align: center;
+    margin-left: 65px;
+    margin-top: -25px;
+    color: #777777;
     font-family: 'Inter', sans-serif;
     font-size: 14px;
     font-weight: 400;
     line-height: 22px;
+}
+
+.verification-email-box {
+    width: 100%;
+    max-width: 470px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 14px 16px;
+    margin: 0 0 18px 65px;
+    border: 1px solid #F0E7E1;
+    border-radius: 7px;
+    background: #FFF8F3;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.verification-email-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.verification-email-label img {
+    display: block;
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.verification-email-label span {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #4B102D;
+}
+
+.verification-email-box strong {
+    color: #4B102D;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.verification-instructions {
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+    margin-left: 0px;
+    color: #999999;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 0;
+    margin-top: 30px;
+}
+
+.verification-instructions strong {
+    font-weight: 500;
+}
+
+.verification-instructions p {
+    color: #777777;
+}
+
+.verification-instructions p strong {
+    color: #777777;
+    font-weight: 600;
+}
+
+.verification-resend-button {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: var(--color-text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    margin-top: 30px;
+    margin-bottom: 0;
+}
+
+.verification-back {
+    margin: 10px 0 20px;
+    color: #777777;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 18px;
+}
+
+.verification-back-button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.verification-back-button:hover {
+    text-decoration: underline;
+}
+
+.verification-back a {
+    color: var(--color-primary);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.verification-back a:hover {
+    text-decoration: underline;
+}
+
+/* Verification Success*/
+.verification--icon {
+    margin-top: 100px;;
+}
+
+.verification--heading {
+    margin: 35px 0 40px;
+    line-height: 1.50;
+}
+
+.verification--description {
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+    margin-left: 0px;
+    margin-top: 0px;
+    color: #777777;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 22px;
+}
+
+.verification-primary-button {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 50px;
+    padding: 0;
+    background: var(--color-primary);
+    border: none;
+    border-radius: 8px;
+    color: var(--color-text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.verification-primary-button:hover {
+    background: #F28D18;
+}
+
+.verification-primary-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Verification Expired */
+.verification-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    text-align: left;
+    margin-top: 25px;
+}
+
+.verification-field {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: start;
+}
+
+.verification-field label {
+    color: var(--color-text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.verification-field input {
+    width: 100%;
+    height: 48px;
+    box-sizing: border-box;
+    padding: 0 15px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    outline: none;
+    background: var(--color-white);
+    color: var(--color-text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.verification-field input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.verification-field input:focus {
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 2px rgba(255, 157, 40, 0.12);
+}
+
+.verification-field input[aria-invalid="true"] {
+    border-color: #dc3545;
+}
+
+.verification-field-error {
+    color: #dc3545;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    line-height: 16px;
+}
+
+.verification-button {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: var(--color-text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.verification-button:hover {
+    background: #F28F19;
+}
+
+.verification-button:active {
+    transform: scale(0.99);
+}
+
+.verification-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.verification-button--link {
+    box-sizing: border-box;
+    margin-top: 10px;
+}
+
+.verification---back {
+    margin: 22px 0 0;
+    color: var(--color-text-secondary);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 18px;
+}
+
+/* Feedback*/
+.verification-feedback {
+    width: 100%;
+
+    margin: 12px 0 0;
+    padding: 10px 12px;
+
+    border-radius: 7px;
+
+    font-size: 12px;
+    line-height: 18px;
     text-align: center;
 }
+
+.verification-feedback--success {
+    color: #176B43;
+    background: #EAF7F0;
+    border: 1px solid #C8EBD7;
+}
+
+.verification-feedback--warning {
+    color: #875B0A;
+    background: #FFF7E5;
+    border: 1px solid #F3DDAA;
+}
+
+.verification-feedback--error {
+    color: #A12632;
+    background: #FDEEEF;
+    border: 1px solid #F5C9CD;
+}
+
+
 
 /* Verification icons */
 
@@ -146,40 +433,7 @@
 
 /* Primary button */
 
-.verification-primary-button {
-    width: 100%;
-    min-height: 46px;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    margin-top: 22px;
-    padding: 0 18px;
-
-    background: var(--color-primary);
-    border: none;
-    border-radius: 8px;
-
-    color: var(--color-white);
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    text-align: center;
-    text-decoration: none;
-
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.verification-primary-button:hover {
-    background: #F28D18;
-}
-
-.verification-primary-button:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
 
 /* Change email link */
 
@@ -267,36 +521,7 @@
 
 /* Feedback messages */
 
-.verification-feedback {
-    width: 100%;
 
-    margin: 12px 0 0;
-    padding: 10px 12px;
-
-    border-radius: 7px;
-
-    font-size: 12px;
-    line-height: 18px;
-    text-align: center;
-}
-
-.verification-feedback--success {
-    color: #176B43;
-    background: #EAF7F0;
-    border: 1px solid #C8EBD7;
-}
-
-.verification-feedback--warning {
-    color: #875B0A;
-    background: #FFF7E5;
-    border: 1px solid #F3DDAA;
-}
-
-.verification-feedback--error {
-    color: #A12632;
-    background: #FDEEEF;
-    border: 1px solid #F5C9CD;
-}
 
 /* Back to login */
 
@@ -362,7 +587,6 @@
 }
 
 /* Loading screen */
-
 .verification-loading {
     width: 100%;
     height: 100%;

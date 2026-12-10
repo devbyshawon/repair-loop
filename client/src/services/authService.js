@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getSession } from "../utils/authSession";
 
 const API = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -6,6 +7,18 @@ const API = axios.create({
         "Content-Type": "application/json",
     },
 });
+
+API.interceptors.request.use(
+    (config) => {
+        const session = getSession();
+        if (session?.token) {
+            config.headers.Authorization = `Bearer ${session.token}`;
+        }
+
+        return config;
+    },
+    (error) => Promise.reject(error)
+);
 
 export const registerCustomer = async (formData) => {
     const response = await API.post(
@@ -52,11 +65,6 @@ export const loginWithGoogle = async (code) => {
     return response.data;
 };
 
-
-// =========================================
-// AUTH-03: EMAIL VERIFICATION
-// =========================================
-
 export const verifyEmail = async (token) => {
     const response = await API.post("/auth/verify-email", { token });
     return response.data;
@@ -67,20 +75,6 @@ export const resendVerificationEmail = async (email) => {
     return response.data;
 };
 
-export const changeVerificationEmail = async (email, newEmail, password) => {
-    const response = await API.post("/auth/change-verification-email", {
-        email,
-        newEmail,
-        password,
-    });
-
-    return response.data;
-};
-
-
-// =========================================
-// AUTH-04: PASSWORD RECOVERY
-// =========================================
 export const forgotPassword = async (email) => {
     const response = await API.post("/auth/forgot-password", {
         email,
@@ -90,7 +84,7 @@ export const forgotPassword = async (email) => {
 };
 
 export const resendPasswordResetLink = async (email) => {
-    const response = await API.post("/auth/resend-password-reset", {
+    const response = await API.post("/auth/resend-reset-link", {
         email,
     });
 

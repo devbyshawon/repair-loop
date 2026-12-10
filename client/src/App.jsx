@@ -1,8 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+
 import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
-import CustomerDashboard from "./pages/CustomerDashboard";
+import DashboardPage from "./pages/DashboardPage";
 import { VerifyEmailPage, VerificationPendingPage, 
     VerificationExpiredPage, VerificationSuccessPage, } from "./pages/auth/VerifyEmailPage.jsx";
 import { ForgotPasswordPage, ResetEmailSentPage, ResetPasswordPage, 
@@ -20,8 +22,12 @@ function App() {
                 <Route path="/login" element={<LoginPage />} />
 
                 <Route
-                    path="/customer/dashboard"
-                    element={<CustomerDashboard />}
+                    path="/dashboard"
+                    element={
+                        <ProtectedRoute>
+                            <DashboardPage />
+                        </ProtectedRoute>
+                    }
                 />
 
                 {/* AUTH-03: Email Verification */}

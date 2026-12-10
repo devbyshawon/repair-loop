@@ -125,4 +125,82 @@ const sendPasswordResetEmail = async (email, token, expiryMinutes = 60) => {
     });
 };
 
-module.exports = { sendVerificationEmail, sendPasswordResetEmail, };
+
+const sendEmployeeInvitationEmail = async (email, fullName, role, token, expiryMinutes = 60) => {
+    const setupLink = `${getClientUrl()}/reset-password?token=${encodeURIComponent(token)}`;
+    await sendEmail({
+        to: email,
+        subject: "Your RepairLoop Employee Account Invitation",
+
+        text: `
+            Hello ${fullName},
+
+            An administrator has created a RepairLoop employee account for you.
+
+            Assigned Role: ${role}
+
+            Please use the following link to set your password:
+
+            ${setupLink}
+
+            This link expires in ${expiryMinutes} minutes.
+
+            Once your password is set, you can log in to RepairLoop.
+
+            If you were not expecting this invitation, please contact
+            your RepairLoop administrator.
+
+            Regards,
+            RepairLoop Team
+        `,
+
+        html: `
+            <div style="font-family: Arial, sans-serif; color: #3E102A;">
+                <h2>Welcome to RepairLoop!</h2>
+
+                <p>Hello ${fullName},</p>
+
+                <p>
+                    An administrator has created a RepairLoop
+                    employee account for you.
+                </p>
+
+                <p>
+                    <strong>Assigned Role:</strong> ${role}
+                </p>
+
+                <p>
+                    Click the button below to set your account password.
+                </p>
+
+                <a
+                    href="${setupLink}"
+                    style="
+                        display: inline-block;
+                        padding: 12px 24px;
+                        background: #FF9D28;
+                        color: #3E102A;
+                        text-decoration: none;
+                        border-radius: 6px;
+                        font-weight: bold;
+                    "
+                >
+                    Set Your Password
+                </a>
+
+                <p>
+                    This invitation link expires in ${expiryMinutes} minutes.
+                </p>
+
+                <p>
+                    If you were not expecting this invitation,
+                    please contact your RepairLoop administrator.
+                </p>
+
+                <p>Regards,<br/>RepairLoop Team</p>
+            </div>
+        `,
+    });
+};
+
+module.exports = { sendVerificationEmail, sendPasswordResetEmail, sendEmployeeInvitationEmail, };

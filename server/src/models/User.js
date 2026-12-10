@@ -50,9 +50,15 @@ const userSchema = new mongoose.Schema(
 
         role: {
             type: String,
-            enum: ["Customer", "Staff", "Admin"],
+            enum: ["Customer", "Manager", "Technician", 
+                "Inventory Officer", "Delivery Staff", "Admin",],
             default: "Customer",
             required: true,
+        },
+
+        isActive: {
+            type: Boolean,
+            default: true,
         },
 
         isEmailVerified: {
