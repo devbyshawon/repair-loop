@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import IntakeWorkspace from "./modules/intake/IntakeWorkspace";
 
 import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
@@ -14,6 +15,11 @@ function App() {
     return (
         <BrowserRouter>
             <Routes>
+                <Route path="/repairs/intake" element={
+                    <ProtectedRoute allowedRoles={["Customer", "Manager", "Technician", "Admin"]}>
+                        <IntakeWorkspace />
+                    </ProtectedRoute>
+                } />
 
                 {/* AUTH-01: Registration */}
                 <Route path="/register" element={<RegisterPage />} />

@@ -1,0 +1,247 @@
+{
+  "info": {
+    "name": "Farah Feature 1 Part 1 \u2014 Shared Auth and RBAC",
+    "description": "Use the shared login. Collection token is filled by Login. Manager/Admin can create walk-in cases and assess; Customer can submit/view own; Technician can assess assigned cases. Use actual receipt date. For uploads use form-data: case JSON and photos file, with no manual Content-Type.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:1093/api"
+    },
+    {
+      "key": "caseId",
+      "value": ""
+    },
+    {
+      "key": "version",
+      "value": "0"
+    },
+    {
+      "key": "photoId",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "technicianId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Shared login \u2014 use an existing authorized account",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logged in', () => pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) { const data = pm.response.json(); if(data.token) pm.collectionVariables.set('token',data.token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Create intake case",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": {\n    \"name\": \"Postman intake test\",\n    \"email\": \"\",\n    \"phone\": \"01000000000\"\n  },\n  \"device\": {\n    \"category\": \"Laptop\",\n    \"brand\": \"Dell\",\n    \"model\": \"Inspiron 15\",\n    \"reportedFaults\": \"Does not charge\",\n    \"accessories\": [\n      \"Charger\"\n    ]\n  },\n  \"intake\": {\n    \"method\": \"Walk-in\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created', () => pm.response.to.have.status(201));",
+              "if(pm.response.code === 201) { const c = pm.response.json(); pm.collectionVariables.set('caseId',c._id); pm.collectionVariables.set('version',c.__v); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Reopen case",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/cases/{{caseId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Case opened', () => pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) { const c = pm.response.json(); pm.collectionVariables.set('version',c.__v); if(c.conditionPhotos?.length) pm.collectionVariables.set('photoId',c.conditionPhotos[0]._id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Save manual assessment",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{version}},\n  \"intake\": {\n    \"receivedAt\": \"2026-11-18T10:00:00.000Z\",\n    \"physicalCondition\": \"Scratched charging port\"\n  },\n  \"diagnosis\": {\n    \"findings\": \"Loose charging connector\",\n    \"estimatedParts\": 300,\n    \"estimatedLabour\": 200\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Assessment saved', () => pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) pm.collectionVariables.set('version', pm.response.json().__v);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. List cases",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/cases"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cases listed', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Retrieve saved photo (choose a case with photos first)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/cases/{{caseId}}/photos/{{photoId}}"
+      }
+    },
+    {
+      "name": "6. List active assessment technicians \u2014 Manager/Admin",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/cases/technicians"
+      }
+    },
+    {
+      "name": "7. Assign technician \u2014 Manager/Admin, use latest version",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/assignment",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{version}},\n  \"assignedTechnician\": \"{{technicianId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Assigned', () => pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) pm.collectionVariables.set('version', pm.response.json().__v);"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
+}
