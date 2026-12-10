@@ -229,6 +229,12 @@ const resetPassword = async (req, res, next) => {
         const hashedPassword = await bcrypt.hash(newPassword, 12);
 
         user.password = hashedPassword;
+
+        // Verify email for invited employee accounts.
+        if (user.role !== "Customer") {
+            user.isEmailVerified = true;
+        }
+        
         user.passwordResetToken = null;
         user.passwordResetExpires = null;
         user.passwordResetLastSentAt = null;

@@ -377,6 +377,13 @@ const registerWithGoogle = async (req, res, next) => {
             });
         }
 
+        if (user.isActive === false) {
+            return res.status(403).json({
+                success: false,
+                message: "Your account has been deactivated. Please contact the administrator.",
+            });
+        }
+
         const token = jwt.sign(
             {
                 id: user._id,
@@ -444,10 +451,10 @@ const loginCustomer = async (req, res, next) => {
             });
         }
 
-        if (user.role !== "Customer") {
+        if (user.isActive === false) {
             return res.status(403).json({
                 success: false,
-                message: "You are not authorized to access customer login.",
+                message: "Your account has been deactivated. Please contact the administrator.",
             });
         }
 
@@ -562,6 +569,13 @@ const loginWithGoogle = async (req, res, next) => {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to access customer login.",
+            });
+        }
+
+        if (user.isActive === false) {
+            return res.status(403).json({
+                success: false,
+                message: "Your account has been deactivated. Please contact the administrator.",
             });
         }
 

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getSession } from "../utils/authSession";
 
 const API = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -6,6 +7,18 @@ const API = axios.create({
         "Content-Type": "application/json",
     },
 });
+
+API.interceptors.request.use(
+    (config) => {
+        const session = getSession();
+        if (session?.token) {
+            config.headers.Authorization = `Bearer ${session.token}`;
+        }
+
+        return config;
+    },
+    (error) => Promise.reject(error)
+);
 
 export const registerCustomer = async (formData) => {
     const response = await API.post(
@@ -51,7 +64,6 @@ export const loginWithGoogle = async (code) => {
 
     return response.data;
 };
-
 
 export const verifyEmail = async (token) => {
     const response = await API.post("/auth/verify-email", { token });

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import AuthBranding from "../../components/auth/AuthBranding";
 import { registerCustomer, googleRegister } from "../../services/authService";
+import { saveSession as saveAuthSession } from "../../utils/authSession";
 
 import bangladeshFlag from "../../assets/icons/bangladesh.svg";
 import googleIcon from "../../assets/icons/google.svg"
@@ -210,15 +211,7 @@ const RegisterPage = () => {
                 formData.acceptedTerms
             );
 
-            localStorage.setItem(
-                "repairloopToken",
-                response.token
-            );
-
-            localStorage.setItem(
-                "repairloopUser",
-                JSON.stringify(response.user)
-            );
+            saveAuthSession(response.token, response.user, false);
 
             setMessageType("success");
             setServerMessage(response.message);

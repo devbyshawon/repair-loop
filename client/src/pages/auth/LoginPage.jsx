@@ -4,6 +4,7 @@ import googleIcon  from "../../assets/icons/google.svg";
 
 import AuthBranding from "../../components/auth/AuthBranding";
 import { loginCustomer, loginWithGoogle, } from "../../services/authService";
+import { saveSession as saveAuthSession } from "../../utils/authSession";
 import { PasswordVisibilityIcon } from "../../components/auth/PasswordVisibilityIcon";
 
 const LoginPage = () => {
@@ -54,24 +55,6 @@ const LoginPage = () => {
         return Object.keys(newErrors).length === 0;
     };
 
-    const saveSession = (response) => {
-        const { token, user } = response;
-        if (!token || !user) {
-            throw new Error("Authentication response is incomplete.");
-        }
-
-        localStorage.removeItem("repairloopToken");
-        localStorage.removeItem("repairloopUser");
-
-        sessionStorage.removeItem("repairloopToken");
-        sessionStorage.removeItem("repairloopUser");
-
-        const storage = rememberMe ? localStorage : sessionStorage;
-
-        storage.setItem("repairloopToken", token);
-        storage.setItem("repairloopUser", JSON.stringify(user));
-    };
-
     const handleSubmit = async (event) => {
         event.preventDefault();
         setServerMessage("");
@@ -85,10 +68,10 @@ const LoginPage = () => {
                 password: formData.password,
             });
 
-            saveSession(response);
+            saveAuthSession(response.token, response.user, rememberMe);
             setMessageType("success");
             setServerMessage("Login successful. Welcome back!");
-            navigate("/customer/dashboard");
+            navigate("/dashboard");
         } catch (error) {
             setMessageType("error");
             setServerMessage(
@@ -114,12 +97,12 @@ const LoginPage = () => {
 
             const response = await loginWithGoogle(codeResponse.code);
 
-            saveSession(response);
+            saveAuthSession(response.token, response.user, rememberMe);
 
             setMessageType("success");
             setServerMessage("Google login successful. Welcome back!");
 
-            navigate("/customer/dashboard");
+            navigate("/dashboard");
         } catch (error) {
             setMessageType("error");
             setServerMessage(
