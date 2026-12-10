@@ -14,8 +14,7 @@ import Email from "../../assets/icons/Mail.svg"
 import LockIcon from "../../assets/icons/lock.svg";
 import SuccessImage from "../../assets/icons/success.svg"
 import WarningImage from "../../assets/icons/expired.svg"
-import OpenEye from "../../assets/icons/eye.svg";
-import ClosedEye from "../../assets/icons/eye-off.svg";
+import { PasswordVisibilityIcon } from "../../components/auth/PasswordVisibilityIcon";
 
 const ResetFeedback = ({ message, type }) => {
     if (!message) return null;
@@ -171,7 +170,6 @@ export const ForgotPasswordPage = () => {
 
 export const ResetEmailSentPage = () => {
     const location = useLocation();
-    const navigate = useNavigate();
     const [email, setEmail] = useState(location.state?.email || "");
     const [feedback, setFeedback] = useState(
         location.state?.emailSent === false
@@ -503,10 +501,18 @@ export const ResetPasswordPage = () => {
                                     <button
                                         type="button"
                                         className="password-reset-toggle"
-                                        onClick={() => setShowPassword((previous) => !previous)}
-                                        aria-label={showPassword ? "Hide password" : "Show password"}
+                                        onClick={() =>
+                                            setShowPassword(
+                                                (previous) => !previous
+                                            )
+                                        }
+                                        aria-label={
+                                            showPassword
+                                                ? "Hide password"
+                                                : "Show password"
+                                        }
                                     >
-                                        <img src={showPassword ? OpenEye : ClosedEye} alt=""/>
+                                        <PasswordVisibilityIcon visible={showPassword} />
                                     </button>
                                 </div>
 
@@ -543,10 +549,18 @@ export const ResetPasswordPage = () => {
                                     <button
                                         type="button"
                                         className="password-reset-toggle"
-                                        onClick={() => setShowConfirmPassword((previous) => !previous)}
-                                        aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                        onClick={() =>
+                                            setShowConfirmPassword(
+                                                (previous) => !previous
+                                            )
+                                        }
+                                        aria-label={
+                                            showPassword
+                                                ? "Hide confirm password"
+                                                : "Show confirm password"
+                                        }
                                     >
-                                        <img src={showConfirmPassword ? OpenEye : ClosedEye} alt=""/>
+                                        <PasswordVisibilityIcon visible={showConfirmPassword} />
                                     </button>
                                 </div>
 

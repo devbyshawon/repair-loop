@@ -53,10 +53,6 @@ export const loginWithGoogle = async (code) => {
 };
 
 
-// =========================================
-// AUTH-03: EMAIL VERIFICATION
-// =========================================
-
 export const verifyEmail = async (token) => {
     const response = await API.post("/auth/verify-email", { token });
     return response.data;
@@ -67,20 +63,6 @@ export const resendVerificationEmail = async (email) => {
     return response.data;
 };
 
-export const changeVerificationEmail = async (email, newEmail, password) => {
-    const response = await API.post("/auth/change-verification-email", {
-        email,
-        newEmail,
-        password,
-    });
-
-    return response.data;
-};
-
-
-// =========================================
-// AUTH-04: PASSWORD RECOVERY
-// =========================================
 export const forgotPassword = async (email) => {
     const response = await API.post("/auth/forgot-password", {
         email,
