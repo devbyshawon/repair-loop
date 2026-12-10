@@ -2,82 +2,16 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import AuthBranding from "../../components/auth/AuthBranding";
-import { verifyEmail, resendVerificationEmail, 
-    changeVerificationEmail, } from "../../services/authService";
+import { verifyEmail, resendVerificationEmail, } from "../../services/authService";
 
 import "../../styles/auth.css";
 import "../../styles/auth-verification.css";
 
 import EmailIcon from "../../assets/icons/EmailIcon.svg";
-import VerificationIcon from "../../assets/icons/Mail.svg";
+import Email from "../../assets/icons/Mail.svg";
+import SuccessIcon from "../../assets/icons/successIcon.svg"
+import WarningImage from "../../assets/icons/expired.svg"
 
-const SuccessIcon = () => (
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle
-            cx="32"
-            cy="32"
-            r="25"
-            stroke="currentColor"
-            strokeWidth="4"
-        />
-        <path
-            d="M20 32L28 40L45 23"
-            stroke="currentColor"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        />
-    </svg>
-);
-
-const ExpiredIcon = () => (
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle
-            cx="32"
-            cy="32"
-            r="25"
-            stroke="currentColor"
-            strokeWidth="3"
-        />
-        <path
-            d="M32 17V33L42 39"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        />
-        <path
-            d="M23 5H41"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-        />
-    </svg>
-);
-
-// SHARED PAGE LAYOUT
-
-const VerificationLayout = ({
-    brandingTitle,
-    brandingDescription,
-    children,
-}) => {
-    return (
-        <div className="auth-page">
-            <AuthBranding
-                title={brandingTitle}
-                description={brandingDescription}
-                footer="Your account security matters to us."
-            />
-
-            <main className="auth-main">
-                {children}
-            </main>
-        </div>
-    );
-};
-
-// FEEDBACK MESSAGE
 
 const FeedbackMessage = ({ type, children }) => {
     if (!children) return null;
@@ -89,42 +23,32 @@ const FeedbackMessage = ({ type, children }) => {
     );
 };
 
-// AUTH-03: VERIFY EMAIL LINK
-
 export const VerifyEmailPage = () => {
     const location = useLocation();
     const navigate = useNavigate();
 
     useEffect(() => {
         const token = new URLSearchParams(location.search).get("token");
-
         if (!token) {
             navigate("/verification-expired", { replace: true });
             return;
         }
 
         let isActive = true;
-
         const verify = async () => {
             try {
                 const response = await verifyEmail(token);
-
                 if (!isActive) return;
 
-                if (
-                    response.success ||
-                    response.code === "EMAIL_VERIFIED" ||
-                    response.code === "ALREADY_VERIFIED"
-                ) {
-                    navigate("/verification-success", { replace: true });
+                if (response.success || response.code === "EMAIL_VERIFIED" 
+                    || response.code === "ALREADY_VERIFIED") {
+                        navigate("/verification-success", { replace: true });
                 } else {
                     navigate("/verification-expired", { replace: true });
                 }
             } catch (error) {
                 if (!isActive) return;
-
                 const code = error.response?.data?.code;
-
                 if (code === "ALREADY_VERIFIED") {
                     navigate("/verification-success", { replace: true });
                 } else {
@@ -134,15 +58,12 @@ export const VerifyEmailPage = () => {
         };
 
         verify();
-
-        return () => {
-            isActive = false;
-        };
+        return () => { isActive = false; };
     }, [location.search, navigate]);
 
     return (
         <div className="auth-page">
-            {/* LEFT BRANDING PANEL */}
+            {/* Left Banding Panel */}
             <AuthBranding
                 title={<>One More<br />Step!</>}
                 description={
@@ -155,11 +76,11 @@ export const VerifyEmailPage = () => {
                 footer="Your account security matters to us."
             />
 
-            {/* RIGHT REGISTRATION AREA */}
+            {/* Right Panel */}
             <main className="auth-main">
-                <section className="auth-card verification-card">
+                <section className="auth-card">
                     <div className="verification-loading">
-                        <div className="verification-icon verification-icon--email">
+                        <div className="verification-icon">
                             <img
                                 src={EmailIcon}
                                 alt="Email"
@@ -188,25 +109,14 @@ export const VerifyEmailPage = () => {
     );
 };
 
-// AUTH-03: VERIFICATION PENDING
-
 export const VerificationPendingPage = () => {
     const location = useLocation();
-    const navigate = useNavigate();
-
     const [email, setEmail] = useState(
         location.state?.email ||
         new URLSearchParams(location.search).get("email") ||
         ""
     );
-
-    const [showChangeEmail, setShowChangeEmail] = useState(false);
-    const [newEmail, setNewEmail] = useState("");
-    const [password, setPassword] = useState("");
-
     const [isResending, setIsResending] = useState(false);
-    const [isChangingEmail, setIsChangingEmail] = useState(false);
-
     const [feedback, setFeedback] = useState({
         type: "",
         message: "",
@@ -235,10 +145,7 @@ export const VerificationPendingPage = () => {
         setFeedback({ type: "", message: "" });
 
         try {
-            const response = await resendVerificationEmail(
-                email.trim().toLowerCase()
-            );
-
+            const response = await resendVerificationEmail(email.trim().toLowerCase());
             if (response.emailSent === true) {
                 setFeedback({
                     type: "success",
@@ -271,73 +178,11 @@ export const VerificationPendingPage = () => {
         }
     };
 
-    const handleChangeEmail = async (event) => {
-        event.preventDefault();
-
-        if (!email.trim() || !newEmail.trim() || !password) {
-            setFeedback({
-                type: "error",
-                message: "Please complete all fields.",
-            });
-            return;
-        }
-
-        if (newEmail.trim().toLowerCase() === email.trim().toLowerCase()) {
-            setFeedback({
-                type: "error",
-                message: "Please enter a different email address.",
-            });
-            return;
-        }
-
-        setIsChangingEmail(true);
-        setFeedback({ type: "", message: "" });
-
-        try {
-            const response = await changeVerificationEmail(
-                email.trim().toLowerCase(),
-                newEmail.trim().toLowerCase(),
-                password
-            );
-
-            if (response.success) {
-                setEmail(newEmail.trim().toLowerCase());
-                setNewEmail("");
-                setPassword("");
-                setShowChangeEmail(false);
-
-                setFeedback({
-                    type: response.emailSent === false ? "warning" : "success",
-                    message:
-                        response.emailSent === false
-                            ? "Your email address was changed, but we could not send the verification email. Please try resending it."
-                            : "Your email address has been updated. Check your new inbox for the verification link.",
-                });
-            } else {
-                setFeedback({
-                    type: "error",
-                    message:
-                        response.message ||
-                        "Unable to change your email address.",
-                });
-            }
-        } catch (error) {
-            setFeedback({
-                type: "error",
-                message:
-                    error.response?.data?.message ||
-                    "Unable to change your email address. Please try again.",
-            });
-        } finally {
-            setIsChangingEmail(false);
-        }
-    };
-
     return (
         <div className="auth-page">
-            {/* LEFT BRANDING PANEL */}
-            <AuthBranding
-                title={<>One More<br />Step!</>}
+            {/* Left Banding Panel */}
+            <AuthBranding 
+                title={<>One more<br /> Step!</>}
                 description={
                     <>
                         Verify your email address to<br />
@@ -345,49 +190,39 @@ export const VerificationPendingPage = () => {
                         and get started with our services.
                     </>
                 }
-                footer="Your account security matters to us."
+                footer={"Your account security matter to us"}
             />
 
-            {/* RIGHT REGISTRATION AREA */}
+            {/* Right Recovery verification Panel */}
             <main className="auth-main">
-                <section className="auth-card verification-card">
-                    <div className="verification-loading">
-                        <div className="verification-icon verification-icon--email">
-                            <img
-                                src={EmailIcon}
-                                alt="Email"
-                                width="80"
-                                height="80"
-                            />
+                <section className="auth-card">
+                    <div>
+                        <div className="verification-icon">
+                            <img src={EmailIcon} alt="Email" />
                         </div>
 
-                        <h2 className="auth-form-heading">
+                        <h2 className="verification-heading">
                             Verify Your Email Address
                         </h2>
 
-                        <p className="auth-form-description">
+                        <p className="verification-description">
                             We've sent a verification link to your email address.
                         </p>
 
-                        <div className="verification-email-box">
-                            <span className="verification-email-label">
-                               <img src={VerificationIcon} alt="Email" width="20" height="20"/> <span >Email sent to</span>
-                            </span>
-
-                            <strong className="verification-email-address">
-                                {email || "Your registered email address"}
-                            </strong>
-                        </div>
+                        {email && (
+                            <div className="verification-email-box">
+                                <div className="verification-email-label">
+                                    <img src={Email} alt="Email" height="20" width="20"/>
+                                    <span>Email address</span>
+                                </div>
+                                <strong>{email}</strong>
+                            </div>
+                        )}
 
                         <div className="verification-instructions">
-                            <p>
-                                Please check your inbox and click the verification link to activate your account.
-                            </p>
-
-                            <p>
-                                If you don't see the email, please check your
-                                spam or junk folder.
-                            </p>
+                            <strong>Please check your inbox and click the verification link</strong>
+                            <p>to activate your account.</p>
+                            <p><strong>Didn't receive the email? Check your spam or junk folder.</strong></p>
                         </div>
 
                         <FeedbackMessage type={feedback.type}>
@@ -396,130 +231,75 @@ export const VerificationPendingPage = () => {
 
                         <button
                             type="button"
-                            className="verification-primary-button"
+                            className="verification-resend-button"
                             onClick={handleResend}
                             disabled={isResending}
                         >
                             {isResending
-                                ? "Sending..."
-                                : "Resend Verification Email"}
+                            ? "Sending..."
+                            : "Resend Verification Email"}
                         </button>
 
-                        <div className="verification-change-email">
-                            <span>Wrong email address?</span>
+                        <p className="verification-back">
+                            Back to{" "}
+                            <Link to="/login">Login</Link>
+                        </p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    )
+};
 
-                            <button
-                                type="button"
-                                className="verification-text-button"
-                                onClick={() => {
-                                    setShowChangeEmail((previous) => !previous);
-                                    setFeedback({ type: "", message: "" });
-                                }}
-                            >
-                                {showChangeEmail ? "Cancel" : "Change email"}
-                            </button>
+export const VerificationSuccessPage = () => {
+    return (
+        <div className="auth-page">
+            {/* Left Banding Panel */}
+            <AuthBranding 
+                title={<>You're All Set!</>}
+                description={
+                    <>
+                        Your email is verified! You're now ready to<br />
+                        access your RepairLoop account and<br />
+                        explore our services.
+                    </>
+                }
+                footer={"Your account security matter to us"}
+            />
+
+            {/* Right Recovery verification Panel */}
+            <main className="auth-main">
+                <section className="auth-card">
+                    <div>
+                        <div className="verification-icon verification--icon">
+                            <img src={SuccessIcon} alt="Success" />
                         </div>
 
-                        {showChangeEmail && (
-                            <form
-                                className="verification-change-form"
-                                onSubmit={handleChangeEmail}
-                            >
-                                <label htmlFor="verification-new-email">
-                                    New email address
-                                </label>
+                        <h2 className="verification-heading verification--heading">
+                            Email Verified Successfully!
+                        </h2>
 
-                                <input
-                                    id="verification-new-email"
-                                    type="email"
-                                    value={newEmail}
-                                    onChange={(event) =>
-                                        setNewEmail(event.target.value)
-                                    }
-                                    placeholder="Enter your new email"
-                                    required
-                                />
+                        <p className="verification--description">
+                            Your email address has been verified.<br />
+                            Your RepairLoop account is now ready.
+                        </p>
 
-                                <label htmlFor="verification-password">
-                                    Account password
-                                </label>
-
-                                <input
-                                    id="verification-password"
-                                    type="password"
-                                    value={password}
-                                    onChange={(event) =>
-                                        setPassword(event.target.value)
-                                    }
-                                    placeholder="Enter your password"
-                                    required
-                                />
-
-                                <button
-                                    type="submit"
-                                    className="verification-primary-button"
-                                    disabled={isChangingEmail}
-                                >
-                                    {isChangingEmail
-                                        ? "Updating..."
-                                        : "Update Email Address"}
-                                </button>
-                            </form>
-                        )}
+                        <p className="verification--description">
+                            Your account is now verified and ready to use.
+                        </p>
 
                         <Link
                             to="/login"
-                            className="verification-back-link"
+                            className="verification-primary-button verification-link-button"
                         >
-                            Back to Login
+                            Continue to Login
                         </Link>
                     </div>
                 </section>
             </main>
         </div>
-    );
+    )
 };
-
-// AUTH-03A: VERIFICATION SUCCESSFUL
-
-export const VerificationSuccessPage = () => {
-    return (
-        <VerificationLayout
-            brandingTitle="You're All Set!"
-            brandingDescription="Your email is verified! You're now ready to access your RepairLoop account and explore our services."
-        >
-            <section className="auth-card verification-card">
-                <div className="verification-content verification-content--success">
-                    <div className="verification-icon verification-icon--success">
-                        <SuccessIcon />
-                    </div>
-
-                    <h2 className="auth-form-heading">
-                        Email Verified Successfully!
-                    </h2>
-
-                    <p className="auth-form-description">
-                        Your email address has been verified. Your RepairLoop
-                        account is now ready.
-                    </p>
-
-                    <div className="verification-success-message">
-                        Your account is now verified and ready to use.
-                    </div>
-
-                    <Link
-                        to="/login"
-                        className="verification-primary-button verification-link-button"
-                    >
-                        Continue to Login
-                    </Link>
-                </div>
-            </section>
-        </VerificationLayout>
-    );
-};
-
-// AUTH-03B: VERIFICATION LINK EXPIRED
 
 export const VerificationExpiredPage = () => {
     const location = useLocation();
@@ -528,9 +308,7 @@ export const VerificationExpiredPage = () => {
         new URLSearchParams(location.search).get("email") ||
         ""
     );
-
     const [isResending, setIsResending] = useState(false);
-
     const [feedback, setFeedback] = useState({
         type: "",
         message: "",
@@ -538,7 +316,6 @@ export const VerificationExpiredPage = () => {
 
     const handleResend = async (event) => {
         event.preventDefault();
-
         if (!email.trim()) {
             setFeedback({
                 type: "error",
@@ -546,15 +323,11 @@ export const VerificationExpiredPage = () => {
             });
             return;
         }
-
         setIsResending(true);
         setFeedback({ type: "", message: "" });
 
         try {
-            const response = await resendVerificationEmail(
-                email.trim().toLowerCase()
-            );
-
+            const response = await resendVerificationEmail(email.trim().toLowerCase());
             if (response.emailSent === true) {
                 setFeedback({
                     type: "success",
@@ -588,67 +361,85 @@ export const VerificationExpiredPage = () => {
     };
 
     return (
-        <VerificationLayout
-            brandingTitle="Need a New Link?"
-            brandingDescription="Your previous verification link has expired. Request a new verification email to secure your RepairLoop account and get started."
-        >
-            <section className="auth-card verification-card">
-                <div className="verification-content verification-content--expired">
-                    <div className="verification-icon verification-icon--expired">
-                        <ExpiredIcon />
-                    </div>
+        <div className="auth-page">
+            <AuthBranding
+                title={<>Need a New Link?</>}
+                description={
+                    <>
+                        Your previous verification link has expired.<br />
+                        Request a new verification email to secure<br />
+                        your RepairLoop account and get started.
+                    </>
+                }
+                footer={"Your account security matters to us"}
+            />
 
-                    <h2 className="auth-form-heading">
-                        Verification Link Expired
-                    </h2>
+            <main className="auth-main">
+                <section className="auth-card">
+                    <div>
+                        <div className="verification-icon">
+                            <img src={WarningImage} alt="Warning" />
+                        </div>
 
-                    <p className="auth-form-description">
-                        This verification link is no longer valid. Request a
-                        new link to verify your email address.
-                    </p>
+                        <h2 className="verification-heading">
+                            Verification Link Expired
+                        </h2>
 
-                    <form
-                        className="verification-expired-form"
-                        onSubmit={handleResend}
-                    >
-                        <label htmlFor="expired-email">
-                            Email Address
-                        </label>
+                        <p className="verification-description">
+                            This verification link is no longer valid.<br />
+                            Request a new link to verify your email address.
+                        </p>
 
-                        <input
-                            id="expired-email"
-                            type="email"
-                            value={email}
-                            onChange={(event) =>
-                                setEmail(event.target.value)
-                            }
-                            placeholder="Enter your email address"
-                            required
-                        />
-
-                        <FeedbackMessage type={feedback.type}>
-                            {feedback.message}
-                        </FeedbackMessage>
-
-                        <button
-                            type="submit"
-                            className="verification-primary-button"
-                            disabled={isResending}
+                        <form
+                            className="verification-form"
+                            onSubmit={handleResend}
+                            noValidate
                         >
-                            {isResending
-                                ? "Sending..."
-                                : "Resend Verification Email"}
-                        </button>
-                    </form>
+                            <div className="verification-field">
+                                <label htmlFor="expiredResetEmail">
+                                    Email Address
+                                </label>
 
-                    <Link
-                        to="/login"
-                        className="verification-back-link"
-                    >
-                        Back to Login
-                    </Link>
-                </div>
-            </section>
-        </VerificationLayout>
+                                <input
+                                    id="expiredResetEmail"
+                                    type="email"
+                                    placeholder="Enter your email address"
+                                    value={email}
+                                    onChange={(event) => {
+                                        setEmail(event.target.value);
+                                        setFeedback({
+                                            type: "",
+                                            message: "",
+                                        });
+                                    }}
+                                    autoComplete="email"
+                                    aria-invalid={feedback.type === "error"}
+                                    required
+                                />
+                            </div>
+
+                            <FeedbackMessage type={feedback.type}>
+                                {feedback.message}
+                            </FeedbackMessage>
+
+                            <button
+                                type="submit"
+                                className="verification-button"
+                                disabled={isResending}
+                            >
+                                {isResending
+                                    ? "Resending..."
+                                    : "Request New Verification Email"}
+                            </button>
+                        </form>
+
+                        <p className="verification-back">
+                            Back to{" "}
+                            <Link to="/login">Login</Link>
+                        </p>
+                    </div>
+                </section>
+            </main>
+        </div>
     );
 };

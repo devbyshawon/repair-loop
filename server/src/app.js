@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 
 const authRoutes = require("./routes/authRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 const inventoryRoutes = require("./routes/inventoryRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
@@ -23,8 +24,8 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/inventory", inventoryRoutes);
 
 app.use((req, res) => {

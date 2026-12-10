@@ -1,9 +1,7 @@
 const express = require("express");
 
-const {
-    authenticateInventory,
-    authorizeInventory,
-} = require("../middleware/inventoryAuth");
+const authenticateUser = require("../middleware/authMiddleware");
+const authorizeRoles = require("../middleware/authorizeRoles");
 
 const {
     listParts,
@@ -19,41 +17,39 @@ const {
 
 const router = express.Router();
 
-const canView = authorizeInventory(
+const canView = authorizeRoles(
     "Inventory Officer",
-    "Repair Centre Manager"
+    "Manager",
+    "Admin"
 );
 
-const canManageStock = authorizeInventory("Inventory Officer");
+const canManageStock = authorizeRoles(
+    "Inventory Officer",
+    "Admin"
+);
 
-const canReview = authorizeInventory("Repair Centre Manager");
+const canReview = authorizeRoles(
+    "Manager",
+    "Admin"
+);
 
-router.use(authenticateInventory);
+router.use(authenticateUser);
 
 router.get("/session", canView, (req, res) => {
-    const isAdmin = req.user.role === "Admin";
+    const role = req.user.role;
 
     res.status(200).json({
         success: true,
         user: {
             _id: req.user._id,
             fullName: req.user.fullName,
-            role: req.user.role,
-            staffRole: req.user.staffRole,
+            role,
         },
         permissions: {
             canManageStock:
-                isAdmin ||
-                (
-                    req.user.role === "Staff" &&
-                    req.user.staffRole === "Inventory Officer"
-                ),
+                role === "Inventory Officer" || role === "Admin",
             canReviewAdjustments:
-                isAdmin ||
-                (
-                    req.user.role === "Staff" &&
-                    req.user.staffRole === "Repair Centre Manager"
-                ),
+                role === "Manager" || role === "Admin",
         },
     });
 });

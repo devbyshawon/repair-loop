@@ -22,7 +22,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
-PasswordResetPages.jsx
-
-auth-password-reset.css

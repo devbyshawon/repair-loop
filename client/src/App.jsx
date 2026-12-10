@@ -1,19 +1,31 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+
 import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
-import CustomerDashboard from "./pages/CustomerDashboard";
+import DashboardPage from "./pages/DashboardPage";
 import InventoryPage from "./pages/InventoryPage";
-import { VerifyEmailPage, VerificationPendingPage, 
-    VerificationExpiredPage, VerificationSuccessPage, } from "./pages/auth/VerifyEmailPage.jsx";
-import { ForgotPasswordPage, ResetEmailSentPage, ResetPasswordPage, 
-    PasswordResetSuccessPage, ResetPasswordExpiredPage, } from "./pages/auth/PasswordResetPages.jsx";
+
+import {
+    VerifyEmailPage,
+    VerificationPendingPage,
+    VerificationExpiredPage,
+    VerificationSuccessPage,
+} from "./pages/auth/VerifyEmailPage.jsx";
+
+import {
+    ForgotPasswordPage,
+    ResetEmailSentPage,
+    ResetPasswordPage,
+    PasswordResetSuccessPage,
+    ResetPasswordExpiredPage,
+} from "./pages/auth/PasswordResetPages.jsx";
 
 function App() {
     return (
         <BrowserRouter>
             <Routes>
-
                 {/* AUTH-01: Registration */}
                 <Route path="/register" element={<RegisterPage />} />
 
@@ -21,8 +33,12 @@ function App() {
                 <Route path="/login" element={<LoginPage />} />
 
                 <Route
-                    path="/customer/dashboard"
-                    element={<CustomerDashboard />}
+                    path="/dashboard"
+                    element={
+                        <ProtectedRoute>
+                            <DashboardPage />
+                        </ProtectedRoute>
+                    }
                 />
 
                 {/* AUTH-03: Email Verification */}
@@ -45,35 +61,44 @@ function App() {
                     path="/forgot-password"
                     element={<ForgotPasswordPage />}
                 />
-
                 <Route
                     path="/reset-email-sent"
                     element={<ResetEmailSentPage />}
                 />
-
                 <Route
                     path="/reset-password"
                     element={<ResetPasswordPage />}
                 />
-
                 <Route
                     path="/password-reset-success"
                     element={<PasswordResetSuccessPage />}
                 />
-
                 <Route
                     path="/reset-password-expired"
                     element={<ResetPasswordExpiredPage />}
                 />
 
                 {/* F2: Inventory */}
-                <Route path="/inventory" element={<InventoryPage />} />
+                <Route
+                    path="/inventory"
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "Inventory Officer",
+                                "Manager",
+                                "Admin",
+                            ]}
+                        >
+                            <InventoryPage />
+                        </ProtectedRoute>
+                    }
+                />
+
                 {/* Default route */}
                 <Route path="/" element={<Navigate to="/login" replace />} />
 
                 {/* Unknown route */}
                 <Route path="*" element={<Navigate to="/login" replace />} />
-
             </Routes>
         </BrowserRouter>
     );

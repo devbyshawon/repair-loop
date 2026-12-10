@@ -267,7 +267,7 @@ export default function InventoryAdjustmentsDialog({ api, onClose }) {
                             >
                                 Signed in as {session.user.fullName}
                                 {" · "}
-                                {session.user.staffRole || session.user.role}
+                                {session.user.role}
                             </Typography>
 
                             <TableContainer>

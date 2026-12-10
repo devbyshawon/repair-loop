@@ -7,6 +7,7 @@ import {
     TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
 
+import { getSession as getAuthSession } from "../utils/authSession";
 import { createInventoryService } from "../services/inventoryService";
 import RequestAdjustmentDialog from "../components/RequestAdjustmentDialog";
 import InventoryAdjustmentsDialog from "../components/InventoryAdjustmentsDialog";
@@ -70,7 +71,7 @@ function formatDate(value) {
 
 export default function InventoryPage() {
     const [token] = useState(() =>
-        sessionStorage.getItem("repairloop_staff_token")
+        (getAuthSession()?.token || null)
     );
     const api = useMemo(() => createInventoryService(token), [token]);
 
@@ -471,7 +472,7 @@ export default function InventoryPage() {
                             >
                                 Signed in as {session.user.fullName}
                                 {" · "}
-                                {session.user.staffRole || session.user.role}
+                                {session.user.role}
                             </Typography>
                         )}
                     </Box>
