@@ -90,7 +90,7 @@ export const forgotPassword = async (email) => {
 };
 
 export const resendPasswordResetLink = async (email) => {
-    const response = await API.post("/auth/resend-password-reset", {
+    const response = await API.post("/auth/resend-reset-link", {
         email,
     });
 
