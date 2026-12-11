@@ -48,6 +48,17 @@ const supplierRequirementSchema = new mongoose.Schema(
             default: 0,
             min: 0,
         },
+
+        purchaseOrderRevision: {
+            type: Number,
+            default: 0,
+            min: 0,
+            validate: {
+                validator: Number.isSafeInteger,
+                message: "Purchase order revision must be a safe integer.",
+            },
+        },
+
         selectedOfferId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "SupplierOffer",

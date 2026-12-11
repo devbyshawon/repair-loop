@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const PurchaseOrder = require("../models/PurchaseOrder");
+const SupplierRequirement = require("../models/SupplierRequirement");
 const {
     getSelectedPurchaseOffer,
 } = require("./purchaseOfferService");
@@ -41,6 +42,110 @@ const getOrderTotals = (order) => {
     };
 };
 
+const checkF3OrderAllowance = async (
+    offer,
+    orderedQuantity,
+    session
+) => {
+    if (
+        !mongoose.isObjectIdOrHexString(offer.requirementId) ||
+        !Number.isSafeInteger(offer.requiredQuantity) ||
+        offer.requiredQuantity <= 0
+    ) {
+        throw orderError(
+            "The selected F3 requirement has invalid purchasing details.",
+            409
+        );
+    }
+
+    if (orderedQuantity > offer.requiredQuantity) {
+        throw orderError(
+            `Order quantity cannot exceed the F3 requirement of ${offer.requiredQuantity}.`
+        );
+    }
+
+    /*
+     * Write to the shared requirement inside this transaction.
+     * Concurrent order creations must contend on this document,
+     * so a transaction retry checks the allowance again.
+     */
+    const requirement = await SupplierRequirement.findOneAndUpdate(
+        {
+            _id: offer.requirementId,
+            status: "selected",
+            selectedOfferId: offer.reference.slice(3),
+            partId: offer.part._id,
+            requiredQuantity: offer.requiredQuantity,
+        },
+        {
+            $inc: { purchaseOrderRevision: 1 },
+        },
+        {
+            session,
+            returnDocument: "after",
+        }
+    );
+
+    if (!requirement) {
+        throw orderError(
+            "The F3 selection changed. Refresh the selected offers.",
+            409
+        );
+    }
+
+    /*
+     * Include existing orders created before this protection was added.
+     * Their immutable offer reference identifies the same F3 selection.
+     */
+    const existingOrders = await PurchaseOrder.find({
+        "selectedOffer.source": "F3",
+        "selectedOffer.reference": offer.reference,
+        approvalStatus: { $in: ["PENDING", "APPROVED"] },
+    })
+        .select("orderedQuantity cancelledQuantity")
+        .session(session)
+        .lean();
+
+    let allocatedQuantity = 0;
+
+    for (const order of existingOrders) {
+        if (
+            !Number.isSafeInteger(order.orderedQuantity) ||
+            !Number.isSafeInteger(order.cancelledQuantity) ||
+            order.orderedQuantity <= 0 ||
+            order.cancelledQuantity < 0 ||
+            order.cancelledQuantity > order.orderedQuantity
+        ) {
+            throw orderError(
+                "An existing F3 order has inconsistent quantities.",
+                409
+            );
+        }
+
+        allocatedQuantity +=
+            order.orderedQuantity - order.cancelledQuantity;
+
+        if (!Number.isSafeInteger(allocatedQuantity)) {
+            throw orderError(
+                "The existing F3 purchasing quantity is invalid.",
+                409
+            );
+        }
+    }
+
+    const remainingQuantity = Math.max(
+        0,
+        offer.requiredQuantity - allocatedQuantity
+    );
+
+    if (orderedQuantity > remainingQuantity) {
+        throw orderError(
+            `Only ${remainingQuantity} units remain available to order for this F3 requirement.`,
+            409
+        );
+    }
+};
+
 const createPurchaseOrder = async ({
     offerReference,
     orderedQuantity,
@@ -69,6 +174,14 @@ const createPurchaseOrder = async ({
             if (orderedQuantity > offer.offeredQuantity) {
                 throw orderError(
                     "Order quantity exceeds the selected offer quantity."
+                );
+            }
+
+            if (offer.source === "F3") {
+                await checkF3OrderAllowance(
+                    offer,
+                    orderedQuantity,
+                    session
                 );
             }
 
