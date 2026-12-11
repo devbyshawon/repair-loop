@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import {
   Alert,
@@ -10,160 +10,175 @@ import {
   Typography,
 } from "@mui/material";
 
+import API from "../services/authService";
+import { getSession, clearSession } from "../utils/authSession";
 import LoanDeviceManagement from "../features/loan-devices/LoanDeviceManagement";
 
 if (!import.meta.env.DEV) {
-  throw new Error("This preview is available during development only.");
+  throw new Error("This development page is available during development only.");
 }
 
-const initialDevices = [
-  {
-    _id: "preview-laptop",
-    deviceCode: "PREVIEW-LAPTOP-001",
-    name: "Acer Aspire 5",
-    category: "Laptop",
-    brand: "Acer",
-    model: "Aspire 5",
-    condition: "Good",
-    conditionNotes: "Keyboard and charging checked.",
-    accessories: ["Charger"],
-    status: "Available",
-    activeLoan: null,
-  },
-  {
-    _id: "preview-phone",
-    deviceCode: "PREVIEW-PHONE-001",
-    name: "Motorola Moto G54",
-    category: "Smartphone",
-    brand: "Motorola",
-    model: "Moto G54",
-    condition: "Fair",
-    conditionNotes: "Waiting for a battery check.",
-    accessories: ["USB-C cable"],
-    status: "Unavailable",
-    activeLoan: null,
-  },
-  {
-    _id: "preview-tablet",
-    deviceCode: "PREVIEW-TABLET-001",
-    name: "Lenovo Tab M10",
-    category: "Tablet",
-    brand: "Lenovo",
-    model: "Tab M10",
-    condition: "Good",
-    conditionNotes: "Reserved for a loan.",
-    accessories: ["Charger"],
-    status: "Reserved",
-    activeLoan: "preview-agreement",
-  },
-];
+function errorMessage(error) {
+  return error.response?.data?.message || error.message || "Unable to complete the request.";
+}
 
-function StaffPreview() {
-  const [devices, setDevices] = useState(
-    () => structuredClone(initialDevices)
-  );
+function LoanPoolPage() {
+  const [session, setSession] = useState(getSession);
+  const [devices, setDevices] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [accessBlocked, setAccessBlocked] = useState(false);
+
+  const hasStaffRole = ["Manager", "Admin"].includes(session?.user.role);
+  const canManage = hasStaffRole && !accessBlocked;
+
+  const handleAccessError = useCallback((requestError) => {
+    if ([401, 403].includes(requestError.response?.status)) {
+      setAccessBlocked(true);
+      setDevices([]);
+      setError(errorMessage(requestError));
+    }
+  }, []);
+
+  const loadDevices = useCallback(async (signal) => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const { data } = await API.get("/loan-devices/manage", { signal });
+      if (signal?.aborted) return;
+      if (!data.success || !Array.isArray(data.devices)) {
+        throw new Error("The server returned an invalid loan-device list.");
+      }
+      setDevices(data.devices);
+    } catch (requestError) {
+      if (!signal?.aborted) {
+        setError(errorMessage(requestError));
+        handleAccessError(requestError);
+      }
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, [handleAccessError]);
+
+  useEffect(() => {
+    if (!canManage) return undefined;
+    const controller = new AbortController();
+    loadDevices(controller.signal);
+    return () => controller.abort();
+  }, [canManage, loadDevices]);
 
   async function handleCreate(details) {
-    if (
-      devices.some(
-        (device) =>
-          device.deviceCode.toUpperCase() ===
-          details.deviceCode.toUpperCase()
-      )
-    ) {
-      throw new Error("This device code already exists.");
+    setNotice("");
+    try {
+      const { data } = await API.post("/loan-devices", details);
+      if (!data.success || !data.device?._id) {
+        throw new Error("The server did not confirm the new device.");
+      }
+      setDevices((current) => [data.device, ...current]);
+      setNotice("Loan device added.");
+    } catch (requestError) {
+      handleAccessError(requestError);
+      throw new Error(errorMessage(requestError));
     }
-
-    const device = {
-      ...details,
-      _id: crypto.randomUUID(),
-      activeLoan: null,
-    };
-
-    setDevices((current) => [...current, device]);
-    setNotice("Device added to the interface preview.");
   }
 
   async function handleUpdate(deviceId, details) {
-    const existing = devices.find(
-      (device) => device._id === deviceId
-    );
-
-    if (!existing) {
-      throw new Error("Device not found.");
+    setNotice("");
+    try {
+      const { data } = await API.patch(
+        `/loan-devices/${encodeURIComponent(deviceId)}`,
+        details
+      );
+      if (!data.success || !data.device?._id) {
+        throw new Error("The server did not confirm the updated device.");
+      }
+      setDevices((current) => current.map((device) =>
+        device._id === deviceId ? data.device : device
+      ));
+      setNotice("Loan device updated.");
+    } catch (requestError) {
+      handleAccessError(requestError);
+      throw new Error(errorMessage(requestError));
     }
-
-    if (
-      !["Available", "Unavailable"].includes(existing.status) ||
-      existing.activeLoan
-    ) {
-      throw new Error("This device is part of an active loan.");
-    }
-
-    if (
-      devices.some(
-        (device) =>
-          device._id !== deviceId &&
-          device.deviceCode.toUpperCase() ===
-            details.deviceCode.toUpperCase()
-      )
-    ) {
-      throw new Error("This device code already exists.");
-    }
-
-    setDevices((current) =>
-      current.map((device) =>
-        device._id === deviceId
-          ? { ...device, ...details }
-          : device
-      )
-    );
-
-    setNotice("Device updated in the interface preview.");
   }
 
-  function resetPreview() {
-    setDevices(structuredClone(initialDevices));
+  function handleSignOut() {
+    clearSession();
+    setSession(null);
+    setDevices([]);
+    setLoading(false);
+    setError("");
     setNotice("");
+    setAccessBlocked(false);
   }
 
   return (
     <>
       <CssBaseline />
-
       <Box sx={{ minHeight: "100vh", bgcolor: "grey.100", py: 5 }}>
         <Container maxWidth="lg">
           <Stack spacing={3}>
             <Typography variant="h4" component="h1">
-              F4 Staff Interface Preview
+              Loan Device Administration
             </Typography>
 
-            <Alert severity="info">
-              Preview data is stored in memory. Reloading or resetting
-              restores the original examples. Staff permissions and
-              database connections will be added during integration.
-            </Alert>
-
-            <Button
-              variant="outlined"
-              onClick={resetPreview}
-              sx={{ alignSelf: "flex-start" }}
-            >
-              Reset preview
-            </Button>
-
-            {notice && (
-              <Alert severity="success" onClose={() => setNotice("")}>
-                {notice}
+            {session ? (
+              <Stack spacing={2}>
+                <Alert severity="info">
+                  Signed in as {session.user.fullName} ({session.user.role})
+                </Alert>
+                <Button
+                  variant="outlined"
+                  onClick={handleSignOut}
+                  sx={{ alignSelf: "flex-start" }}
+                >
+                  Sign out
+                </Button>
+              </Stack>
+            ) : (
+              <Alert severity="info">
+                Sign in to manage loan devices.
               </Alert>
             )}
 
-            <LoanDeviceManagement
-              devices={devices}
-              onCreate={handleCreate}
-              onUpdate={handleUpdate}
-            />
+            {!canManage && (
+              <Stack spacing={2}>
+                {session && (
+                  <Alert severity="warning">
+                    This page requires an active Manager or Admin account.
+                    Sign in again with an authorized account to continue.
+                  </Alert>
+                )}
+                {error && <Alert severity="error">{error}</Alert>}
+                <Button
+                  variant="contained"
+                  href="/login"
+                  sx={{ alignSelf: "flex-start" }}
+                >
+                  Go to shared login
+                </Button>
+              </Stack>
+            )}
+
+            {canManage && (
+              <>
+                {notice && (
+                  <Alert severity="success" onClose={() => setNotice("")}>
+                    {notice}
+                  </Alert>
+                )}
+                <LoanDeviceManagement
+                  devices={devices}
+                  loading={loading}
+                  error={error}
+                  onRefresh={() => loadDevices()}
+                  onCreate={handleCreate}
+                  onUpdate={handleUpdate}
+                />
+              </>
+            )}
           </Stack>
         </Container>
       </Box>
@@ -173,6 +188,6 @@ function StaffPreview() {
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <StaffPreview />
+    <LoanPoolPage />
   </React.StrictMode>
 );

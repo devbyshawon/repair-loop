@@ -1,39 +1,40 @@
-# F4 Resume — 10 December 2026
+# F4 Resume - 11 December 2026
 
 Branch: M4-amrin-hoque-yeana-F4
-Do not merge features or create a pull request yet.
+Keep feature work on this branch. No pull request or merge into main yet.
 
 Completed:
-- Customer device browsing, requests, request history and agreement view.
-- Backend approval, reservation, issuing, returns, inspection and overdue logic.
-- Backend device-pool management.
-- 47 automated checks passed.
-- Staff pool preview displays correctly.
-- Adding Nokia G42 in the preview passed.
+- Brought shared authentication/RBAC updates from main into F4.
+- Customer APIs use shared authentication and Customer authorization.
+- Preserved email verification and customer ownership checks.
+- Customer page uses shared login, session storage utility and sign-out.
+- Removed separate loan authentication and unused development login.
+- Added Manager/Admin pool listing, creation and editing APIs.
+- Connected staff pool screen to the database.
+- Browser add/edit tests passed, including persistence after reload.
+
+Automated checks passed today:
+- Loan agreement API: 10.
+- Loan-device management services: 11.
+- Loan-device management API: 17.
+- Shared frontend production build passed.
 
 Next:
-1. Test Edit in the staff preview.
-2. Test Cancel without saving.
-3. Test duplicate device-code rejection.
-4. Continue the remaining staff screens.
-
-Integration pending:
-- Shawon's manager/staff roles, permissions and staff login.
-- Staff API connections and final integration.
-- Keep shared authentication code unchanged.
-
-Preview edits are stored in memory and reset on reload.
-
-Project folder:
-C:\Users\USER\repair-loop-yeana
-
-Backend: open a terminal in server and run npm run dev.
-Frontend: open another terminal in client and run npm run dev.
+1. Update obsolete Staff fixtures in remaining test scripts.
+2. Run the remaining loan-service regression tests.
+3. Add protected request approval/rejection APIs and screens.
+4. Add issuing, return receipt, inspection and overdue screens.
+5. Connect F4 pages to application navigation during final integration.
 
 Customer page:
 http://localhost:5173/f4-dev.html
 
-Staff interface preview:
+Database-connected staff pool:
 http://localhost:5173/f4-staff-preview.html
 
-Keep server/.env local and private.
+Use shared login:
+http://localhost:5173/login
+
+Local configuration:
+server/.env and client/.env.local
+Keep passwords out of these notes.

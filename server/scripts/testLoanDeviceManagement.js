@@ -95,7 +95,7 @@ async function runTests() {
         email: `${prefix.toLowerCase()}-${index}@example.test`,
         phone: "01000000000",
         password,
-        role: index === 0 ? "Customer" : "Staff",
+        role: index === 0 ? "Customer" : "Admin",
         authProvider: "local",
         isEmailVerified: true,
         acceptedTerms: true,

@@ -9,19 +9,23 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+
+import { getSession, clearSession } from "./utils/authSession";
 import MyLoanAgreements from "./features/loan-devices/MyLoanAgreements";
-import LoanDevelopmentLogin from "./dev/LoanDevelopmentLogin";
 import LoanDevicePool from "./features/loan-devices/LoanDevicePool";
 import LoanRequestDialog from "./features/loan-devices/LoanRequestDialog";
 import MyLoanRequests from "./features/loan-devices/MyLoanRequests";
 
 function LoanDevelopmentPage() {
-  const [session, setSession] = useState(null);
+  const [session, setSession] = useState(getSession);
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [notice, setNotice] = useState("");
   const [requestRefresh, setRequestRefresh] = useState(0);
 
+  const isCustomer = session?.user.role === "Customer";
+
   function handleSignOut() {
+    clearSession();
     setSelectedDevice(null);
     setNotice("");
     setSession(null);
@@ -51,7 +55,7 @@ function LoanDevelopmentPage() {
               </Typography>
 
               <Typography color="text.secondary">
-                RepairLoop — Feature 4 development
+                RepairLoop - Feature 4 development
               </Typography>
             </Box>
 
@@ -59,7 +63,15 @@ function LoanDevelopmentPage() {
               <Stack spacing={2}>
                 <Alert severity="success">
                   Signed in as {session.user.fullName}
+                  {" "}({session.user.role})
                 </Alert>
+
+                {!isCustomer && (
+                  <Alert severity="info">
+                    Loan requests and personal agreements are available
+                    to Customer accounts.
+                  </Alert>
+                )}
 
                 <Button
                   variant="outlined"
@@ -70,7 +82,19 @@ function LoanDevelopmentPage() {
                 </Button>
               </Stack>
             ) : (
-              <LoanDevelopmentLogin onSignedIn={setSession} />
+              <Stack spacing={2}>
+                <Alert severity="info">
+                  Sign in to request a device and view your loans.
+                </Alert>
+
+                <Button
+                  variant="contained"
+                  href="/login"
+                  sx={{ alignSelf: "flex-start" }}
+                >
+                  Sign in
+                </Button>
+              </Stack>
             )}
 
             {notice && (
@@ -83,25 +107,25 @@ function LoanDevelopmentPage() {
             )}
 
             <LoanDevicePool
-              onRequest={session ? handleSelectDevice : undefined}
+              onRequest={isCustomer ? handleSelectDevice : undefined}
             />
 
-            {session && (
-  <MyLoanRequests
-    key={session.user.id}
-    token={session.token}
-    refreshKey={requestRefresh}
-  />
-)}
+            {isCustomer && (
+              <MyLoanRequests
+                key={session.user.id}
+                token={session.token}
+                refreshKey={requestRefresh}
+              />
+            )}
 
-{session && (
-  <MyLoanAgreements
-    key={session.user.id}
-    token={session.token}
-  />
-)}
+            {isCustomer && (
+              <MyLoanAgreements
+                key={session.user.id}
+                token={session.token}
+              />
+            )}
 
-            {session && selectedDevice && (
+            {isCustomer && selectedDevice && (
               <LoanRequestDialog
                 key={selectedDevice._id}
                 device={selectedDevice}

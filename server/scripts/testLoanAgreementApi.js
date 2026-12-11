@@ -96,7 +96,7 @@ async function runTests() {
         email: `f4-api-${tag}-${index}@example.test`,
         phone: "01000000000",
         password,
-        role: index === 2 ? "Staff" : "Customer",
+        role: index === 2 ? "Admin" : "Customer",
         authProvider: "local",
         isEmailVerified: index !== 3,
         acceptedTerms: true,
@@ -178,7 +178,7 @@ async function runTests() {
     assert.equal(result.status, 401);
     pass("invalid login tokens are blocked.");
 
-    // A Customer claim cannot override the Staff role stored in MongoDB.
+    // A Customer claim cannot override the Admin role stored in MongoDB.
     result = await callApi(mine, makeToken(userIds[2], "Customer"));
     assert.equal(result.status, 403);
     pass("the database role overrides the token's role claim.");

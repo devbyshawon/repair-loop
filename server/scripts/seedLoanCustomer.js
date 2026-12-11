@@ -28,10 +28,29 @@ async function seedLoanCustomer() {
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
-      console.log("Development test customer already exists.");
-      console.log("Existing account was not changed.");
-      return;
-    }
+  if (!process.argv.includes("--reset-password")) {
+    console.log("Development test customer already exists.");
+    console.log("Existing account was not changed.");
+    return;
+  }
+
+  if (
+    existingUser.role !== "Customer" ||
+    existingUser.authProvider !== "local"
+  ) {
+    throw new Error("Expected a local development Customer account.");
+  }
+
+  const password = `Loan!1${crypto.randomBytes(18).toString("hex")}`;
+
+  existingUser.password = await bcrypt.hash(password, 12);
+  await existingUser.save();
+
+  console.log("Development test customer password reset.");
+  console.log(`Email: ${email}`);
+  console.log(`Password: ${password}`);
+  return;
+}
 
     const password = `Loan!1${crypto.randomBytes(18).toString("hex")}`;
     const hashedPassword = await bcrypt.hash(password, 12);
