@@ -1,9 +1,9 @@
 const mongoose = require('mongoose'); 
 
-const SupplierRequirement = require('../../models/feature_3/SupplierRequirement');
-const SupplierOffer = require('../../models/feature_3/SupplierOffer');
+const SupplierRequirement = require('../models/SupplierRequirement');
+const SupplierOffer = require('../models/SupplierOffer');
 
-const { isValidDate, evaluateSupplierOffer } = require('../../utils/feature_3/supplierQuotationUtils');
+const { isValidDate, evaluateSupplierOffer } = require('../utils/supplierQuotationUtils');
 
 const hasText = (value) => {
     return (typeof value === "string" && value.trim().length > 0);

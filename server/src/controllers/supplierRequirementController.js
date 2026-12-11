@@ -1,4 +1,4 @@
-const SupplierRequirement = require('../../models/feature_3/SupplierRequirement');
+const SupplierRequirement = require('../models/SupplierRequirement');
 const mongoose = require('mongoose');
 
 const createSupplierRequirement = async (req, res) => {

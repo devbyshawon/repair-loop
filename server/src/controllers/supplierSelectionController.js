@@ -1,9 +1,9 @@
 const mongoose = require("mongoose");
 
-const supplierRequirement = require("../../models/feature_3/SupplierRequirement");
-const SupplierOffer = require("../../models/feature_3/SupplierOffer");
+const supplierRequirement = require("../models/SupplierRequirement");
+const SupplierOffer = require("../models/SupplierOffer");
 
-const { evaluateSupplierOffer } = require("../../utils/feature_3/supplierQuotationUtils");
+const { evaluateSupplierOffer } = require("../utils/supplierQuotationUtils");
 
 const recordSupplierSelection = async (req, res) => {
     try {
