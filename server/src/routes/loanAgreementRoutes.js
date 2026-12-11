@@ -7,16 +7,27 @@ const {
   listMyLoanAgreements,
   requestMyLoanReturn,
 } = require("../controllers/loanAgreementController");
+const {
+  listManagedLoanAgreements,
+  issueManagedLoanDevice,
+  receiveManagedLoanReturn,
+  inspectManagedLoanReturn,
+} = require("../controllers/loanAgreementManagementController");
 
 const router = express.Router();
-
-router.use(
+const managementAccess = [authenticateUser, authorizeRoles("Manager", "Admin")];
+const customerAccess = [
   authenticateUser,
   authorizeRoles("Customer"),
-  requireVerifiedLoanEmail
-);
+  requireVerifiedLoanEmail,
+];
 
-router.get("/mine", listMyLoanAgreements);
-router.post("/:agreementId/return-request", requestMyLoanReturn);
+router.get("/manage", managementAccess, listManagedLoanAgreements);
+router.post("/:agreementId/issue", managementAccess, issueManagedLoanDevice);
+router.post("/:agreementId/receive", managementAccess, receiveManagedLoanReturn);
+router.post("/:agreementId/inspect", managementAccess, inspectManagedLoanReturn);
+
+router.get("/mine", customerAccess, listMyLoanAgreements);
+router.post("/:agreementId/return-request", customerAccess, requestMyLoanReturn);
 
 module.exports = router;

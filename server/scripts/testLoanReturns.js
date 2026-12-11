@@ -89,7 +89,7 @@ async function runTests() {
         email: `f4-return-${tag}-${index}@example.test`,
         phone: "01000000000",
         password,
-        role: index === 2 ? "Staff" : "Customer",
+        role: index === 2 ? "Manager" : "Customer",
         authProvider: "local",
         isEmailVerified: true,
         acceptedTerms: true,

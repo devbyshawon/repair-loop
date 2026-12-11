@@ -1,5 +1,6 @@
 
 import { getSession } from "../utils/authSession";
+import LoanDashboardLinks from "../features/loan-devices/LoanDashboardLinks";
 
 const DashboardPage = () => {
     const session = getSession();
@@ -19,6 +20,7 @@ const DashboardPage = () => {
             <h1>Welcome to RepairLoop!</h1>
             <h2>{dashboardTitles[role] || "Dashboard"}</h2>
             <p>You have successfully logged in.</p>
+            <LoanDashboardLinks role={role} />
         </div>
     );
 };

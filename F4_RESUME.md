@@ -1,40 +1,41 @@
-# F4 Resume - 11 December 2026
-
+# F4 - Verified Checkpoint
+Date: 11 December 2026
 Branch: M4-amrin-hoque-yeana-F4
-Keep feature work on this branch. No pull request or merge into main yet.
+
+Status: Implemented and verified locally.
 
 Completed:
-- Brought shared authentication/RBAC updates from main into F4.
-- Customer APIs use shared authentication and Customer authorization.
-- Preserved email verification and customer ownership checks.
-- Customer page uses shared login, session storage utility and sign-out.
-- Removed separate loan authentication and unused development login.
-- Added Manager/Admin pool listing, creation and editing APIs.
-- Connected staff pool screen to the database.
-- Browser add/edit tests passed, including persistence after reload.
+- Shared authentication, roles and customer ownership checks.
+- Customer browsing, requests, history and agreements.
+- Manager/Admin pool management and persistent add/edit operations.
+- Approval/rejection and overlapping-loan prevention.
+- Issuing, future due dates, handover condition and accessories.
+- Customer return requests and physical return receipt.
+- Inspection, discrepancies, acceptance and retained inspection history.
+- Availability restored only after acceptance.
+- Overdue detection and late-return tracking.
+- Main application routes and dashboard links.
 
-Automated checks passed today:
-- Loan agreement API: 10.
-- Loan-device management services: 11.
-- Loan-device management API: 17.
-- Shared frontend production build passed.
+Verification passed:
+- Full backend suite: 10 scripts, 118 checks.
+- F4 frontend lint.
+- Production frontend build.
+- Full browser loan lifecycle, including an unaccepted inspection.
+- Admin and Customer dashboard navigation.
+- Customer blocked from the administration route.
+- Returned Pixel available again; old agreement retained as Returned.
 
-Next:
-1. Update obsolete Staff fixtures in remaining test scripts.
-2. Run the remaining loan-service regression tests.
-3. Add protected request approval/rejection APIs and screens.
-4. Add issuing, return receipt, inspection and overdue screens.
-5. Connect F4 pages to application navigation during final integration.
+Main routes:
+http://localhost:5173/loan-devices
+http://localhost:5173/loan-administration
 
-Customer page:
-http://localhost:5173/f4-dev.html
+Keep work on the F4 branch until team integration.
+No feature merge into main or pull request yet.
 
-Database-connected staff pool:
-http://localhost:5173/f4-staff-preview.html
+Runtime:
+Backend: npm --prefix server run dev
+Frontend: npm --prefix client run dev
+Use separate terminals and keep both running.
 
-Use shared login:
-http://localhost:5173/login
-
-Local configuration:
-server/.env and client/.env.local
-Keep passwords out of these notes.
+Private configuration remains in server/.env and client/.env.local.
+Do not include passwords in these notes.

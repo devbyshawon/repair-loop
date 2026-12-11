@@ -7,16 +7,25 @@ const {
   createLoanRequest,
   listMyLoanRequests,
 } = require("../controllers/loanRequestController");
+const {
+  listManagedLoanRequests,
+  approveManagedLoanRequest,
+  rejectManagedLoanRequest,
+} = require("../controllers/loanReviewController");
 
 const router = express.Router();
-
-router.use(
+const reviewerAccess = [authenticateUser, authorizeRoles("Manager", "Admin")];
+const customerAccess = [
   authenticateUser,
   authorizeRoles("Customer"),
-  requireVerifiedLoanEmail
-);
+  requireVerifiedLoanEmail,
+];
 
-router.post("/", createLoanRequest);
-router.get("/mine", listMyLoanRequests);
+router.get("/manage", reviewerAccess, listManagedLoanRequests);
+router.post("/:requestId/approve", reviewerAccess, approveManagedLoanRequest);
+router.post("/:requestId/reject", reviewerAccess, rejectManagedLoanRequest);
+
+router.post("/", customerAccess, createLoanRequest);
+router.get("/mine", customerAccess, listMyLoanRequests);
 
 module.exports = router;
