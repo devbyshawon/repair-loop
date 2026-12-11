@@ -2,13 +2,10 @@ const express = require("express");
 const cors = require("cors");
 
 const authRoutes = require("./routes/authRoutes");
-<<<<<<< HEAD
+const adminRoutes = require("./routes/adminRoutes");
 const loanDeviceRoutes = require("./routes/loanDeviceRoutes");
 const loanRequestRoutes = require("./routes/loanRequestRoutes");
 const loanAgreementRoutes = require("./routes/loanAgreementRoutes");
-=======
-const adminRoutes = require("./routes/adminRoutes");
->>>>>>> origin/main
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -30,13 +27,10 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
-<<<<<<< HEAD
+app.use("/api/admin", adminRoutes);
 app.use("/api/loan-devices", loanDeviceRoutes);
 app.use("/api/loan-requests", loanRequestRoutes);
 app.use("/api/loan-agreements", loanAgreementRoutes);
-=======
-app.use("/api/admin", adminRoutes);
->>>>>>> origin/main
 
 app.use((req, res) => {
   res.status(404).json({
