@@ -191,7 +191,7 @@ const sendPurchaseOrder = async ({
         }
 
         throw emailError(
-            "The sending result could not be saved. Check the order and SendGrid activity before another attempt.",
+            "The sending result could not be saved. Check the order and Resend activity before another attempt.",
             503
         );
     } finally {

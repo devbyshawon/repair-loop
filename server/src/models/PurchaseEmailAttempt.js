@@ -60,7 +60,7 @@ const purchaseEmailAttemptSchema = new mongoose.Schema(
         },
 
         // Preserve the original result if an uncertain attempt is
-        // later checked manually against SendGrid activity.
+        // later checked manually against Resend activity.
         resolvedAs: {
             type: String,
             enum: ["", "SENT", "FAILED"],

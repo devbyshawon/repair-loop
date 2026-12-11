@@ -134,10 +134,10 @@ export default function ResolvePurchaseEmailDialog({
                         </Typography>
 
                         <Alert severity="warning">
-                            Check SendGrid activity, the matching received
+                            Check Resend activity, the matching received
                             message, or provider support evidence before
                             resolving this attempt. An empty inbox alone
-                            does not prove that SendGrid rejected it.
+                            does not prove that Resend rejected it.
                         </Alert>
 
                         {attempt.status === "SENDING" && (
@@ -159,7 +159,7 @@ export default function ResolvePurchaseEmailDialog({
                             }
                         >
                             <MenuItem value="SENT">
-                                Confirmed accepted by SendGrid
+                                Confirmed accepted by Resend
                             </MenuItem>
                             <MenuItem value="FAILED">
                                 Confirmed not accepted; retry allowed

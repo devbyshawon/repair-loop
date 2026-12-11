@@ -86,7 +86,7 @@ export default function SendPurchaseOrderDialog({
 
                     <Alert severity="info">
                         This demonstration order will be emailed through
-                        SendGrid to the test inbox configured on the server.
+                        Resend to the test inbox configured on the server.
                         It will not be sent to a real supplier.
                     </Alert>
 
@@ -107,7 +107,7 @@ export default function SendPurchaseOrderDialog({
 
                     <Typography variant="body2">
                         Sending an email does not change inventory.
-                        SendGrid acceptance confirms submission to the
+                        Resend acceptance confirms submission to the
                         provider; it does not guarantee inbox delivery.
                     </Typography>
                 </Stack>
