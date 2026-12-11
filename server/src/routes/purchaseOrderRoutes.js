@@ -18,6 +18,10 @@ const {
     getOrderHistory,
 } = require("../controllers/purchaseOperationsController");
 
+const {
+    resolveOrderEmail,
+} = require("../controllers/purchaseEmailResolutionController");
+
 const router = express.Router();
 
 const canView = authorizeRoles(
@@ -55,6 +59,8 @@ router.get("/session", canView, (req, res) => {
                 role === "Manager" || role === "Admin",
             canCancelQuantities:
                 role === "Manager" || role === "Admin",
+            canResolveEmail:
+                role === "Manager" || role === "Admin",
         },
     });
 });
@@ -69,6 +75,12 @@ router.get("/:id/history", canView, getOrderHistory);
 router.patch("/:id/review", canReview, reviewOrder);
 
 router.post("/:id/send", canManage, sendOrderEmail);
+
+router.post(
+    "/:id/emails/:attemptId/resolve",
+    canReview,
+    resolveOrderEmail
+);
 
 router.post("/:id/receipts", canManage, recordDelivery);
 

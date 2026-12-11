@@ -46,6 +46,12 @@ export const createPurchaseOrderService = (token) => {
         sendOrderEmail: (id, body) =>
             post(`/purchase-orders/${id}/send`, body),
 
+        resolveOrderEmail: (id, attemptId, body) =>
+            post(
+                `/purchase-orders/${id}/emails/${attemptId}/resolve`,
+                body
+            ),
+
         recordDelivery: (id, body) =>
             post(`/purchase-orders/${id}/receipts`, body),
 
