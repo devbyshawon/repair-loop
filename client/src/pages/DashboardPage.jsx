@@ -1,7 +1,8 @@
-
-import { getSession } from "../utils/authSession";
+import { useNavigate } from "react-router-dom";
+import { getSession, clearSession } from "../utils/authSession";
 
 const DashboardPage = () => {
+    const navigate = useNavigate();
     const session = getSession();
     const role = session?.user?.role;
 
@@ -14,11 +15,20 @@ const DashboardPage = () => {
         Admin: "Admin Dashboard",
     };
 
+    const handleLogout = () => {
+        clearSession();
+        navigate("/login", { replace: true });
+    };
+
     return (
         <div>
             <h1>Welcome to RepairLoop!</h1>
             <h2>{dashboardTitles[role] || "Dashboard"}</h2>
             <p>You have successfully logged in.</p>
+
+            <button type="button" onClick={handleLogout}>
+                Logout
+            </button>
         </div>
     );
 };
