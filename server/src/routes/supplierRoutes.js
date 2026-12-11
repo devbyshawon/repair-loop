@@ -1,8 +1,8 @@
 const express = require("express");
 
-const { createSupplierRequirement, getSupplierRequirement } = require('../controllers/feature_3/supplierRequirementController');
-const { createSupplierOffer, getSupplierOffers, compareSupplierOffers } = require('../controllers/feature_3/supplierOfferController');
-const { recordSupplierSelection, getSupplierSelection } = require('../controllers/feature_3/supplierSelectionController');
+const { createSupplierRequirement, getSupplierRequirement } = require('../controllers/supplierRequirementController');
+const { createSupplierOffer, getSupplierOffers, compareSupplierOffers } = require('../controllers/supplierOfferController');
+const { recordSupplierSelection, getSupplierSelection } = require('../controllers/supplierSelectionController');
 
 const authenticateUser = require('../middleware/authMiddleware');
 const authorizeRoles = require('../middleware/authorizeRoles');
