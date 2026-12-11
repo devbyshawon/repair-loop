@@ -1,28 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-    Alert,
-    Box,
-    Button,
-    Chip,
-    CircularProgress,
-    MenuItem,
-    Pagination,
-    Paper,
-    Stack,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    TextField,
-    Typography,
+    Alert, Box, Button, Chip, CircularProgress,
+    MenuItem, Pagination, Paper, Stack,
+    Table, TableBody, TableCell, TableContainer,
+    TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
 
 import { getSession } from "../utils/authSession";
 import { createPurchaseOrderService } from "../services/purchaseOrderService";
 import CreatePurchaseOrderDialog from "../components/CreatePurchaseOrderDialog";
 import ReviewPurchaseOrderDialog from "../components/ReviewPurchaseOrderDialog";
+import SendPurchaseOrderDialog from "../components/SendPurchaseOrderDialog";
+import RecordPurchaseDeliveryDialog from "../components/RecordPurchaseDeliveryDialog";
+import CancelPurchaseQuantityDialog from "../components/CancelPurchaseQuantityDialog";
+import PurchaseOrderHistoryDialog from "../components/PurchaseOrderHistoryDialog";
 import {
     formatPurchaseDate,
     formatPurchaseMoney,
@@ -48,9 +39,7 @@ export default function PurchaseOrdersPage() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [refresh, setRefresh] = useState(0);
-
-    const [createOpen, setCreateOpen] = useState(false);
-    const [reviewOrder, setReviewOrder] = useState(null);
+    const [dialog, setDialog] = useState(null);
 
     useEffect(() => {
         if (!token) return;
@@ -98,30 +87,22 @@ export default function PurchaseOrdersPage() {
         setRefresh((value) => value + 1);
     };
 
+    const openDialog = (type, order = null) => {
+        setSuccess("");
+        setDialog({ type, order });
+    };
+
+    const closeDialog = () => {
+        setDialog(null);
+        refreshOrders();
+    };
+
     const handleCompleted = (result) => {
-        setCreateOpen(false);
-        setReviewOrder(null);
         setSuccess(result.message);
-        refreshOrders();
+        closeDialog();
     };
 
-    const closeCreate = () => {
-        setCreateOpen(false);
-        refreshOrders();
-    };
-
-    const closeReview = () => {
-        setReviewOrder(null);
-        refreshOrders();
-    };
-
-    const canManageOrders = Boolean(
-        session?.permissions?.canManageOrders
-    );
-
-    const canReviewOrders = Boolean(
-        session?.permissions?.canReviewOrders
-    );
+    const permissions = session?.permissions || {};
 
     if (!token) {
         return (
@@ -151,15 +132,12 @@ export default function PurchaseOrdersPage() {
                         </Typography>
 
                         <Typography>
-                            Create orders from selected supplier offers
-                            and review them before sending.
+                            Create and review orders, track email sending,
+                            and reconcile deliveries.
                         </Typography>
 
                         {session && (
-                            <Typography
-                                variant="body2"
-                                sx={{ mt: 1 }}
-                            >
+                            <Typography variant="body2" sx={{ mt: 1 }}>
                                 Signed in as {session.user.fullName}
                                 {" · "}
                                 {session.user.role}
@@ -215,12 +193,12 @@ export default function PurchaseOrdersPage() {
                                 Refresh
                             </Button>
 
-                            {canManageOrders && (
+                            {permissions.canManageOrders && (
                                 <Button
                                     variant="contained"
                                     sx={purchaseButtonStyle}
                                     disabled={loading}
-                                    onClick={() => setCreateOpen(true)}
+                                    onClick={() => openDialog("create")}
                                 >
                                     Create Order
                                 </Button>
@@ -276,19 +254,54 @@ export default function PurchaseOrdersPage() {
                                                 String(creatorId) ===
                                                 String(session?.user?.id);
 
+                                            const approved =
+                                                order.approvalStatus === "APPROVED";
+
+                                            const outstanding =
+                                                order.outstandingQuantity > 0;
+
+                                            const emailUnresolved =
+                                                ["SENDING", "UNKNOWN"].includes(
+                                                    order.emailStatus
+                                                );
+
+                                            const canReview =
+                                                permissions.canReviewOrders &&
+                                                order.approvalStatus === "PENDING";
+
+                                            const canSend =
+                                                permissions.canManageOrders &&
+                                                approved &&
+                                                outstanding &&
+                                                order.cancelledQuantity === 0 &&
+                                                ["NOT_SENT", "FAILED"].includes(
+                                                    order.emailStatus
+                                                );
+
+                                            const canReceive =
+                                                permissions.canManageOrders &&
+                                                approved &&
+                                                outstanding &&
+                                                order.emailStatus === "SENT";
+
+                                            const canCancel =
+                                                permissions.canCancelQuantities &&
+                                                approved &&
+                                                outstanding &&
+                                                !emailUnresolved;
+
                                             return (
                                                 <TableRow key={order._id}>
                                                     <TableCell
                                                         sx={{
                                                             maxWidth: 240,
-                                                            overflowWrap:
-                                                                "anywhere",
+                                                            overflowWrap: "anywhere",
                                                         }}
                                                     >
-                                                        {order.orderNumber}
+                                                        <Box>{order.orderNumber}</Box>
                                                         <Typography
+                                                            component="div"
                                                             variant="caption"
-                                                            display="block"
                                                         >
                                                             {formatPurchaseDate(
                                                                 order.createdAt
@@ -299,16 +312,12 @@ export default function PurchaseOrdersPage() {
                                                     <TableCell>
                                                         {order.part?.name ||
                                                             "Unavailable part"}
-                                                        <Typography
-                                                            variant="body2"
-                                                        >
-                                                            {
-                                                                order.selectedOffer
-                                                                    .supplierName
-                                                            }
+
+                                                        <Typography variant="body2">
+                                                            {order.selectedOffer.supplierName}
                                                         </Typography>
-                                                        {order.selectedOffer
-                                                            .source ===
+
+                                                        {order.selectedOffer.source ===
                                                             "DEMO" && (
                                                             <Chip
                                                                 size="small"
@@ -319,17 +328,13 @@ export default function PurchaseOrdersPage() {
                                                     </TableCell>
 
                                                     <TableCell>
-                                                        Ordered:{" "}
-                                                        {order.orderedQuantity}
+                                                        Ordered: {order.orderedQuantity}
                                                         <br />
-                                                        Accepted:{" "}
-                                                        {order.acceptedQuantity}
+                                                        Accepted: {order.acceptedQuantity}
                                                         <br />
-                                                        Cancelled:{" "}
-                                                        {order.cancelledQuantity}
+                                                        Cancelled: {order.cancelledQuantity}
                                                         <br />
-                                                        Outstanding:{" "}
-                                                        {order.outstandingQuantity}
+                                                        Outstanding: {order.outstandingQuantity}
                                                     </TableCell>
 
                                                     <TableCell>
@@ -348,6 +353,16 @@ export default function PurchaseOrdersPage() {
                                                         {purchaseStatusLabel(
                                                             order.emailStatus
                                                         )}
+
+                                                        {emailUnresolved && (
+                                                            <Typography
+                                                                variant="caption"
+                                                                component="div"
+                                                            >
+                                                                Check email activity
+                                                                before retrying.
+                                                            </Typography>
+                                                        )}
                                                     </TableCell>
 
                                                     <TableCell>
@@ -357,37 +372,91 @@ export default function PurchaseOrdersPage() {
                                                     </TableCell>
 
                                                     <TableCell>
-                                                        {canReviewOrders &&
-                                                        order.approvalStatus ===
-                                                            "PENDING" ? (
-                                                            <>
+                                                        <Stack
+                                                            spacing={1}
+                                                            sx={{
+                                                                alignItems: "flex-start",
+                                                            }}
+                                                        >
+                                                            <Button
+                                                                onClick={() =>
+                                                                    openDialog(
+                                                                        "history",
+                                                                        order
+                                                                    )
+                                                                }
+                                                            >
+                                                                History
+                                                            </Button>
+
+                                                            {canReview && (
+                                                                <>
+                                                                    <Button
+                                                                        disabled={isOwnOrder}
+                                                                        onClick={() =>
+                                                                            openDialog(
+                                                                                "review",
+                                                                                order
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        Review
+                                                                    </Button>
+
+                                                                    {isOwnOrder && (
+                                                                        <Typography
+                                                                            variant="caption"
+                                                                        >
+                                                                            Another reviewer
+                                                                            is required.
+                                                                        </Typography>
+                                                                    )}
+                                                                </>
+                                                            )}
+
+                                                            {canSend && (
                                                                 <Button
-                                                                    disabled={
-                                                                        isOwnOrder
-                                                                    }
                                                                     onClick={() =>
-                                                                        setReviewOrder(
+                                                                        openDialog(
+                                                                            "send",
                                                                             order
                                                                         )
                                                                     }
                                                                 >
-                                                                    Review
+                                                                    {order.emailStatus ===
+                                                                    "FAILED"
+                                                                        ? "Retry Email"
+                                                                        : "Send Email"}
                                                                 </Button>
+                                                            )}
 
-                                                                {isOwnOrder && (
-                                                                    <Typography
-                                                                        variant="caption"
-                                                                        display="block"
-                                                                    >
-                                                                        Another
-                                                                        reviewer
-                                                                        is required.
-                                                                    </Typography>
-                                                                )}
-                                                            </>
-                                                        ) : (
-                                                            "—"
-                                                        )}
+                                                            {canReceive && (
+                                                                <Button
+                                                                    onClick={() =>
+                                                                        openDialog(
+                                                                            "delivery",
+                                                                            order
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    Record Delivery
+                                                                </Button>
+                                                            )}
+
+                                                            {canCancel && (
+                                                                <Button
+                                                                    color="error"
+                                                                    onClick={() =>
+                                                                        openDialog(
+                                                                            "cancel",
+                                                                            order
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    Cancel Quantity
+                                                                </Button>
+                                                            )}
+                                                        </Stack>
                                                     </TableCell>
                                                 </TableRow>
                                             );
@@ -411,20 +480,55 @@ export default function PurchaseOrdersPage() {
                 </Stack>
             </Box>
 
-            {createOpen && (
+            {dialog?.type === "create" && (
                 <CreatePurchaseOrderDialog
                     api={api}
-                    onClose={closeCreate}
+                    onClose={closeDialog}
                     onCreated={handleCompleted}
                 />
             )}
 
-            {reviewOrder && (
+            {dialog?.type === "review" && (
                 <ReviewPurchaseOrderDialog
                     api={api}
-                    order={reviewOrder}
-                    onClose={closeReview}
+                    order={dialog.order}
+                    onClose={closeDialog}
                     onReviewed={handleCompleted}
+                />
+            )}
+
+            {dialog?.type === "send" && (
+                <SendPurchaseOrderDialog
+                    api={api}
+                    order={dialog.order}
+                    onClose={closeDialog}
+                    onSent={handleCompleted}
+                />
+            )}
+
+            {dialog?.type === "delivery" && (
+                <RecordPurchaseDeliveryDialog
+                    api={api}
+                    order={dialog.order}
+                    onClose={closeDialog}
+                    onRecorded={handleCompleted}
+                />
+            )}
+
+            {dialog?.type === "cancel" && (
+                <CancelPurchaseQuantityDialog
+                    api={api}
+                    order={dialog.order}
+                    onClose={closeDialog}
+                    onCancelled={handleCompleted}
+                />
+            )}
+
+            {dialog?.type === "history" && (
+                <PurchaseOrderHistoryDialog
+                    api={api}
+                    order={dialog.order}
+                    onClose={closeDialog}
                 />
             )}
         </Box>
