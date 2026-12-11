@@ -53,3 +53,17 @@
 .farah-intake small{line-height:1.6}
 @media(max-width:1000px){.farah-intake .hero-art{display:none}.farah-intake .grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.farah-intake aside{position:static;width:100%;gap:4px;padding:18px}.farah-intake .shell{display:block}.farah-intake .nav-title,.farah-intake .side-note{display:none}.farah-intake main{width:100%;margin:0;padding:24px 16px}.farah-intake .grid.three,.farah-intake .grid.two{grid-template-columns:1fr}.farah-intake .hero,.farah-intake .panel,.farah-intake .form-card{padding:22px}.farah-intake .case-row{grid-template-columns:1fr auto}.farah-intake .case-row>span:last-child{display:none}}
+
+.farah-intake .assessment-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:22px;align-items:start}
+.farah-intake .assessment-layout:has(>.form-card:only-child){grid-template-columns:1fr}
+.farah-intake .ai-card{position:static;width:auto;inset:auto;background:var(--wine2);color:var(--cream);padding:27px;margin-top:20px;border:1px solid var(--wine2)}
+.farah-intake .ai-card .eyebrow,.farah-intake .ai-card label{color:var(--cream)}
+.farah-intake .ai-card p{line-height:1.5}
+.farah-intake .suggestion{border-top:1px solid #a85c77;padding-top:18px;margin-top:20px}
+.farah-intake .analysis-upload{margin-top:20px}
+.farah-intake .quote-version{margin-top:22px;border:1px solid var(--line);padding:22px}
+.farah-intake .quote-table{overflow-x:auto;margin-top:16px}
+.farah-intake .quote-table table{width:100%;border-collapse:collapse;text-align:left}
+.farah-intake .quote-table th,.farah-intake .quote-table td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line)}
+.farah-intake .saved-info{padding:14px;border-left:3px solid #39735e;background:#e1f0e8;color:#27523f}
+@media(max-width:1100px){.farah-intake .assessment-layout{grid-template-columns:1fr}}

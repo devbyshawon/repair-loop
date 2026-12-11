@@ -1,15 +1,18 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const multer = require('multer');
+const { randomUUID } = require('node:crypto');
 const authenticateUser = require('../../middleware/authMiddleware');
 const authorizeRoles = require('../../middleware/authorizeRoles');
 const User = require('../../models/User');
 const RepairCase = require('./RepairCase');
-const { fail, object, editable, assessmentPatch } = require('./validation');
+const { fail, object, keys, editable, assessmentPatch } = require('./validation');
+const { issueQuotation, respondQuotation } = require('./quotation');
+const { analysePhoto, parseSuggestions, requireAnalysisEdit, reviewSuggestions } = require('./gemini');
 const { caseScope, caseJson } = require('./access');
 const { intakeFields, intakePhotos, MAX_PHOTOS, MAX_PHOTO_BYTES } = require('./media');
 
-function createIntakeRouter(Model = RepairCase, Users = User) {
+function createIntakeRouter(Model = RepairCase, Users = User, { analyse = analysePhoto } = {}) {
   const router = express.Router();
   const upload = multer({ storage: multer.memoryStorage(), limits: {
     files: MAX_PHOTOS, fileSize: MAX_PHOTO_BYTES, fields: 1,
@@ -30,6 +33,9 @@ function createIntakeRouter(Model = RepairCase, Users = User) {
     return user;
   };
   const contact = user => ({ name: user.fullName, email: user.email || '', phone: user.phone || '' });
+  const analysisUpload = multer({ storage: multer.memoryStorage(), limits: {
+    fileSize: MAX_PHOTO_BYTES, files: 1, fields: 3, parts: 4, fieldSize: 64000,
+  } });
 
   // Reuse central JWT authentication and live-user role checks for every endpoint.
   router.use(authenticateUser);
@@ -92,11 +98,59 @@ function createIntakeRouter(Model = RepairCase, Users = User) {
     res.set({ 'Content-Type': photo.mimeType, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, no-store' });
     res.send(Buffer.from(photo.data));
   }));
+  router.post('/:id/analyse-image', authorizeRoles('Manager', 'Technician', 'Admin'), analysisUpload.single('image'), route(async (req, res) => {
+    keys(req.body, ['photoId', 'expectedVersion', 'replaceExisting'], 'analysis');
+    const expectedVersion = req.is('multipart/form-data') && /^\d+$/.test(req.body.expectedVersion || '') ? Number(req.body.expectedVersion) : req.body.expectedVersion;
+    const record = await getCase(req.params.id, req.user);
+    requireAnalysisEdit(record, expectedVersion);
+    if ((record.aiAnalysedAt || record.aiSuggestions?.length) && ![true, 'true'].includes(req.body.replaceExisting)) fail('Confirm replacement before running a new analysis.', 409);
+    if (req.file && req.body.photoId) fail('Choose either a saved photo or one uploaded image.');
+    let image, photoId = '';
+    if (req.file) image = intakePhotos([req.file])[0];
+    else if (req.body.photoId) {
+      validId(req.body.photoId);
+      const source = await Model.findOne({ ...caseScope(req.user), _id: req.params.id, 'conditionPhotos._id': req.body.photoId }).select('+conditionPhotos.data');
+      image = source?.conditionPhotos.id(req.body.photoId);
+      if (!image?.data) fail('Condition photo not found.', 404);
+      photoId = String(image._id);
+    } else fail('Choose a saved condition photo or upload an image first.');
+    const result = await analyse({ mimeType: image.mimeType, data: Buffer.from(image.data) });
+    const suggestions = parseSuggestions(result);
+    // Recheck scope/version after the provider call: concurrent assignment/save wins.
+    const fresh = await getCase(req.params.id, req.user);
+    requireAnalysisEdit(fresh, expectedVersion);
+    fresh.aiSuggestions = suggestions;
+    fresh.aiPhotoId = photoId;
+    fresh.aiAnalysisId = randomUUID();
+    fresh.aiAnalysedAt = new Date();
+    fresh.aiAnalysedBy = req.user._id;
+    fresh.aiModel = result.model;
+    await fresh.save();
+    res.json(caseJson(fresh, req.user));
+  }));
+  router.patch('/:id/ai-suggestions', authorizeRoles('Manager', 'Technician', 'Admin'), route(async (req, res) => {
+    const record = await getCase(req.params.id, req.user);
+    reviewSuggestions(record, req.body, req.user);
+    await record.save();
+    res.json(caseJson(record, req.user));
+  }));
+  router.post('/:id/quotation', authorizeRoles('Manager', 'Admin'), route(async (req, res) => {
+    const record = await getCase(req.params.id, req.user);
+    issueQuotation(record, req.body, req.user);
+    await record.save();
+    res.json(caseJson(record, req.user));
+  }));
+  router.post('/:id/quotation/:version/respond', authorizeRoles('Customer', 'Manager', 'Admin'), route(async (req, res) => {
+    const record = await getCase(req.params.id, req.user);
+    respondQuotation(record, req.params.version, req.body, req.user);
+    await record.save();
+    res.json(caseJson(record, req.user));
+  }));
   router.use((error, _req, res, next) => {
     if (error instanceof multer.MulterError) return res.status(400).json({ message: 'Use the case JSON field and at most five photos, each 5 MB or smaller.' });
     if (error.name === 'VersionError') return res.status(409).json({ message: 'The case changed. Reopen it before saving.' });
     if (error.code === 11000) return res.status(409).json({ message: 'The case number already exists. Please try again.' });
-    if (error.status >= 400 && error.status < 500) return res.status(error.status).json({ message: error.message });
+    if (Number.isInteger(error.status) && error.status >= 400 && error.status <= 599) return res.status(error.status).json({ message: error.message });
     next(error);
   });
   return router;

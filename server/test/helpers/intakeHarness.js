@@ -13,7 +13,7 @@ const sample = () => ({ customer: { name: 'Walk-in customer' }, device: {
 }, intake: { method: 'Walk-in' } });
 const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3XcAAAAASUVORK5CYII=', 'base64');
 
-async function startHarness(t) {
+async function startHarness(t, services = {}) {
   const oldSecret = process.env.JWT_SECRET;
   process.env.JWT_SECRET = randomBytes(32).toString('hex');
   const roles = ['Customer', 'Customer2', 'Manager', 'Technician', 'Technician2', 'Inventory Officer', 'Delivery Staff', 'Admin'];
@@ -41,7 +41,7 @@ async function startHarness(t) {
       return query;
     },
   };
-  const app = express(); app.use(express.json()); app.use('/api/cases', createIntakeRouter(Model, Users));
+  const app = express(); app.use(express.json()); app.use('/api/cases', createIntakeRouter(Model, Users, services));
   app.use((err, _req, res, _next) => res.status(500).json({ message: err.message }));
   const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}/api/cases`;

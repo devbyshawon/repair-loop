@@ -28,7 +28,7 @@ before(async () => {
   token = jwt.sign({ id: String(manager._id) }, process.env.JWT_SECRET, { expiresIn: '1h' });
   const app = express();
   app.use(express.json());
-  app.use('/api/cases', createIntakeRouter());
+  app.use('/api/cases', createIntakeRouter(RepairCase, User, { analyse: async () => ({ suggestions: [{ label: 'Visible scratch', confidence: 'high' }], model: 'database-test-double' }) }));
   app.use((err, _req, res, _next) => res.status(500).json({ message: err.message }));
   server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
@@ -117,4 +117,34 @@ test('older approved records retain quotation and execution data and cannot be e
   const retained = await RepairCase.collection.findOne({ _id: old.insertedId });
   assert.equal(retained.execution.progress, 25);
   assert.equal(retained.quotations[0].status, 'Accepted');
+});
+
+
+test('AI review, typed quotation history and customer approval survive MongoDB reconnect', async () => {
+  const customer = await User.create({ fullName: 'Quotation test customer', email: 'quotation.customer@example.test', role: 'Customer', authProvider: 'google', googleId: 'quotation-test-customer', acceptedTerms: true, isEmailVerified: true });
+  const created = await json('', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...example(), customerUser: String(customer._id) }) });
+  assert.equal(created.status, 201);
+  const id = created.body._id;
+  const receipt = await patch(id, { expectedVersion: created.body.__v, intake: { receivedAt: new Date(Date.now() - 60000).toISOString(), physicalCondition: 'Scratched' }, diagnosis: { findings: 'Loose connector' } });
+  assert.equal(receipt.status, 200);
+  const body = new FormData(); body.append('expectedVersion', receipt.body.__v); body.append('image', new Blob([image], { type: 'image/png' }), 'condition.png');
+  const analysis = await json('/' + id + '/analyse-image', { method: 'POST', body });
+  assert.equal(analysis.status, 200);
+  const reviewed = await json('/' + id + '/ai-suggestions', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expectedVersion: analysis.body.__v, analysisId: analysis.body.aiAnalysisId, suggestions: analysis.body.aiSuggestions.map(item => ({ _id: item._id, label: 'Scratch confirmed', decision: 'Accepted' })) }) });
+  assert.equal(reviewed.status, 200);
+  const issued = await json('/' + id + '/quotation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expectedVersion: reviewed.body.__v, scope: 'Replace connector', warrantyTerms: '90 days on connector', validUntil: new Date(Date.now() + 86400000).toISOString(), items: [{ description: 'Connector', type: 'Part', quantity: 1, unitPrice: 300 }] }) });
+  assert.equal(issued.status, 200);
+  const customerToken = jwt.sign({ id: String(customer._id) }, process.env.JWT_SECRET, { expiresIn: '1h' });
+  const accepted = await fetch(`${base}/${id}/quotation/1/respond`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${customerToken}` }, body: JSON.stringify({ expectedVersion: issued.body.__v, decision: 'Accepted' }) });
+  assert.equal(accepted.status, 200);
+  await mongoose.disconnect(); await mongoose.connect(database.getUri());
+  const reopened = await json('/' + id);
+  assert.equal(reopened.body.status, 'Approved');
+  assert.equal(reopened.body.aiSuggestions[0].originalLabel, 'Visible scratch');
+  assert.equal(reopened.body.aiSuggestions[0].label, 'Scratch confirmed');
+  assert.equal(reopened.body.quotations[0].status, 'Accepted');
+  assert.equal(reopened.body.quotations[0].respondedBy, String(customer._id));
+  const first = await RepairCase.findById(id), stale = await RepairCase.findById(id);
+  first.aiModel = 'concurrency-test'; await first.save();
+  stale.aiModel = 'stale-write'; await assert.rejects(stale.save(), error => error.name === 'VersionError');
 });

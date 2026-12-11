@@ -9,6 +9,26 @@ const photoSchema = new mongoose.Schema({
   uploadedAt: { type: Date, default: Date.now },
 });
 
+const suggestionSchema = new mongoose.Schema({
+  label: String, originalLabel: String, confidence: String,
+  decision: { type: String, enum: ['Pending', 'Accepted', 'Rejected'], default: 'Pending' },
+  reviewed: { type: Boolean, default: false },
+  reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, reviewedAt: Date,
+});
+const quotationItem = new mongoose.Schema({
+  description: String, type: { type: String, enum: ['Part', 'Labour'] }, quantity: Number, unitPrice: Number,
+}, { _id: false });
+const quotationSchema = new mongoose.Schema({
+  version: Number, items: [quotationItem], total: Number, scope: String, warrantyTerms: String,
+  validUntil: Date, createdAt: { type: Date, default: Date.now }, supersededAt: Date,
+  status: { type: String, enum: ['Pending', 'Accepted', 'Rejected', 'Superseded'], default: 'Pending' },
+  basedOnCaseVersion: Number, basedOnAssessmentAt: Date,
+  issuedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  respondedAt: Date, decisionNote: String,
+  respondedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  decisionSource: { type: String, enum: ['Customer portal', 'Recorded customer confirmation'] },
+}, { _id: false });
+
 const caseSchema = new mongoose.Schema({
   caseNumber: { type: String, unique: true },
   customerUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
@@ -23,15 +43,16 @@ const caseSchema = new mongoose.Schema({
     receivedAt: Date, physicalCondition: String,
   },
   conditionPhotos: [photoSchema],
+  aiSuggestions: [suggestionSchema], aiPhotoId: String, aiAnalysisId: String, aiAnalysedAt: Date,
+  aiAnalysedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  aiModel: String,
   diagnosis: {
     findings: String, faultyComponents: String, recommendedWork: String,
     estimatedParts: { type: Number, min: 0 }, estimatedLabour: { type: Number, min: 0 },
     assessedAt: Date, unrepairable: { type: Boolean, default: false }, unrepairableReason: String,
   },
   status: { type: String, default: 'Submitted' },
-  // Read-only compatibility with cases from the complete personal application.
-  // No quotation or execution endpoints are included in this delivery.
-  quotations: { type: [mongoose.Schema.Types.Mixed], default: undefined },
+  quotations: { type: [quotationSchema], default: undefined },
 }, { timestamps: true, optimisticConcurrency: true, collection: 'repaircases' });
 
 caseSchema.pre('validate', function () {

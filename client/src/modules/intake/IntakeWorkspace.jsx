@@ -1,20 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import logo from './repairloop-logo.svg';
 import './intake.css';
+import { AiPanel, QuotationPanel } from './FeatureOnePanels';
+import { caseRequest as api } from './featureApi';
 import { Link, useNavigate } from 'react-router-dom';
 import API from '../../services/authService';
 import { getSession, clearSession } from '../../utils/authSession';
 
-async function api(path, options = {}) {
-  try {
-    const response = await API.request({ url: path, method: options.method || 'GET',
-      data: options.body ? JSON.parse(options.body) : undefined });
-    return response.data;
-  } catch (error) {
-    if (error.response?.status === 401) { clearSession(); window.location.assign('/login'); }
-    throw new Error(error.response?.data?.message || 'Could not contact the API.', { cause: error });
-  }
-}
 const initial = { customer: { name: '', email: '', phone: '' }, device: { category: 'Mobile phone', brand: '', model: '', serialNumber: '', accessories: [], reportedFaults: '', photos: [] }, intake: { method: 'Walk-in' } };
 
 export default function IntakeWorkspace() {
@@ -89,8 +81,12 @@ function Assessment({ record, save, onUpdate }) {
   });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [working, setWorking] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [reviewDirty, setReviewDirty] = useState(false);
   const editable = record.canEditAssessment;
-  const change = (key, value) => setDiagnosis(previous => ({ ...previous, [key]: value }));
+  const change = (key, value) => { setDirty(true); setDiagnosis(previous => ({ ...previous, [key]: value })); };
+  const changeIntake = (key, value) => { setDirty(true); setIntake(previous => ({ ...previous, [key]: value })); };
   const localDateTime = value => {
     if (!value) return '';
     const date = new Date(value);
@@ -104,16 +100,16 @@ function Assessment({ record, save, onUpdate }) {
   };
   return <><div className="case-heading"><h2>{record.device?.brand} {record.device?.model}</h2><p>{record.customer?.name} · {record.device?.reportedFaults}</p><span className="status">{record.status}</span></div>
     <SavedConditionPhotos data={record}/>
-    {record.canAssignTechnician && <TechnicianAssignment record={record} onUpdate={onUpdate}/>}
-    <section className="form-card"><p className="eyebrow">INTAKE & DIAGNOSIS</p><h2>Assessment record</h2>
+    {record.canAssignTechnician && <TechnicianAssignment record={record} onUpdate={onUpdate} disabled={busy || working || dirty || reviewDirty} onBusyChange={setWorking}/>}
+    <div className="assessment-layout"><section className="form-card"><p className="eyebrow">INTAKE & DIAGNOSIS</p><h2>Assessment record</h2>
       {record.diagnosis?.assessedAt && <p role="status">Assessment saved · {new Date(record.diagnosis.assessedAt).toLocaleString()}</p>}
       {!editable && <div className="notice">This assessment is read-only for your account or the current case status.</div>}
       {message && <div className="notice" role="alert">{message}</div>}
-      <form onSubmit={submit}><fieldset disabled={busy || !editable}>
+      <form onSubmit={submit}><fieldset disabled={busy || working || reviewDirty || !editable}>
         <Step n="01" title="Physical receipt"/>
-        <Field label="Received at the repair centre" type="datetime-local" value={localDateTime(intake.receivedAt)} onChange={value => setIntake(previous => ({ ...previous, receivedAt: value ? new Date(value).toISOString() : null }))}/>
+        <Field label="Received at the repair centre" type="datetime-local" value={localDateTime(intake.receivedAt)} onChange={value => changeIntake('receivedAt', value ? new Date(value).toISOString() : null)}/>
         <p><small>Confirm actual arrival. An existing receipt date cannot be removed.</small></p>
-        <Field label="Physical condition" area maxLength={4000} value={intake.physicalCondition} onChange={value => setIntake(previous => ({ ...previous, physicalCondition: value }))}/>
+        <Field label="Physical condition" area maxLength={4000} value={intake.physicalCondition} onChange={value => changeIntake('physicalCondition', value)}/>
         <Step n="02" title="Diagnostic findings"/>
         <Field label="Findings" area maxLength={4000} value={diagnosis.findings || ''} onChange={value => change('findings', value)}/>
         <Field label="Faulty components" maxLength={4000} value={diagnosis.faultyComponents || ''} onChange={value => change('faultyComponents', value)}/>
@@ -123,7 +119,12 @@ function Assessment({ record, save, onUpdate }) {
         {diagnosis.unrepairable && <Field label="Reason the device cannot be repaired" area required maxLength={4000} value={diagnosis.unrepairableReason || ''} onChange={value => change('unrepairableReason', value)}/>}
         <div className="form-actions"><button className="primary" type="submit">{busy ? 'Saving…' : diagnosis.unrepairable ? 'Close unrepairable case' : 'Save assessment'}</button></div>
       </fieldset></form>
-    </section></>;
+    </section>
+    {(record.canAnalysePhoto || record.aiAnalysedAt) && <AiPanel record={record} onUpdate={onUpdate} disabled={busy || working || dirty} onBusyChange={setWorking} onDraftChange={setReviewDirty}/>}
+    </div>
+    {(dirty || reviewDirty) && <p role="status">Save your assessment or observation review before starting another action.</p>}
+    <QuotationPanel record={record} onUpdate={onUpdate} disabled={busy || working || dirty || reviewDirty} onBusyChange={setWorking}/>
+    </>;
 }
 
 function IntakePhotoPreview({ file }) {
@@ -209,7 +210,7 @@ function SavedPhoto({ caseId, photo }) {
   </figure>;
 }
 
-function TechnicianAssignment({ record, onUpdate }) {
+function TechnicianAssignment({ record, onUpdate, disabled, onBusyChange }) {
   const [technicians, setTechnicians] = useState([]);
   const [selected, setSelected] = useState(record.assignedTechnician || '');
   const [busy, setBusy] = useState(false);
@@ -221,15 +222,15 @@ function TechnicianAssignment({ record, onUpdate }) {
     return () => { ignore = true; };
   }, []);
   const assign = async () => {
-    setBusy(true); setError('');
+    setBusy(true); onBusyChange(true); setError('');
     try { onUpdate(await api(`/cases/${record._id}/assignment`, { method: 'PATCH', body: JSON.stringify({ assignedTechnician: selected || null, expectedVersion: record.__v }) })); }
     catch (err) { setError(err.message); }
-    finally { setBusy(false); }
+    finally { setBusy(false); onBusyChange(false); }
   };
   return <section className="panel"><h2>Assessment assignment</h2>
     {error && <p role="alert">{error}</p>}
-    <label><span>Assigned technician</span><select disabled={busy} value={selected} onChange={event => setSelected(event.target.value)}><option value="">Unassigned</option>{record.assignedTechnician && !technicians.some(user => user._id === record.assignedTechnician) && <option value={record.assignedTechnician}>Current technician (inactive or unavailable)</option>}{technicians.map(user => <option key={user._id} value={user._id}>{user.fullName}</option>)}</select></label>
-    <button type="button" className="secondary" disabled={busy} onClick={assign}>{busy ? 'Saving…' : 'Save assignment'}</button>
+    <label><span>Assigned technician</span><select disabled={busy || disabled} value={selected} onChange={event => setSelected(event.target.value)}><option value="">Unassigned</option>{record.assignedTechnician && !technicians.some(user => user._id === record.assignedTechnician) && <option value={record.assignedTechnician}>Current technician (inactive or unavailable)</option>}{technicians.map(user => <option key={user._id} value={user._id}>{user.fullName}</option>)}</select></label>
+    <button type="button" className="secondary" disabled={busy || disabled} onClick={assign}>{busy ? 'Saving…' : 'Save assignment'}</button>
   </section>;
 }
 

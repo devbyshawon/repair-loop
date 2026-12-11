@@ -83,4 +83,8 @@ function assessmentPatch(record, body, now = new Date()) {
   return { intake, diagnosis, status };
 }
 
-module.exports = { fail, requireText: text, object, editable, assessmentPatch };
+function checkVersion(record, expectedVersion) {
+  if (!Number.isInteger(expectedVersion) || expectedVersion !== record.__v) fail('The case changed. Reopen it before saving.', 409);
+}
+
+module.exports = { fail, requireText: text, object, keys, checkVersion, editable, assessmentPatch };

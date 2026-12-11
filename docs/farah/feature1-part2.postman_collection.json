@@ -1,0 +1,294 @@
+{
+  "info": {
+    "name": "Farah \u2014 Feature 1 Part 2",
+    "description": "All operations reuse shared auth. expectedVersion is the case __v, not quote version. Login under the required role, then GET case. AI decisions must be physically reviewed; edit reviewSuggestions locally. AI failures never mean success. No live credentials in this file.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:1093/api"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "caseId",
+      "value": ""
+    },
+    {
+      "key": "caseVersion",
+      "value": "0"
+    },
+    {
+      "key": "photoId",
+      "value": ""
+    },
+    {
+      "key": "analysisId",
+      "value": ""
+    },
+    {
+      "key": "reviewSuggestions",
+      "value": "[]"
+    },
+    {
+      "key": "quotationVersion",
+      "value": "1"
+    },
+    {
+      "key": "validUntil",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Shared login \u2014 choose appropriate role account",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code === 200) { const c=pm.response.json(); if(Number.isInteger(c.__v)) pm.collectionVariables.set('caseVersion',c.__v); if(c.token) pm.collectionVariables.set('token',c.token); if(c.aiAnalysisId) { pm.collectionVariables.set('analysisId',c.aiAnalysisId); pm.collectionVariables.set('reviewSuggestions',JSON.stringify(c.aiSuggestions.map(x=>({_id:x._id,label:x.label,decision:x.decision})))); } if(c.conditionPhotos?.length) pm.collectionVariables.set('photoId',c.conditionPhotos[0]._id); if(c.quotations?.length) pm.collectionVariables.set('quotationVersion',c.quotations[c.quotations.length-1].version); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reopen case and capture latest document version",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/cases/{{caseId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code === 200) { const c=pm.response.json(); if(Number.isInteger(c.__v)) pm.collectionVariables.set('caseVersion',c.__v); if(c.token) pm.collectionVariables.set('token',c.token); if(c.aiAnalysisId) { pm.collectionVariables.set('analysisId',c.aiAnalysisId); pm.collectionVariables.set('reviewSuggestions',JSON.stringify(c.aiSuggestions.map(x=>({_id:x._id,label:x.label,decision:x.decision})))); } if(c.conditionPhotos?.length) pm.collectionVariables.set('photoId',c.conditionPhotos[0]._id); if(c.quotations?.length) pm.collectionVariables.set('quotationVersion',c.quotations[c.quotations.length-1].version); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analyse saved photo (first analysis)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/cases/{{caseId}}/analyse-image",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"expectedVersion\": {{caseVersion}}, \"photoId\": \"{{photoId}}\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code === 200) { const c=pm.response.json(); if(Number.isInteger(c.__v)) pm.collectionVariables.set('caseVersion',c.__v); if(c.token) pm.collectionVariables.set('token',c.token); if(c.aiAnalysisId) { pm.collectionVariables.set('analysisId',c.aiAnalysisId); pm.collectionVariables.set('reviewSuggestions',JSON.stringify(c.aiSuggestions.map(x=>({_id:x._id,label:x.label,decision:x.decision})))); } if(c.conditionPhotos?.length) pm.collectionVariables.set('photoId',c.conditionPhotos[0]._id); if(c.quotations?.length) pm.collectionVariables.set('quotationVersion',c.quotations[c.quotations.length-1].version); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Save reviewed observations \u2014 edit reviewSuggestions decisions locally",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/cases/{{caseId}}/ai-suggestions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"expectedVersion\": {{caseVersion}}, \"analysisId\": \"{{analysisId}}\", \"suggestions\": {{reviewSuggestions}} }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code === 200) { const c=pm.response.json(); if(Number.isInteger(c.__v)) pm.collectionVariables.set('caseVersion',c.__v); if(c.token) pm.collectionVariables.set('token',c.token); if(c.aiAnalysisId) { pm.collectionVariables.set('analysisId',c.aiAnalysisId); pm.collectionVariables.set('reviewSuggestions',JSON.stringify(c.aiSuggestions.map(x=>({_id:x._id,label:x.label,decision:x.decision})))); } if(c.conditionPhotos?.length) pm.collectionVariables.set('photoId',c.conditionPhotos[0]._id); if(c.quotations?.length) pm.collectionVariables.set('quotationVersion',c.quotations[c.quotations.length-1].version); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Issue/revise quotation \u2014 Manager/Admin",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/cases/{{caseId}}/quotation",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"expectedVersion\": {{caseVersion}}, \"scope\": \"Replace connector\", \"warrantyTerms\": \"90 days on connector\", \"validUntil\": \"{{validUntil}}\", \"items\": [{ \"description\": \"Connector\", \"type\": \"Part\", \"quantity\": 1, \"unitPrice\": 300 }, { \"description\": \"Labour\", \"type\": \"Labour\", \"quantity\": 1, \"unitPrice\": 200 }] }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code === 200) { const c=pm.response.json(); if(Number.isInteger(c.__v)) pm.collectionVariables.set('caseVersion',c.__v); if(c.token) pm.collectionVariables.set('token',c.token); if(c.aiAnalysisId) { pm.collectionVariables.set('analysisId',c.aiAnalysisId); pm.collectionVariables.set('reviewSuggestions',JSON.stringify(c.aiSuggestions.map(x=>({_id:x._id,label:x.label,decision:x.decision})))); } if(c.conditionPhotos?.length) pm.collectionVariables.set('photoId',c.conditionPhotos[0]._id); if(c.quotations?.length) pm.collectionVariables.set('quotationVersion',c.quotations[c.quotations.length-1].version); }"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('validUntil',new Date(Date.now()+7*86400000).toISOString());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer decision \u2014 log in as owning Customer first, GET latest case",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/cases/{{caseId}}/quotation/{{quotationVersion}}/respond",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"expectedVersion\": {{caseVersion}}, \"decision\": \"Accepted\", \"reason\": \"I agree to the quoted scope and total\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code === 200) { const c=pm.response.json(); if(Number.isInteger(c.__v)) pm.collectionVariables.set('caseVersion',c.__v); if(c.token) pm.collectionVariables.set('token',c.token); if(c.aiAnalysisId) { pm.collectionVariables.set('analysisId',c.aiAnalysisId); pm.collectionVariables.set('reviewSuggestions',JSON.stringify(c.aiSuggestions.map(x=>({_id:x._id,label:x.label,decision:x.decision})))); } if(c.conditionPhotos?.length) pm.collectionVariables.set('photoId',c.conditionPhotos[0]._id); if(c.quotations?.length) pm.collectionVariables.set('quotationVersion',c.quotations[c.quotations.length-1].version); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Record communicated walk-in decision \u2014 Manager/Admin, unlinked case only",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/cases/{{caseId}}/quotation/{{quotationVersion}}/respond",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"expectedVersion\": {{caseVersion}}, \"decision\": \"Accepted\", \"customerConfirmed\": true, \"reason\": \"Customer confirmed the scope, total and warranty by phone\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code === 200) { const c=pm.response.json(); if(Number.isInteger(c.__v)) pm.collectionVariables.set('caseVersion',c.__v); if(c.token) pm.collectionVariables.set('token',c.token); if(c.aiAnalysisId) { pm.collectionVariables.set('analysisId',c.aiAnalysisId); pm.collectionVariables.set('reviewSuggestions',JSON.stringify(c.aiSuggestions.map(x=>({_id:x._id,label:x.label,decision:x.decision})))); } if(c.conditionPhotos?.length) pm.collectionVariables.set('photoId',c.conditionPhotos[0]._id); if(c.quotations?.length) pm.collectionVariables.set('quotationVersion',c.quotations[c.quotations.length-1].version); }"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
