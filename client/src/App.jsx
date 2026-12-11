@@ -10,6 +10,8 @@ import { VerifyEmailPage, VerificationPendingPage,
 import { ForgotPasswordPage, ResetEmailSentPage, ResetPasswordPage, 
     PasswordResetSuccessPage, ResetPasswordExpiredPage, } from "./pages/auth/PasswordResetPages.jsx";
 
+import ExecutionWorkspace from "./modules/execution/ExecutionWorkspace";
+
 function App() {
     return (
         <BrowserRouter>
@@ -70,6 +72,12 @@ function App() {
                     path="/reset-password-expired"
                     element={<ResetPasswordExpiredPage />}
                 />
+
+                <Route path="/repairs/execution" element={
+                    <ProtectedRoute allowedRoles={["Customer", "Manager", "Technician", "Admin"]}>
+                        <ExecutionWorkspace />
+                    </ProtectedRoute>
+                } />
 
                 {/* Default route */}
                 <Route path="/" element={<Navigate to="/login" replace />} />
