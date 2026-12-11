@@ -37,19 +37,34 @@ export default function CreatePurchaseOrderDialog({
         (offer) => offer.reference === offerReference
     );
 
+    const maximumQuantity = selectedOffer
+        ? selectedOffer.source === "F3"
+            ? Math.min(
+                  selectedOffer.offeredQuantity,
+                  selectedOffer.requiredQuantity
+              )
+            : selectedOffer.offeredQuantity
+        : 0;
+
     const orderedQuantity = Number(quantity);
+
     const validQuantity =
+        Boolean(selectedOffer) &&
         quantity.trim() !== "" &&
+        Number.isSafeInteger(maximumQuantity) &&
+        maximumQuantity > 0 &&
         Number.isSafeInteger(orderedQuantity) &&
         orderedQuantity > 0 &&
-        selectedOffer &&
-        orderedQuantity <= selectedOffer.offeredQuantity;
+        orderedQuantity <= maximumQuantity;
 
     const totalMinor =
         selectedOffer && validQuantity
             ? orderedQuantity * selectedOffer.unitCostMinor +
               selectedOffer.deliveryChargeMinor
             : null;
+
+    const validTotal =
+        Number.isSafeInteger(totalMinor) && totalMinor >= 0;
 
     useEffect(() => {
         let active = true;
@@ -77,9 +92,9 @@ export default function CreatePurchaseOrderDialog({
 
         if (saving || uncertain) return;
 
-        if (!validQuantity || !Number.isSafeInteger(totalMinor)) {
+        if (!validQuantity || !validTotal) {
             setError(
-                "Select an offer and enter a valid quantity within its offered quantity."
+                "Select an offer and enter a quantity within the allowed limit."
             );
             return;
         }
@@ -144,7 +159,9 @@ export default function CreatePurchaseOrderDialog({
                             <CircularProgress size={28} />
                         ) : offers.length === 0 ? (
                             <Alert severity="warning">
-                                No selected supplier offers are available.
+                                No usable selected supplier offers are
+                                available. F3 selections must be linked
+                                to an inventory part.
                             </Alert>
                         ) : (
                             <>
@@ -155,9 +172,11 @@ export default function CreatePurchaseOrderDialog({
                                     label="Selected supplier offer"
                                     value={offerReference}
                                     disabled={inputsDisabled}
-                                    onChange={(event) =>
-                                        setOfferReference(event.target.value)
-                                    }
+                                    onChange={(event) => {
+                                        setOfferReference(event.target.value);
+                                        setQuantity("1");
+                                        setError("");
+                                    }}
                                 >
                                     {offers.map((offer) => (
                                         <MenuItem
@@ -165,29 +184,54 @@ export default function CreatePurchaseOrderDialog({
                                             value={offer.reference}
                                         >
                                             {offer.part.name}
-                                            {" — "}
+                                            {" - "}
                                             {offer.supplierName}
+                                            {offer.source === "F3"
+                                                ? " (F3 selection)"
+                                                : " (Demo)"}
                                         </MenuItem>
                                     ))}
                                 </TextField>
 
                                 {selectedOffer && (
                                     <>
-                                        {selectedOffer.source === "DEMO" && (
-                                            <Alert severity="warning">
-                                                This is a development demo
-                                                offer. Shared supplier-offer
-                                                integration is pending.
-                                            </Alert>
-                                        )}
+                                        <Alert
+                                            severity={
+                                                selectedOffer.source === "F3"
+                                                    ? "info"
+                                                    : "warning"
+                                            }
+                                        >
+                                            {selectedOffer.source === "F3"
+                                                ? "This offer was selected through F3. The purchase order still requires its own Manager approval."
+                                                : "This is a development demonstration offer."}
+                                        </Alert>
 
                                         <Typography variant="body2">
                                             {selectedOffer.specification}
                                         </Typography>
 
                                         <Typography variant="body2">
+                                            Inventory part code:{" "}
+                                            {selectedOffer.part.partCode}
+                                            <br />
+                                            Offer reference:{" "}
+                                            {selectedOffer.reference}
+                                            <br />
                                             Offered quantity:{" "}
                                             {selectedOffer.offeredQuantity}
+
+                                            {selectedOffer.source === "F3" && (
+                                                <>
+                                                    <br />
+                                                    Required quantity:{" "}
+                                                    {selectedOffer.requiredQuantity}
+                                                </>
+                                            )}
+
+                                            <br />
+                                            Maximum for this order:{" "}
+                                            {maximumQuantity}
                                             <br />
                                             Unit price:{" "}
                                             {formatPurchaseMoney(
@@ -218,10 +262,13 @@ export default function CreatePurchaseOrderDialog({
                                             onChange={(event) =>
                                                 setQuantity(event.target.value)
                                             }
+                                            helperText={
+                                                `Enter 1 to ${maximumQuantity}.`
+                                            }
                                             slotProps={{
                                                 htmlInput: {
                                                     min: 1,
-                                                    max: selectedOffer.offeredQuantity,
+                                                    max: maximumQuantity,
                                                     step: 1,
                                                 },
                                             }}
@@ -239,10 +286,7 @@ export default function CreatePurchaseOrderDialog({
                 </DialogContent>
 
                 <DialogActions>
-                    <Button
-                        disabled={saving}
-                        onClick={onClose}
-                    >
+                    <Button disabled={saving} onClick={onClose}>
                         Close
                     </Button>
 
@@ -254,7 +298,7 @@ export default function CreatePurchaseOrderDialog({
                             loading ||
                             inputsDisabled ||
                             !validQuantity ||
-                            !Number.isSafeInteger(totalMinor)
+                            !validTotal
                         }
                     >
                         {saving ? "Creating..." : "Create Order"}
