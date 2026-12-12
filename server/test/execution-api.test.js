@@ -80,4 +80,23 @@ test('HTTP routes reuse shared JWT/live roles, enforce scope and reject racing w
     assert.equal((await req(`/cases/${ids.case}/work`, 'techA', 'PATCH', body())).status, 409);
     row = fresh(); assert.equal((await req(`/cases/${ids.case}/work`, 'techA', 'PATCH', { ...body(), status: 'Ready for return' })).status, 400);
   });
+  await t.test('parts routes reject customer/inventory/delivery roles before any inventory operation', async () => {
+    for (const key of ['customerA', 'customerB', 'stock', 'delivery']) {
+      assert.equal((await req(`/cases/${ids.case}/parts`, key)).status, 403);
+      assert.equal((await req(`/cases/${ids.case}/parts/consume`, key, 'POST', {})).status, 403);
+    }
+  });
+  await t.test('scoped quality and final outcome routes use saved state, CAS and shared roles', async () => {
+    row = fresh(); row.status = 'In repair'; row.execution = { progress: 100, workRevision: 1, tasks: [{ id: 'a', title: 'Fix port', status: 'Done' }], outcome: 'Pending' };
+    const checks = ['Power-on and charging', 'Core functionality', 'Final visual inspection'].map(name => ({ name, result: 'Pass', notes: 'Physically verified' }));
+    assert.equal((await req(`/cases/${ids.case}/quality`, 'customerA', 'PATCH', { expectedVersion: 0, checks })).status, 403);
+    assert.equal((await req(`/cases/${ids.case}/quality`, 'techB', 'PATCH', { expectedVersion: 0, checks })).status, 404);
+    const inspected = await req(`/cases/${ids.case}/quality`, 'techA', 'PATCH', { expectedVersion: 0, checks });
+    assert.equal(inspected.status, 200); assert.equal(inspected.data.status, 'Quality check');
+    assert.equal((await req(`/cases/${ids.case}/outcome`, 'techA', 'PATCH', { expectedVersion: 0, outcome: 'Repaired' })).status, 409);
+    const closed = await req(`/cases/${ids.case}/outcome`, 'techA', 'PATCH', { expectedVersion: 1, outcome: 'Repaired' });
+    assert.equal(closed.status, 200); assert.equal(closed.data.status, 'Ready for return');
+    assert.equal((await req(`/cases/${ids.case}/work`, 'techA', 'PATCH', { ...body(), expectedVersion: 2 })).status, 409);
+  });
+
 });

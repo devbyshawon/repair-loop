@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import API from '../../services/authService';
 import { getSession, clearSession } from '../../utils/authSession';
 import logo from '../../assets/brand/repairloop-logo.svg';
+import QualityPanel from './QualityPanel';
+import PartsPanel from './PartsPanel';
 import './execution.css';
 
 const subscribe = fn => { window.addEventListener('hashchange', fn); return () => window.removeEventListener('hashchange', fn); };
@@ -34,30 +36,33 @@ function Assignment({ record, technicians, onSaved, onError, locked, setLocked, 
   </section>;
 }
 
-function WorkEditor({ record, onSaved, onError, locked, setLocked, onDirty, readOnly, technicianName }) {
+function WorkEditor({ record, onSaved, onError, locked, setLocked, onDirty, readOnly, technicianName, externalDisabled }) {
   const initial = () => ({
     progress: record.execution.progress || 0, workNotes: record.execution.workNotes || '', delayReason: record.execution.delayReason || '',
     tasks: (record.execution.tasks || []).map(task => ({ ...(task.id ? { id: task.id } : {}), title: task.title || '', status: task.status || 'Pending', notes: task.notes || '', blockedReason: task.blockedReason || '' })),
   });
   const [form, setForm] = useState(initial);
   const [dirty, setDirty] = useState(false);
+  const [qualityDirty, setQualityDirty] = useState(false);
   function change(next) { setForm(next); setDirty(true); onDirty(true); }
   function taskChange(index, field, value) {
     change({ ...form, tasks: form.tasks.map((task, i) => i === index ? { ...task, [field]: value, ...(field === 'status' && value !== 'Blocked' ? { blockedReason: '' } : {}) } : task) });
   }
   async function save(event) {
-    event.preventDefault(); setLocked(true); onError('');
+    event.preventDefault();
+    if (locked || readOnly || qualityDirty || externalDisabled) return;
+    setLocked(true); onError('');
     try {
       const response = await API.patch(`/execution/cases/${record._id}/work`, { expectedVersion: record.__v, execution: { ...form, progress: Number(form.progress) } });
       onDirty(false); onSaved(response.data);
     } catch (error) { onError(error); }
     finally { setLocked(false); }
   }
-  return <form className="execution-card" onSubmit={save}>
+  return <section className="execution-card">
     <div className="section-title"><div><p className="eyebrow">FEATURE 5</p><h2>Repair execution &amp; quality verification</h2></div><span className={`status ${record.status.toLowerCase().replaceAll(' ', '-')}`}>{record.status}</span></div>
     <div className="notice"><b>Authorised work:</b> {record.authorisedWork?.scope || record.diagnosis.recommendedWork || 'See the approved quotation.'}</div>
     {dirty && <p className="ex-hint" role="status">Unsaved changes</p>}
-    <fieldset disabled={locked || readOnly}>
+    <form onSubmit={save}><fieldset disabled={locked || readOnly || qualityDirty || externalDisabled}>
       <div className="grid two"><label>Assigned technician<input value={technicianName} readOnly /></label>
         <label>Progress (%)<input type="number" min="0" max="100" step="1" required value={form.progress} onChange={event => change({ ...form, progress: event.target.value })} /></label></div>
       <div className="wide"><label>Work stage<input value={record.execution.stage || (record.status === 'Approved' ? 'Not started' : record.status)} readOnly /></label></div>
@@ -76,12 +81,13 @@ function WorkEditor({ record, onSaved, onError, locked, setLocked, onDirty, read
       </div>)}
       {!readOnly && <button type="button" className="secondary" disabled={form.tasks.length >= 100} onClick={() => change({ ...form, tasks: [...form.tasks, { title: '', status: 'Pending', notes: '', blockedReason: '' }] })}>+ Add repair task</button>}
       {!readOnly && <><div className="form-actions">
-        {dirty && <button type="button" className="text-btn" onClick={() => { setForm(initial()); setDirty(false); onDirty(false); }}>Undo unsaved changes</button>}
+        {dirty && <button type="button" className="text-btn" onClick={() => { setForm(initial()); setDirty(false); onDirty(qualityDirty); }}>Undo unsaved changes</button>}
         <button className="secondary" disabled={!dirty || !form.tasks.length}>{locked ? 'Saving…' : 'Save progress'}</button>
       </div><p><small>100% records completed work. Quality verification is required before the device is ready for return.</small></p></>}
-    </fieldset>
+    </fieldset></form>
+    <QualityPanel record={record} disabled={dirty || externalDisabled || readOnly} locked={locked} setLocked={setLocked} onSaved={onSaved} onError={onError} onDirty={value => { setQualityDirty(value); onDirty(dirty || value); }} />
     <History entries={record.execution.workLog || []} />
-  </form>;
+  </section>;
 }
 
 function History({ entries }) {
@@ -111,6 +117,7 @@ export default function ExecutionWorkspace() {
   const [loading, setLoading] = useState(true);
   const [locked, setLocked] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [partsDirty, setPartsDirty] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   useEffect(() => {
@@ -122,7 +129,7 @@ export default function ExecutionWorkspace() {
           caseId ? API.get(`/execution/cases/${encodeURIComponent(caseId)}`) : Promise.resolve(null),
           manager ? API.get('/execution/technicians') : Promise.resolve({ data: [] }),
         ]);
-        if (live) { setData(list.data); setRecord(detail?.data || null); setTechnicians(people.data); setError(''); setDirty(false); }
+        if (live) { setData(list.data); setRecord(detail?.data || null); setTechnicians(people.data); setError(''); setDirty(false); setPartsDirty(false); }
       } catch (failure) {
         if (live) {
           setRecord(null); setError(failure.response?.data?.message || 'Could not load repair execution. Check that the backend is running.');
@@ -134,11 +141,11 @@ export default function ExecutionWorkspace() {
     return () => { live = false; };
   }, [caseId, page, tick, manager, navigate]);
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !partsDirty) return;
     const warn = event => { event.preventDefault(); event.returnValue = ''; };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  }, [dirty, partsDirty]);
   function onError(failure) {
     setNotice('');
     if (!failure) { setError(''); return; }
@@ -146,16 +153,16 @@ export default function ExecutionWorkspace() {
     if (failure.response?.status === 401) { clearSession(); navigate('/login'); }
   }
   function onSaved(saved) {
-    setRecord(saved); setDirty(false); setNotice('Update saved.'); setError('');
+    setRecord(saved); setDirty(false); setPartsDirty(false); setNotice('Update saved.'); setError('');
     setData(previous => ({ ...previous, cases: previous.cases.map(item => item._id === saved._id ? saved : item) }));
   }
   function refresh() {
-    if (dirty && !window.confirm('Discard your unsaved work changes and load the saved case?')) return;
+    if ((dirty || partsDirty) && !window.confirm('Discard your unsaved work changes and load the saved case?')) return;
     setLoading(true); setNotice(''); setTick(value => value + 1);
   }
   function goHome() {
     if (!caseId) { refresh(); return; }
-    if (dirty && !window.confirm('Discard your unsaved work changes and return to the repair list?')) return;
+    if ((dirty || partsDirty) && !window.confirm('Discard your unsaved work changes and return to the repair list?')) return;
     setDirty(false); setLoading(true); window.location.hash = '';
   }
   const editorKey = record ? `${record._id}-${record.__v}` : '';
@@ -174,9 +181,9 @@ export default function ExecutionWorkspace() {
   return <div className="execution-shell"><aside>
     <div className="brand"><img src={logo} alt="RepairLoop" width="1960" height="395" /></div>
     <p className="nav-title">MAIN MENU</p>
-    <Link className="nav" to="/dashboard" onClick={event => { if (locked || (dirty && !window.confirm('Leave without saving work changes?'))) event.preventDefault(); }}><span aria-hidden="true" className="nav-icon">▦</span><span>Dashboard</span></Link>
+    <Link className="nav" to="/dashboard" onClick={event => { if (locked || ((dirty || partsDirty) && !window.confirm('Leave without saving work changes?'))) event.preventDefault(); }}><span aria-hidden="true" className="nav-icon">▦</span><span>Dashboard</span></Link>
     <button className="nav on" disabled={locked} onClick={goHome}><span aria-hidden="true" className="nav-icon">✓</span><span>Repair execution</span></button>
-    <button className="nav" disabled={locked} onClick={() => { if (dirty && !window.confirm('Log out without saving work changes?')) return; clearSession(); navigate('/login'); }}><span aria-hidden="true" className="nav-icon">↪</span><span>Log out</span></button>
+    <button className="nav" disabled={locked} onClick={() => { if ((dirty || partsDirty) && !window.confirm('Log out without saving work changes?')) return; clearSession(); navigate('/login'); }}><span aria-hidden="true" className="nav-icon">↪</span><span>Log out</span></button>
     <div className="side-note"><b>{name}</b><small>{role} · Repair execution</small></div>
     </aside><main>
       <header><div><p className="eyebrow">REPAIR CENTRE PORTAL</p><h1>{caseId ? record?.caseNumber || 'Repair case' : 'Repair execution & quality'}</h1></div><div className="avatar" aria-label={name}>{initials}</div></header>
@@ -196,10 +203,11 @@ export default function ExecutionWorkspace() {
             {record.authorisedWork ? <><p>Quotation version {record.authorisedWork.version} · {record.authorisedWork.status}</p><p className="ex-multiline">{record.authorisedWork.scope}</p><ul>{record.authorisedWork.items.map((item, index) => <li key={index}>{item.description} · {item.quantity} × {money(item.unitPrice)}</li>)}</ul></> : <p>No quotation recorded.</p>}
           </details>
           {record.permissions.readOnlyReason && <div className="notice ex-warning">{record.permissions.readOnlyReason}</div>}
-          {manager && record.permissions.canAssign && <Assignment key={`assign-${editorKey}`} record={record} technicians={technicians} onSaved={onSaved} onError={onError} locked={locked} setLocked={setLocked} disabled={dirty} />}
+          {manager && record.permissions.canAssign && <Assignment key={`assign-${editorKey}`} record={record} technicians={technicians} onSaved={onSaved} onError={onError} locked={locked} setLocked={setLocked} disabled={dirty || partsDirty} />}
           {!record.permissions.readOnlyReason && !record.assignedTechnician && <div className="notice ex-warning">Ask Manager or Admin to assign a Technician before recording repair work.</div>}
-          <WorkEditor key={editorKey} record={record} onSaved={onSaved} onError={onError} locked={locked} setLocked={setLocked} onDirty={setDirty} readOnly={!record.permissions.canUpdate} technicianName={technicianName} />
-        </> : <section className="execution-card"><div className="section-title"><h2>Repair progress</h2><span className="status">{record.status}</span></div><Progress value={record.execution.progress} /><p>Last saved: {when(record.updatedAt)}</p><p>Your repair team updates this status. Only your own repair records are shown.</p></section>}
+          <WorkEditor key={editorKey} record={record} onSaved={onSaved} onError={onError} locked={locked} setLocked={setLocked} onDirty={setDirty} readOnly={!record.permissions.canUpdate} technicianName={technicianName} externalDisabled={partsDirty} />
+          <PartsPanel key={`parts-${editorKey}`} record={record} disabled={dirty} locked={locked} setLocked={setLocked} onSaved={onSaved} onError={onError} onDirty={setPartsDirty} />
+        </> : <section className="execution-card"><div className="section-title"><h2>Repair progress</h2><span className="status">{record.status}</span></div><Progress value={record.execution.progress} /><p>Last saved: {when(record.updatedAt)}</p>{record.execution.outcome !== 'Pending' && <p>Outcome: {record.execution.outcome}{record.execution.outcomeReason ? ` — ${record.execution.outcomeReason}` : ''}</p>}<p>Your repair team updates this status. Only your own repair records are shown.</p></section>}
       </>}
     </main>
   </div>;

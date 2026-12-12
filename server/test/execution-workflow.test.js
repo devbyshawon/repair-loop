@@ -19,7 +19,7 @@ test('scope never trusts frontend user IDs, and unrelated roles are rejected', (
 });
 test('only active approved work with latest accepted scope can begin', () => {
   assert.equal(restriction(record()), '');
-  for (const status of ['Submitted', 'Awaiting approval', 'Quotation rejected', 'Ready for return', 'Closed - unrepairable', 'Repair unsuccessful', 'Quality check']) {
+  for (const status of ['Submitted', 'Awaiting approval', 'Quotation rejected', 'Ready for return', 'Closed - unrepairable', 'Repair unsuccessful']) {
     const r = record(); r.status = status; error(() => workPatch(r, body(), tech, tech), 409);
   }
   const r = record(); r.quotations.push({ version: 2, status: 'Pending', scope: 'Revised scope' });
@@ -55,7 +55,7 @@ test('saved work carries current actor, stable task IDs, quote version and prese
   const r = record(), next = workPatch(r, body(), tech, tech, now);
   assert.equal(next.status, 'In repair'); assert.equal(next.execution.technician, tech.fullName);
   assert.ok(next.execution.tasks[0].id); assert.deepEqual(next.execution.partsUsed, r.execution.partsUsed);
-  assert.deepEqual(next.execution.checks, r.execution.checks); assert.deepEqual(next.execution.checkHistory, r.execution.checkHistory);
+  assert.equal(next.execution.checks[0].result, 'Pending'); assert.deepEqual(next.execution.checkHistory.at(-1).checks, r.execution.checks); assert.deepEqual(next.execution.checkHistory[0], r.execution.checkHistory[0]);
   const log = next.execution.workLog[0]; assert.equal(log.recordedBy, tech._id); assert.equal(log.quotationVersion, 1); assert.equal(log.progress, 25);
   const r2 = { ...r, ...next, __v: 4 };
   const b = { expectedVersion: 4, execution: { ...body().execution, tasks: next.execution.tasks.map(({ updatedAt, ...task }) => task) } };

@@ -4,9 +4,10 @@ const authenticateUser = require('../../middleware/authMiddleware');
 const authorizeRoles = require('../../middleware/authorizeRoles');
 const User = require('../../models/User');
 const CaseRecord = require('./CaseRecord');
-const { scope, version, caseJson, workPatch, assignmentPatch, only, fail } = require('./workflow');
+const { createPartsService } = require('./parts');
+const { scope, version, caseJson, workPatch, assignmentPatch, qualityPatch, outcomePatch, requotePatch, only, fail } = require('./workflow');
 
-function createExecutionRouter(Model = CaseRecord, Users = User) {
+function createExecutionRouter(Model = CaseRecord, Users = User, { partsService = createPartsService() } = {}) {
   const router = express.Router();
   const fields = "caseNumber customerUser assignedTechnician customer.name device.category device.brand device.model device.reportedFaults intake.receivedAt diagnosis.findings diagnosis.recommendedWork diagnosis.unrepairable quotations status execution __v updatedAt";
   const route = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
@@ -59,8 +60,27 @@ function createExecutionRouter(Model = CaseRecord, Users = User) {
     const patch = workPatch(record, req.body, req.user, technician);
     res.json(caseJson(await save(record, patch, req.user), req.user));
   }));
+  for (const [path, prepare] of [['quality', qualityPatch], ['outcome', outcomePatch]]) {
+    router.patch(`/cases/:id/${path}`, authorizeRoles('Manager', 'Admin', 'Technician'), route(async (req, res) => {
+      const record = await getCase(req.params.id, req.user);
+      const technician = record.assignedTechnician ? await Users.findById(record.assignedTechnician) : null;
+      const patch = prepare(record, req.body, req.user, technician);
+      res.json(caseJson(await save(record, patch, req.user), req.user));
+    }));
+  }
+  router.patch('/cases/:id/requote', authorizeRoles('Manager', 'Admin'), route(async (req, res) => {
+    const record = await getCase(req.params.id, req.user);
+    res.json(caseJson(await save(record, requotePatch(record, req.body, req.user), req.user), req.user));
+  }));
+  router.get('/cases/:id/parts', authorizeRoles('Manager', 'Admin', 'Technician'), route(async (req, res) => {
+    res.json(await partsService.list(req.params.id, req.user, req.query));
+  }));
+  router.post('/cases/:id/parts/consume', authorizeRoles('Manager', 'Admin', 'Technician'), route(async (req, res) => {
+    res.json(caseJson(await partsService.consume(req.params.id, req.body, req.user), req.user));
+  }));
   router.use((error, _req, res, _next) => {
-    if (error.status && error.status >= 400 && error.status <= 499) return res.status(error.status).json({ message: error.message });
+    const status = error.status || error.statusCode;
+    if (status && status >= 400 && status <= 599) return res.status(status).json({ message: error.message });
     return res.status(500).json({ message: 'Could not save or load repair execution. Try again later.' });
   });
   return router;

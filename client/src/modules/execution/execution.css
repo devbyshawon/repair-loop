@@ -184,3 +184,12 @@
 .execution-shell small{font-size:12px}
 .execution-shell .history-entry p{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:550px){.execution-shell .case-heading{padding:16px;flex-wrap:wrap}.execution-shell .case-heading>.status{margin-left:0}.execution-shell .pagination{flex-wrap:wrap;gap:10px}}
+
+/* Feature 5 completion uses the existing form/checklist styles. */
+.execution-shell .unrepaired-closure{border-top:1px solid var(--line);margin-top:28px;padding-top:12px}
+.execution-shell .inventory-search{display:flex;align-items:flex-end}
+.execution-shell .scope-confirm{display:flex;align-items:center;gap:10px;margin-top:18px;line-height:1.5}
+.execution-shell .scope-confirm input{width:18px;height:18px;flex-shrink:0}
+.execution-shell .quality-panel .check{grid-template-columns:1.1fr 115px 1.3fr}
+.execution-shell .parts-panel>p,.execution-shell .quality-panel>p{font-size:13px}
+@media(max-width:850px){.execution-shell .quality-panel .check{grid-template-columns:1fr}}
