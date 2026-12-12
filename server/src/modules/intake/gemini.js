@@ -1,4 +1,5 @@
 const { fail, requireText, keys, checkVersion, editable } = require('./validation');
+const { geminiRequest } = require('./geminiTransport');
 
 function parseSuggestions(value) {
   if (!value || !Array.isArray(value.suggestions) || value.suggestions.length > 20) fail('Gemini returned unreadable observations. Previous analysis was kept.', 502);
@@ -10,7 +11,7 @@ function parseSuggestions(value) {
 
 // Direct REST keeps the key on the server and avoids another frontend/provider SDK.
 // https://ai.google.dev/api/generate-content and /gemini-api/docs/troubleshooting
-async function analysePhoto(image, { fetchRequest = fetch, wait = ms => new Promise(resolve => setTimeout(resolve, ms)), env = process.env } = {}) {
+async function analysePhoto(image, { fetchRequest = geminiRequest, wait = ms => new Promise(resolve => setTimeout(resolve, ms)), env = process.env } = {}) {
   if (!env.GEMINI_API_KEY) fail('Gemini is not configured. Add GEMINI_API_KEY to the private server .env, then restart the backend.', 503);
   const model = env.GEMINI_MODEL || 'gemini-3.8-flash';
   if (!/^[a-zA-Z0-9._-]+$/.test(model)) fail('Check GEMINI_MODEL in the private server settings.', 503);
@@ -26,7 +27,7 @@ async function analysePhoto(image, { fetchRequest = fetch, wait = ms => new Prom
     try {
       response = await fetchRequest(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body,
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(30000),
       });
     } catch {
       if (attempt < 2) { await wait(1000 * 2 ** attempt + Math.floor(Math.random() * 200)); continue; }
