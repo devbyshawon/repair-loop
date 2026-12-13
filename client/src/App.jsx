@@ -18,6 +18,8 @@ import InvoiceAdjustmentPage from "./pages/InvoiceAdjustmentPage";
 import PaymentResultPage from "./pages/PaymentResultPage.jsx";
 import PaymentHistoryPage from "./pages/PaymentHistoryPage.jsx";
 import PaymentDetailsPage from "./pages/PaymentDetailsPage.jsx";
+import SuppliersPage from "./pages/suppliers/SuppliersPage.jsx";
+import NewRequirementPage from "./pages/suppliers/NewRequirementPage.jsx";
 
 function App() {
     return (
@@ -86,6 +88,9 @@ function App() {
                         element={<DashboardPage />}
                     />
 
+                    {/* F3: Supplier Quotation Management */}
+                    <Route path="suppliers" element={<SuppliersPage />} />
+                    <Route path="suppliers/new" element={<NewRequirementPage />} />
 
                     {/* F7: Invoice Management */}
                     <Route path="invoices" element={<InvoiceListPage />} />
