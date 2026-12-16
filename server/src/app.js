@@ -3,6 +3,7 @@ const cors = require("cors");
 
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const createReworkRouter = require("./modules/rework/routes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -25,6 +26,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/rework", createReworkRouter());
 
 app.use((req, res) => {
     res.status(404).json({
