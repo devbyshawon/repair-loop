@@ -7,7 +7,7 @@ const createRouter = require('../src/modules/rework/routes');
 const f = require('./helpers/rework-fixtures.cjs');
 const { ids, admin, tech, base, task } = f;
 
-test('Part 1 HTTP UI endpoints enforce JWT roles, ownership, opening, corrective saving and CAS', async t => {
+test('HTTP API uses shared JWT + current DB roles, enforces ownership, CAS and guarded rework lifecycle', async t => {
   const secret = 'test-only-not-a-real-secret';
   const oldSecret = process.env.JWT_SECRET; process.env.JWT_SECRET = secret;
   const people = [admin, tech, { ...tech, _id: ids.otherTech, fullName: 'Other technician' },
@@ -28,7 +28,7 @@ test('Part 1 HTTP UI endpoints enforce JWT roles, ownership, opening, corrective
   User.findById = id => query(() => people.find(person => person._id === String(id)));
   const users = { findById: User.findById, find: () => query(() => [tech, people[2]]) };
   const app = express(); app.use(express.json());
-  app.use('/api/rework', createRouter({ Model, UserModel: users, PartModel: { find: () => query(() => []) } }));
+  app.use('/api/rework', createRouter({ Model, UserModel: users, PartModel: { find: () => query(() => []) }, inventory: { list: async () => ({ parts: [], total: 0, page: 1 }), consume: async () => { throw Object.assign(new Error('Test stock unavailable'), { status: 409 }); } } }));
   const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve));
   t.after(async () => { await new Promise(resolve => server.close(resolve)); User.findById = originalFind; if (oldSecret === undefined) delete process.env.JWT_SECRET; else process.env.JWT_SECRET = oldSecret; });
   const call = async (method, path, person, body, claims = {}) => {
@@ -51,12 +51,13 @@ test('Part 1 HTTP UI endpoints enforce JWT roles, ownership, opening, corrective
   forceConflict = true; assert.equal((await call('PATCH', path + '/plan', tech, plan)).status, 409); forceConflict = false;
   assert.equal((await call('PATCH', path + '/plan', tech, { ...plan, recordedBy: ids.admin })).status, 400);
   assert.equal((await call('PATCH', path + '/plan', tech, plan)).status, 200);
-  const own = await call('GET', path, people[3]);
-  assert.equal(own.status, 200); assert.equal(own.body.rework.state, 'Open');
-  assert.equal(own.body.rework.tasks, undefined); assert.equal(own.body.partsUsed, undefined);
-  const refreshed = await call('GET', path, tech);
-  assert.equal(refreshed.body.rework.tasks[0].title, task().title);
-  assert.equal(refreshed.body.rework.tasks[0].responsibleUserId, ids.tech);
-  record.assignedTechnician = ids.otherTech;
-  assert.equal((await call('GET', path, tech)).status, 404);
+  assert.equal((await call('POST', path + '/submit', tech, { expectedVersion: 2 })).status, 409);
+  assert.equal((await call('POST', path + '/submit', tech, { expectedVersion: record.__v })).status, 200);
+  assert.equal((await call('PATCH', path + '/outcome', tech, { expectedVersion: record.__v, outcome: 'Repaired', reason: '' })).status, 409);
+  const testBody = f.inspectBody(record, 'Fail'); assert.equal((await call('POST', path + '/inspection', tech, testBody)).status, 200);
+  const closed = await call('PATCH', path + '/outcome', admin, { expectedVersion: record.__v, outcome: 'Unsuccessful', reason: 'Still fails touch test after correction' });
+  assert.equal(closed.status, 200); assert.equal(closed.body.status, 'Repair unsuccessful');
+  const own = await call('GET', path, people[3]); assert.equal(own.body.rework.outcome, 'Unsuccessful'); assert.equal(own.body.rework.attempts, undefined);
+  assert.equal((await call('GET', path + '/parts', people[3])).status, 403);
+  people[1].isActive = false; assert.equal((await call('GET', path, tech)).status, 403);
 });

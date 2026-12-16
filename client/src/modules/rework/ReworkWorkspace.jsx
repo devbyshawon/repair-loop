@@ -113,14 +113,34 @@ function Inventory({ record, inventory, searchParts, mutate, busy, dirty, setIss
     <h3>Rework consumption history</h3>{(record.partsUsed || []).filter(row => row.reworkId === r.id).map(row => <p key={row.operationId}>{row.partName} · {row.quantity} × {money(row.unitCost)} · {when(row.consumedAt)} · {row.actorName}<br /><small>{row.scopeNote} · quotation v{row.quotationVersion}</small></p>)}
   </section>;
 }
-function ScopeHandoff({ record, mutate, busy, disabled }) {
-  const [reason, setReason] = useState('');
-  if (!record.permissions.isManager || !record.permissions.canEdit) return null;
-  return <section className="execution-card"><h2>Additional scope &amp; approval</h2><p>Additional work, parts or quantities need renewed customer approval. This pauses corrective work. Use Feature 1 to issue the revised quotation and obtain customer approval, then refresh this record and review the plan.</p>
-    <form onSubmit={event => { event.preventDefault(); mutate('patch', 'requote', { reason }); }}><fieldset disabled={busy || disabled || !record.permissions.approvalReady}><label>Reason for revised scope or prices<textarea required maxLength="4000" value={reason} onChange={event => setReason(event.target.value)} /></label><div className="form-actions"><button className="secondary">Pause for revised quotation</button></div></fieldset></form>
+function Testing({ record, mutate, busy, disabled, setTestDirty }) {
+  const r = record.rework, attempt = r.attempts.at(-1);
+  const [checks, setChecks] = useState(() => (attempt?.checks || []).map(({ name, result, notes }) => ({ name, result, notes })));
+  function edit(index, field, value) { setChecks(rows => rows.map((row, i) => i === index ? { ...row, [field]: value } : row)); setTestDirty(true); }
+  return <section className="execution-card"><p className="eyebrow">QUALITY VERIFICATION</p><h2>Repeat testing</h2>
+    {record.permissions.canEdit && r.state === 'Open' && <><p>Save completed corrective actions and record all required parts before submitting. A new failed attempt requires further recorded corrective actions.</p><button className="secondary" disabled={busy || disabled || !record.permissions.approvalReady} onClick={() => mutate('post', 'submit', {})}>Submit for repeat testing</button></>}
+    {r.state === 'Awaiting retest' && <form onSubmit={event => { event.preventDefault(); mutate('post', 'inspection', { attemptId: attempt.id, checks }); }}><fieldset disabled={busy || disabled || !record.permissions.approvalReady}><p>Attempt {attempt.number} · quotation v{attempt.quotationVersion}</p>
+      {checks.map((check, index) => <div className="repair-task" key={index}><label>Test name<input maxLength="200" required readOnly={index < attempt.checks.length} value={check.name} onChange={event => edit(index, 'name', event.target.value)} /></label><label className="wide">Result<select required value={check.result} onChange={event => edit(index, 'result', event.target.value)}><option value="Pending">Choose Pass or Fail</option><option>Pass</option><option>Fail</option></select></label><label className="wide">Supporting test notes<textarea required maxLength="4000" value={check.notes} onChange={event => edit(index, 'notes', event.target.value)} /></label></div>)}
+      <button type="button" className="secondary" disabled={checks.length >= 50} onClick={() => { setChecks([...checks, { name: '', result: 'Pending', notes: '' }]); setTestDirty(true); }}>+ Add device-specific test</button>
+      <div className="form-actions"><button className="primary">Save repeat-test results</button></div>
+    </fieldset></form>}
+    {r.state === 'Verified' && <div className="notice">All repeat tests passed. Review the final outcome below to close the rework and mark ready for return.</div>}
+    <h3>Previous repeat-test attempts</h3>{!r.attempts.length && <p>No repeat tests submitted yet.</p>}{[...r.attempts].reverse().map(item => <details className="history-entry" key={item.id}><summary>Attempt {item.number} · {item.result} · {when(item.completedAt || item.submittedAt)}</summary><p>Quotation v{item.quotationVersion} · corrective revision {item.revision} · {item.inspectorName || 'Not yet inspected'}</p>{item.cancellationReason && <p>{item.cancellationReason}</p>}<Checks checks={item.checks} /><h4>Corrective actions for this attempt</h4>{item.tasks.map(task => <p key={task.id}><b>{task.title}</b> · {task.responsibleName}<br />{task.action}</p>)}</details>)}
   </section>;
 }
-function Detail({ record, technicians, inventory, searchParts, mutate, busy, dirty, setDirty, issueDirty, setIssueDirty, testDirty }) {
+function Outcome({ record, mutate, busy, disabled }) {
+  const [outcome, setOutcome] = useState('Unsuccessful');
+  const [reason, setReason] = useState('');
+  const [quoteReason, setQuoteReason] = useState('');
+  const r = record.rework;
+  if (!record.permissions.canEdit) return <section className="execution-card"><h2>Final outcome</h2><p>{r.outcome} · {r.outcomeReason} · {when(r.closedAt)}</p></section>;
+  return <section className="execution-card"><h2>Final outcome</h2><p>Successful closure requires every repeat test to pass for the current approved scope. Return delivery and invoice clearance remain separate steps.</p>
+    <button className="primary" disabled={busy || disabled || r.state !== 'Verified' || !record.permissions.approvalReady} onClick={() => { if (window.confirm('Close this rework as repaired and ready for return?')) mutate('patch', 'outcome', { outcome: 'Repaired', reason: '' }); }}>Close successfully &amp; mark ready for return</button>
+    <details className="wide"><summary>Repair cannot be completed</summary><form onSubmit={event => { event.preventDefault(); if (window.confirm('Close the rework and repair case with this outcome?')) mutate('patch', 'outcome', { outcome, reason }); }}><fieldset disabled={busy || disabled}><label className="wide">Outcome<select value={outcome} onChange={event => setOutcome(event.target.value)}><option>Unsuccessful</option><option>Unrepairable</option></select></label><label className="wide">Reason<textarea required maxLength="4000" value={reason} onChange={event => setReason(event.target.value)} /></label><div className="form-actions"><button className="secondary">Close with reason</button></div></fieldset></form></details>
+    {record.permissions.isManager && <details className="wide"><summary>Additional work or parts need renewed customer approval</summary><p>This pauses corrective work. Use Feature 1 to issue the revised quotation and obtain customer approval, then refresh this record and review the plan.</p><form onSubmit={event => { event.preventDefault(); mutate('patch', 'requote', { reason: quoteReason }); }}><fieldset disabled={busy || disabled || !record.permissions.approvalReady}><label>Reason for revised scope or prices<textarea required maxLength="4000" value={quoteReason} onChange={event => setQuoteReason(event.target.value)} /></label><div className="form-actions"><button className="secondary">Pause for revised quotation</button></div></fieldset></form></details>}
+  </section>;
+}
+function Detail({ record, technicians, inventory, searchParts, mutate, busy, dirty, setDirty, issueDirty, setIssueDirty, testDirty, setTestDirty }) {
   const staff = record.authorisedWork !== undefined;
   const r = record.rework;
   if (!staff) return <section className="execution-card"><h2>Rework status</h2>{r ? <><p>{r.state} · {r.attemptCount} repeat-test attempts</p><p>Latest test: {r.lastTestResult || 'Not submitted'}</p><p>Outcome: {r.outcome} {r.outcomeReason}</p></> : <p>No rework record is available for this case.</p>}</section>;
@@ -129,7 +149,8 @@ function Detail({ record, technicians, inventory, searchParts, mutate, busy, dir
       <details className="panel"><summary>Original failed inspection</summary><p className="ex-multiline">{r.reason}</p><p>Opened {when(r.openedAt)} · {r.openedByName}</p><Checks checks={r.source.checks} /></details>
       <Plan record={record} technicians={technicians} inventory={inventory} mutate={mutate} busy={busy || issueDirty || testDirty} setDirty={setDirty} />
       <Inventory record={record} inventory={inventory} searchParts={searchParts} mutate={mutate} busy={busy || testDirty} dirty={dirty} setIssueDirty={setIssueDirty} />
-      <ScopeHandoff record={record} mutate={mutate} busy={busy} disabled={dirty || issueDirty || testDirty} />
+      <Testing record={record} mutate={mutate} busy={busy} disabled={dirty || issueDirty} setTestDirty={setTestDirty} />
+      <Outcome record={record} mutate={mutate} busy={busy} disabled={dirty || issueDirty || testDirty} />
       <section className="execution-card"><h2>Saved rework history</h2>{[...r.history].reverse().map((entry, index) => <details className="history-entry" key={index}><summary>{when(entry.recordedAt)} · {entry.event} · {entry.actorName}</summary>{entry.reason && <p className="ex-multiline">{entry.reason}</p>}{entry.tasks?.map(task => <p key={task.id}>{task.title} · {task.status} · {task.responsibleName}<br />{task.action}{task.blockedReason ? ` · ${task.blockedReason}` : ''}</p>)}{entry.requiredParts?.map(row => <p key={row.id}>{row.partCode} · {row.quantity} · {row.cancelled ? `Cancelled: ${row.cancellationReason}` : row.reason}</p>)}{entry.result && <p>{entry.result}</p>}{entry.outcome && <p>{entry.outcome}</p>}</details>)}</section>
     </>}
   </>;

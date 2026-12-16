@@ -50,6 +50,12 @@ function createReworkRouter({ Model = Cases, UserModel = Users, PartModel = Part
     const patch = w.planPatch(record, req.body, req.user, await tech(req.body.technicianId), parts);
     res.json(w.caseJson(await save(record, patch, req.user), req.user));
   }));
+  for (const [path, prepare, method] of [
+    ['submit', w.submitPatch, 'post'], ['inspection', w.inspectionPatch, 'post'], ['outcome', w.closePatch, 'patch'],
+  ]) router[method](`/cases/:id/${path}`, staff, route(async (req, res) => {
+    const record = await get(req.params.id, req.user);
+    res.json(w.caseJson(await save(record, prepare(record, req.body, req.user, await tech(record.assignedTechnician)), req.user), req.user));
+  }));
   router.patch('/cases/:id/requote', authorizeRoles('Manager', 'Admin'), route(async (req, res) => {
     const record = await get(req.params.id, req.user);
     res.json(w.caseJson(await save(record, w.requotePatch(record, req.body, req.user), req.user), req.user));
