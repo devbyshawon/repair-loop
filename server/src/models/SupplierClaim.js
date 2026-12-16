@@ -205,6 +205,86 @@ supplierClaimSchema.add({
     },
 });
 
+supplierClaimSchema.add({
+    returnedQuantity: {
+        type: Number,
+        required: true,
+        default: 0,
+        min: 0,
+        validate: {
+            validator: Number.isSafeInteger,
+            message: "Returned quantity must be a safe whole number.",
+        },
+    },
+    replacementQuantity: {
+        type: Number,
+        required: true,
+        default: 0,
+        min: 0,
+        validate: {
+            validator: Number.isSafeInteger,
+            message: "Replacement quantity must be a safe whole number.",
+        },
+    },
+    creditedQuantity: {
+        type: Number,
+        required: true,
+        default: 0,
+        min: 0,
+        validate: {
+            validator: Number.isSafeInteger,
+            message: "Credited quantity must be a safe whole number.",
+        },
+    },
+    creditAmountMinor: {
+        type: Number,
+        required: true,
+        default: 0,
+        min: 0,
+        validate: {
+            validator: Number.isSafeInteger,
+            message: "Credit amount must be a safe whole paisa value.",
+        },
+    },
+    closureNote: {
+        type: String,
+        trim: true,
+        maxlength: 2000,
+        default: "",
+    },
+    closedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+    },
+    closedAt: {
+        type: Date,
+        default: null,
+    },
+});
+
+supplierClaimSchema.pre("validate", function () {
+    if (this.returnedQuantity > this.quantity) {
+        this.invalidate(
+            "returnedQuantity",
+            "Returned quantity cannot exceed the claim quantity."
+        );
+    }
+
+    const resolvedQuantity =
+        this.replacementQuantity + this.creditedQuantity;
+
+    if (
+        !Number.isSafeInteger(resolvedQuantity) ||
+        resolvedQuantity > this.quantity
+    ) {
+        this.invalidate(
+            "replacementQuantity",
+            "Replacement and credited quantities cannot exceed the claim quantity."
+        );
+    }
+});
+
 supplierClaimSchema.pre("validate", function () {
     if (
         this.origin === "DAMAGED_ON_ARRIVAL" &&
