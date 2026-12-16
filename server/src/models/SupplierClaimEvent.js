@@ -14,6 +14,7 @@ const supplierClaimEventSchema = new mongoose.Schema(
                 "SUBMITTED",
                 "SUPPLIER_RESPONSE",
                 "DECISION",
+                "CLOSED",
             ],
             required: true,
             immutable: true,
