@@ -1,21 +1,16 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const authenticateUser = require('../../middleware/authMiddleware');
 const authorizeRoles = require('../../middleware/authorizeRoles');
 const Cases = require('./CaseRecord');
 const Users = require('../../models/User');
+const Parts = require('../../models/Part');
 const w = require('./workflow');
-
-function createReworkRouter({ Model = Cases, UserModel = Users } = {}) {
+const { fields, validId, createInventoryService } = require('./inventory');
+function createReworkRouter({ Model = Cases, UserModel = Users, PartModel = Parts, inventory = createInventoryService() } = {}) {
   const router = express.Router();
-  const fields = 'caseNumber customerUser assignedTechnician customer.name device intake.receivedAt diagnosis quotations status execution rework __v updatedAt';
   const route = fn => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
   const staff = authorizeRoles('Manager', 'Admin', 'Technician');
   const viewers = authorizeRoles('Customer', 'Manager', 'Admin', 'Technician');
-  const validId = value => {
-    if (!mongoose.isObjectIdOrHexString(value)) w.fail('Invalid case or technician identifier.');
-    return value;
-  };
   const get = async (caseId, actor) => {
     const record = await Model.findOne({ _id: validId(caseId), ...w.scope(actor) }).select(fields).lean();
     if (!record) w.fail('Repair case not found.', 404);
@@ -49,10 +44,18 @@ function createReworkRouter({ Model = Cases, UserModel = Users } = {}) {
   router.patch('/cases/:id/plan', staff, route(async (req, res) => {
     const record = await get(req.params.id, req.user);
     w.only(req.body, ['expectedVersion', 'technicianId', 'tasks', 'requiredParts', 'notes'], 'corrective plan');
-    if (!Array.isArray(req.body.requiredParts) || req.body.requiredParts.length || record.rework?.requiredParts.length) w.fail('Parts planning is available after Part 2. Use an existing no-parts rework plan for this test.', 409);
-    const patch = w.planPatch(record, req.body, req.user, await tech(req.body.technicianId), []);
+    if (!Array.isArray(req.body.requiredParts) || req.body.requiredParts.length > 50) w.fail('Provide up to 50 required parts.');
+    const ids = req.body.requiredParts.map(row => validId(row?.partId));
+    const parts = await PartModel.find({ _id: { $in: ids } }).select('_id name partCode compatibleModels availableQuantity').lean();
+    const patch = w.planPatch(record, req.body, req.user, await tech(req.body.technicianId), parts);
     res.json(w.caseJson(await save(record, patch, req.user), req.user));
   }));
+  router.patch('/cases/:id/requote', authorizeRoles('Manager', 'Admin'), route(async (req, res) => {
+    const record = await get(req.params.id, req.user);
+    res.json(w.caseJson(await save(record, w.requotePatch(record, req.body, req.user), req.user), req.user));
+  }));
+  router.get('/cases/:id/parts', staff, route(async (req, res) => res.json(await inventory.list(req.params.id, req.user, req.query))));
+  router.post('/cases/:id/parts/consume', staff, route(async (req, res) => res.json(w.caseJson(await inventory.consume(req.params.id, req.body, req.user), req.user))));
   router.use((error, _req, res, _next) => {
     const status = error.status || error.statusCode;
     if (status >= 400 && status <= 599) return res.status(status).json({ message: error.message });

@@ -28,7 +28,7 @@ test('Part 1 HTTP UI endpoints enforce JWT roles, ownership, opening, corrective
   User.findById = id => query(() => people.find(person => person._id === String(id)));
   const users = { findById: User.findById, find: () => query(() => [tech, people[2]]) };
   const app = express(); app.use(express.json());
-  app.use('/api/rework', createRouter({ Model, UserModel: users }));
+  app.use('/api/rework', createRouter({ Model, UserModel: users, PartModel: { find: () => query(() => []) } }));
   const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve));
   t.after(async () => { await new Promise(resolve => server.close(resolve)); User.findById = originalFind; if (oldSecret === undefined) delete process.env.JWT_SECRET; else process.env.JWT_SECRET = oldSecret; });
   const call = async (method, path, person, body, claims = {}) => {

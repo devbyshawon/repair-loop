@@ -9,6 +9,8 @@ import './rework.css';
 const subscribe = fn => { window.addEventListener('hashchange', fn); return () => window.removeEventListener('hashchange', fn); };
 const snapshot = () => window.location.hash.startsWith('#case/') ? window.location.hash.slice(6) : '';
 const when = value => value ? new Date(value).toLocaleString() : '—';
+const money = value => new Intl.NumberFormat('en-BD', { style: 'currency', currency: 'BDT' }).format(value || 0);
+const used = (record, id) => (record.partsUsed || []).filter(row => row.reworkId === record.rework?.id && row.requirementId === id).reduce((sum, row) => sum + row.quantity, 0);
 function Checks({ checks }) {
   return <div className="rw-table"><table><thead><tr><th>Check</th><th>Result</th><th>Notes</th></tr></thead><tbody>{checks.map((check, index) => <tr key={index}><td>{check.name}</td><td><strong>{check.result}</strong></td><td className="ex-multiline">{check.notes || '—'}</td></tr>)}</tbody></table></div>;
 }
@@ -29,21 +31,22 @@ function OpenRecord({ record, technicians, mutate, busy }) {
     </fieldset></form> : <p>Rework must start from failed F5 checks before final case closure. Completed repair records remain read-only.</p>}
   </section>;
 }
-function Plan({ record, technicians, mutate, busy, setDirty }) {
+function Plan({ record, technicians, inventory, mutate, busy, setDirty }) {
   const r = record.rework;
-  const initial = () => ({ technicianId: record.assignedTechnician, notes: r.notes || '', requiredParts: [],
-    tasks: r.tasks.map(({ id, title, status, action, blockedReason }) => ({ id, title, status, action, blockedReason })) });
+  const initial = () => ({ technicianId: record.assignedTechnician, notes: r.notes || '',
+    tasks: r.tasks.map(({ id, title, status, action, blockedReason }) => ({ id, title, status, action, blockedReason })),
+    requiredParts: r.requiredParts.map(({ id, partId, quantity, reason, cancelled, cancellationReason }) => ({ id, partId, quantity, reason, cancelled, cancellationReason })) });
   const [form, setForm] = useState(initial);
   const [changed, setChanged] = useState(false);
-  const editable = record.permissions.canEdit && record.permissions.approvalReady && r.state === 'Open' && !r.requiredParts.length;
+  const editable = record.permissions.canEdit && record.permissions.approvalReady && r.state !== 'Awaiting retest';
   const change = next => { setForm(next); setChanged(true); setDirty(true); };
   const task = (index, field, value) => change({ ...form, tasks: form.tasks.map((row, i) => i === index ? { ...row, [field]: value } : row) });
+  const part = (index, field, value) => change({ ...form, requiredParts: form.requiredParts.map((row, i) => i === index ? { ...row, [field]: value } : row) });
   return <section className="execution-card"><div className="section-title"><div><p className="eyebrow">CORRECTIVE WORK</p><h2>Rework plan &amp; actions</h2></div><span className="status">{r.state}</span></div>
     <p className="ex-multiline"><b>Reason:</b> {r.reason}</p>
-    {!record.permissions.approvalReady && record.permissions.canEdit && <div className="notice ex-warning">The latest repair scope needs customer approval before corrective work.</div>}
-    <p className="ex-hint">Record corrective actions within the accepted repair scope. Additional work or parts require a revised quotation. Parts consumption and repeat testing will be available in the following parts.</p>
-    {changed && <p role="status">Unsaved changes</p>}
-    <form onSubmit={event => { event.preventDefault(); mutate('patch', 'plan', form); }}><fieldset disabled={!editable || busy}>
+    {!record.permissions.approvalReady && record.permissions.canEdit && <div className="notice ex-warning">Corrective work is paused until the revised quotation is accepted through Feature 1.</div>}
+    {changed && <p role="status">Unsaved changes — save the plan before other actions.</p>}
+    <form onSubmit={event => { event.preventDefault(); mutate('patch', 'plan', { ...form, requiredParts: form.requiredParts.map(row => ({ ...row, quantity: Number(row.quantity) })) }); }}><fieldset disabled={!editable || busy}>
       <Technician technicians={technicians} value={form.technicianId} onChange={value => change({ ...form, technicianId: value })} manager={record.permissions.isManager} />
       <label className="wide">Corrective work notes<textarea maxLength="8000" value={form.notes} onChange={event => change({ ...form, notes: event.target.value })} /></label>
       <h3>Corrective tasks</h3>{!form.tasks.length && <p>Add the corrective actions needed for the failed checks.</p>}
@@ -55,12 +58,81 @@ function Plan({ record, technicians, mutate, busy, setDirty }) {
         {!row.id && <button type="button" className="text-btn" onClick={() => change({ ...form, tasks: form.tasks.filter((_, i) => i !== index) })}>Remove unsaved task</button>}
       </div>)}
       <button type="button" className="secondary" disabled={form.tasks.length >= 100} onClick={() => change({ ...form, tasks: [...form.tasks, { title: '', status: 'Pending', action: '', blockedReason: '' }] })}>+ Add corrective task</button>
+      <h3>Required parts</h3><p className="ex-hint">Planning checks compatibility and shows stock. Quantities are reduced only when consumption is recorded below.</p>
+      {form.requiredParts.map((row, index) => {
+        const saved = r.requiredParts.find(item => item.id === row.id);
+        return <div className="repair-task" key={row.id || `part-${index}`}>
+          <label>Shared inventory part<select required disabled={Boolean(row.id)} value={row.partId} onChange={event => part(index, 'partId', event.target.value)}><option value="">Choose a compatible part</option>
+            {row.partId && !inventory.parts.some(item => item._id === row.partId) && <option value={row.partId}>{saved?.partCode} · {saved?.name || 'Saved requirement'}</option>}
+            {inventory.parts.map(item => <option key={item._id} value={item._id} disabled={!item.compatible}>{item.partCode} · {item.name} · stock {item.availableQuantity}{!item.compatible ? ' · incompatible' : ''}</option>)}
+          </select></label>
+          <label className="wide">Total quantity needed<input type="number" required min={Math.max(1, used(record, row.id))} max="1000" step="1" value={row.quantity} onChange={event => part(index, 'quantity', event.target.value)} /></label>
+          <label className="wide">Why this part is needed<textarea required maxLength="1000" value={row.reason} onChange={event => part(index, 'reason', event.target.value)} /></label>
+          {row.id && <p>Consumed: {used(record, row.id)} · stock at last planning: {saved?.availableAtPlanning ?? 'unknown'}</p>}
+          {row.id && record.permissions.isManager && <label className="rw-inline"><input type="checkbox" checked={row.cancelled} onChange={event => part(index, 'cancelled', event.target.checked)} /> Cancel the remaining requirement</label>}
+          {row.cancelled && <label className="wide">Cancellation reason<textarea required maxLength="1000" value={row.cancellationReason} onChange={event => part(index, 'cancellationReason', event.target.value)} /></label>}
+          {!row.id && <button type="button" className="text-btn" onClick={() => change({ ...form, requiredParts: form.requiredParts.filter((_, i) => i !== index) })}>Remove unsaved requirement</button>}
+        </div>;
+      })}
+      <button type="button" className="secondary" disabled={form.requiredParts.length >= 50} onClick={() => change({ ...form, requiredParts: [...form.requiredParts, { partId: '', quantity: 1, reason: '', cancelled: false, cancellationReason: '' }] })}>+ Add required part</button>
       <div className="form-actions">{changed && <button type="button" className="text-btn" onClick={() => { setForm(initial()); setChanged(false); setDirty(false); }}>Undo unsaved changes</button>}<button className="primary" disabled={!changed || !form.tasks.length}>Save corrective plan</button></div>
     </fieldset></form>
   </section>;
 }
-function History({ record }) {
-  return <section className="execution-card"><h2>Saved rework history</h2>{[...record.rework.history].reverse().map((entry, index) => <details className="history-entry" key={index}><summary>{when(entry.recordedAt)} · {entry.event} · {entry.actorName}</summary>{entry.reason && <p className="ex-multiline">{entry.reason}</p>}{entry.tasks?.map(task => <p key={task.id}><b>{task.title}</b> · {task.status} · {task.responsibleName}<br />{task.action}{task.blockedReason ? ` · ${task.blockedReason}` : ''}</p>)}</details>)}</section>;
+function Inventory({ record, inventory, searchParts, mutate, busy, dirty, setIssueDirty }) {
+  const [search, setSearch] = useState('');
+  const [form, setForm] = useState({ requirementId: '', quantity: 1, quotationItemIndex: '', scopeNote: '', withinApprovedScope: false });
+  const [pending, setPending] = useState(null);
+  const r = record.rework;
+  const enabled = record.permissions.canEdit && record.permissions.approvalReady && r.state === 'Open';
+  const change = next => { setForm(next); setIssueDirty(true); };
+  const lines = (record.authorisedWork?.items || []).map((row, index) => ({ ...row, index })).filter(row => row.type === 'Part');
+  async function save(event) {
+    event.preventDefault();
+    const body = pending || { ...form, quantity: Number(form.quantity), quotationItemIndex: Number(form.quotationItemIndex), quotationVersion: record.authorisedWork.version, operationId: crypto.randomUUID() };
+    setPending(body);
+    const result = await mutate('post', 'parts/consume', body, true);
+    if (result === 'rejected') setPending(null);
+  }
+  return <section className="execution-card"><p className="eyebrow">SHARED INVENTORY</p><h2>Parts compatibility &amp; consumption</h2>
+    <form className="rw-search" onSubmit={event => { event.preventDefault(); searchParts(search, 1); }}><label>Search parts<input maxLength="100" value={search} onChange={event => setSearch(event.target.value)} placeholder="Name, code or compatible model" /></label><button className="secondary" disabled={busy}>Search</button></form>
+    <p>{inventory.total} shared inventory parts found.</p>
+    {inventory.total === 0 && <p className="ex-hint">Ask the Inventory Officer to add compatible stock through Feature 2. Rework does not create inventory.</p>}
+    <div className="rw-table"><table><thead><tr><th>Part</th><th>Compatibility</th><th>Stock</th><th>Unit cost</th></tr></thead><tbody>{inventory.parts.map(part => <tr key={part._id}><td>{part.partCode} · {part.name}</td><td>{part.compatible ? 'Compatible' : 'Incompatible'}</td><td>{part.availableQuantity}</td><td>{money(part.unitCost)}</td></tr>)}</tbody></table></div>
+    <div className="form-actions"><button className="secondary" disabled={busy || inventory.page <= 1} onClick={() => searchParts(search, inventory.page - 1)}>Previous parts</button><small>Page {inventory.page}</small><button className="secondary" disabled={busy || inventory.page * 25 >= inventory.total} onClick={() => searchParts(search, inventory.page + 1)}>Next parts</button></div>
+    {enabled && <form onSubmit={save}><fieldset disabled={busy || dirty}>
+      {pending && <div className="notice ex-warning">The last issue may have reached the server. Retry the same operation below, or refresh and check consumption history before creating another issue.</div>}
+      <fieldset disabled={Boolean(pending)}>
+        <label className="wide">Saved part requirement<select required value={form.requirementId} onChange={event => change({ ...form, requirementId: event.target.value })}><option value="">Choose a saved requirement</option>{r.requiredParts.filter(row => !row.cancelled).map(row => <option key={row.id} value={row.id} disabled={used(record, row.id) >= row.quantity}>{row.partCode} · {row.name} · {row.quantity - used(record, row.id)} remaining</option>)}</select></label>
+        <div className="grid two wide"><label>Approved quotation Part line<select required value={form.quotationItemIndex} onChange={event => change({ ...form, quotationItemIndex: event.target.value })}><option value="">Choose a Part line</option>{lines.map(row => <option key={row.index} value={row.index}>{row.description} · approved quantity {row.quantity}</option>)}</select></label><label>Quantity<input type="number" required min="1" max="1000" step="1" value={form.quantity} onChange={event => change({ ...form, quantity: event.target.value })} /></label></div>
+        <label className="wide">How this part matches the accepted scope<textarea required maxLength="1000" value={form.scopeNote} onChange={event => change({ ...form, scopeNote: event.target.value })} /></label>
+        <label className="rw-inline wide"><input type="checkbox" required checked={form.withinApprovedScope} onChange={event => change({ ...form, withinApprovedScope: event.target.checked })} /> I confirm this issue is within the accepted repair scope and quantities.</label>
+      </fieldset>
+      <div className="form-actions">{!pending && <button type="button" className="text-btn" onClick={() => { setForm({ requirementId: '', quantity: 1, quotationItemIndex: '', scopeNote: '', withinApprovedScope: false }); setIssueDirty(false); }}>Reset selection</button>}<button className="primary">{pending ? 'Retry same stock issue' : 'Record parts consumption'}</button></div>
+    </fieldset></form>}
+    <h3>Rework consumption history</h3>{(record.partsUsed || []).filter(row => row.reworkId === r.id).map(row => <p key={row.operationId}>{row.partName} · {row.quantity} × {money(row.unitCost)} · {when(row.consumedAt)} · {row.actorName}<br /><small>{row.scopeNote} · quotation v{row.quotationVersion}</small></p>)}
+  </section>;
+}
+function ScopeHandoff({ record, mutate, busy, disabled }) {
+  const [reason, setReason] = useState('');
+  if (!record.permissions.isManager || !record.permissions.canEdit) return null;
+  return <section className="execution-card"><h2>Additional scope &amp; approval</h2><p>Additional work, parts or quantities need renewed customer approval. This pauses corrective work. Use Feature 1 to issue the revised quotation and obtain customer approval, then refresh this record and review the plan.</p>
+    <form onSubmit={event => { event.preventDefault(); mutate('patch', 'requote', { reason }); }}><fieldset disabled={busy || disabled || !record.permissions.approvalReady}><label>Reason for revised scope or prices<textarea required maxLength="4000" value={reason} onChange={event => setReason(event.target.value)} /></label><div className="form-actions"><button className="secondary">Pause for revised quotation</button></div></fieldset></form>
+  </section>;
+}
+function Detail({ record, technicians, inventory, searchParts, mutate, busy, dirty, setDirty, issueDirty, setIssueDirty, testDirty }) {
+  const staff = record.authorisedWork !== undefined;
+  const r = record.rework;
+  if (!staff) return <section className="execution-card"><h2>Rework status</h2>{r ? <><p>{r.state} · {r.attemptCount} repeat-test attempts</p><p>Latest test: {r.lastTestResult || 'Not submitted'}</p><p>Outcome: {r.outcome} {r.outcomeReason}</p></> : <p>No rework record is available for this case.</p>}</section>;
+  return <><details className="panel"><summary>Diagnosis &amp; approved work</summary><p>{record.diagnosis}</p><p>Quotation v{record.authorisedWork?.version} · {record.authorisedWork?.status}</p><p className="ex-multiline">{record.authorisedWork?.scope}</p></details>
+    {!r ? <OpenRecord record={record} technicians={technicians} mutate={mutate} busy={busy} /> : <>
+      <details className="panel"><summary>Original failed inspection</summary><p className="ex-multiline">{r.reason}</p><p>Opened {when(r.openedAt)} · {r.openedByName}</p><Checks checks={r.source.checks} /></details>
+      <Plan record={record} technicians={technicians} inventory={inventory} mutate={mutate} busy={busy || issueDirty || testDirty} setDirty={setDirty} />
+      <Inventory record={record} inventory={inventory} searchParts={searchParts} mutate={mutate} busy={busy || testDirty} dirty={dirty} setIssueDirty={setIssueDirty} />
+      <ScopeHandoff record={record} mutate={mutate} busy={busy} disabled={dirty || issueDirty || testDirty} />
+      <section className="execution-card"><h2>Saved rework history</h2>{[...r.history].reverse().map((entry, index) => <details className="history-entry" key={index}><summary>{when(entry.recordedAt)} · {entry.event} · {entry.actorName}</summary>{entry.reason && <p className="ex-multiline">{entry.reason}</p>}{entry.tasks?.map(task => <p key={task.id}>{task.title} · {task.status} · {task.responsibleName}<br />{task.action}{task.blockedReason ? ` · ${task.blockedReason}` : ''}</p>)}{entry.requiredParts?.map(row => <p key={row.id}>{row.partCode} · {row.quantity} · {row.cancelled ? `Cancelled: ${row.cancellationReason}` : row.reason}</p>)}{entry.result && <p>{entry.result}</p>}{entry.outcome && <p>{entry.outcome}</p>}</details>)}</section>
+    </>}
+  </>;
 }
 export default function ReworkWorkspace() {
   const session = getSession(), navigate = useNavigate();
@@ -68,53 +140,60 @@ export default function ReworkWorkspace() {
   const staff = ['Manager', 'Admin', 'Technician'].includes(role);
   const caseId = useSyncExternalStore(subscribe, snapshot);
   const [record, setRecord] = useState(null), [data, setData] = useState({ cases: [], total: 0 });
+  const [inventory, setInventory] = useState({ parts: [], page: 1, total: 0 });
   const [technicians, setTechnicians] = useState([]), [page, setPage] = useState(1);
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
-  const [dirty, setDirty] = useState(false), [refreshKey, setRefreshKey] = useState(0), [loadedKey, setLoadedKey] = useState('');
+  const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const [dirty, setDirty] = useState(false), [issueDirty, setIssueDirty] = useState(false), [testDirty, setTestDirty] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [loadedKey, setLoadedKey] = useState('');
   const requestKey = `${caseId}-${page}-${refreshKey}`;
+  const unsaved = dirty || issueDirty || testDirty;
   useEffect(() => {
-    const listener = event => { if (dirty || busy) { event.preventDefault(); event.returnValue = ''; } };
+    const listener = event => { if (unsaved || busy) { event.preventDefault(); event.returnValue = ''; } };
     window.addEventListener('beforeunload', listener); return () => window.removeEventListener('beforeunload', listener);
-  }, [dirty, busy]);
+  }, [unsaved, busy]);
   useEffect(() => {
     let active = true;
     const url = caseId ? `/rework/cases/${caseId}` : `/rework/cases?page=${page}`;
-    Promise.all([API.get(url), staff ? API.get('/rework/technicians') : Promise.resolve({ data: [] })])
-      .then(([response, people]) => { if (!active) return; if (caseId) setRecord(response.data); else setData(response.data); setTechnicians(people.data); setDirty(false); })
+    Promise.all([API.get(url), staff ? API.get('/rework/technicians') : Promise.resolve({ data: [] }), caseId && staff ? API.get(`/rework/cases/${caseId}/parts`) : Promise.resolve({ data: { parts: [], page: 1, total: 0 } })])
+      .then(([response, people, stock]) => { if (!active) return; if (caseId) setRecord(response.data); else setData(response.data); setTechnicians(people.data); setInventory(stock.data); setDirty(false); setIssueDirty(false); setTestDirty(false); })
       .catch(err => { if (active) { setRecord(null); setError(err.response?.data?.message || 'Could not contact the API. Check that the backend is running.'); } })
-      .finally(() => { if (active) setLoadedKey(`${caseId}-${page}-${refreshKey}`); });
+      .finally(() => { if (active) { setLoading(false); setLoadedKey(`${caseId}-${page}-${refreshKey}`); } });
     return () => { active = false; };
   }, [caseId, page, refreshKey, staff]);
-  function refresh() { if (busy || (dirty && !window.confirm('Discard unsaved fields and refresh?'))) return; setDirty(false); setError(''); setNotice(''); setRefreshKey(value => value + 1); }
-  function go(id = '') { if (busy || (dirty && !window.confirm('Leave with unsaved changes?'))) return; setDirty(false); setRecord(null); setError(''); setNotice(''); window.location.hash = id ? `case/${id}` : ''; }
-  async function mutate(method, path, body) {
-    if (busy) return;
+  const resetDrafts = () => { setDirty(false); setIssueDirty(false); setTestDirty(false); };
+  function refresh() { if (busy || (unsaved && !window.confirm('Refresh and discard unsaved fields? If a stock request was uncertain, check its saved history before issuing again.'))) return; resetDrafts(); setLoading(true); setError(''); setNotice(''); setRecord(null); setRefreshKey(value => value + 1); }
+  function go(id = '') { if (busy || (unsaved && !window.confirm('Leave with unsaved changes?'))) return; resetDrafts(); setRecord(null); setLoading(true); setError(''); setNotice(''); window.location.hash = id ? `case/${id}` : ''; }
+  async function mutate(method, path, body, stockIssue = false) {
+    if (busy) return 'uncertain';
     setBusy(true); setError(''); setNotice('');
-    try { setRecord((await API[method](`/rework/cases/${record._id}/${path}`, { ...body, expectedVersion: record.__v })).data); setDirty(false); setNotice('Saved successfully.'); }
-    catch (err) { setError(err.response?.data?.message || 'Could not save. Refresh before retrying.'); }
-    finally { setBusy(false); }
+    try {
+      const result = await API[method](`/rework/cases/${record._id}/${path}`, { ...body, expectedVersion: record.__v });
+      setRecord(result.data); resetDrafts(); setNotice('Saved successfully.');
+      if (staff) { try { setInventory((await API.get(`/rework/cases/${record._id}/parts`)).data); } catch { /* Case mutation is already confirmed; refresh stock separately. */ } }
+      return 'saved';
+    } catch (err) {
+      const uncertain = stockIssue && (!err.response || err.response.status >= 500);
+      setError(uncertain ? 'Stock issue result is uncertain. Retry the same operation or refresh and check consumption history before issuing again.' : err.response?.data?.message || 'Could not save. Check the backend and refresh the case.');
+      return uncertain ? 'uncertain' : 'rejected';
+    } finally { setBusy(false); }
   }
+  async function searchParts(search, nextPage) { try { setInventory((await API.get(`/rework/cases/${record._id}/parts`, { params: { search, page: nextPage } })).data); } catch (err) { setError(err.response?.data?.message || 'Could not load inventory.'); } }
   return <div className="execution-shell rework-shell"><aside><div className="brand"><img src={logo} alt="RepairLoop" width="1960" height="395" /></div><p className="nav-title">MAIN MENU</p>
-    <Link className="nav" to="/dashboard" onClick={event => { if (busy || (dirty && !window.confirm('Leave with unsaved changes?'))) event.preventDefault(); }}><span className="nav-icon">▦</span>Dashboard</Link>
+    <Link className="nav" to="/dashboard" onClick={event => { if (busy || (unsaved && !window.confirm('Leave with unsaved changes?'))) event.preventDefault(); }}><span className="nav-icon">▦</span>Dashboard</Link>
     <button className="nav on" disabled={busy} onClick={() => go()}><span className="nav-icon">↻</span>Failed-test rework</button>
-    <button className="nav" disabled={busy} onClick={() => { if (dirty && !window.confirm('Log out with unsaved changes?')) return; clearSession(); navigate('/login'); }}><span className="nav-icon">↪</span>Log out</button>
+    <button className="nav" disabled={busy} onClick={() => { if (unsaved && !window.confirm('Log out with unsaved changes?')) return; clearSession(); navigate('/login'); }}><span className="nav-icon">↪</span>Log out</button>
     <div className="side-note"><b>{name}</b><small>{role} · Failed-test rework</small></div></aside><main>
     <header><div><p className="eyebrow">REPAIR CENTRE PORTAL</p><h1>{caseId ? record?.caseNumber || 'Repair case' : 'Failed-test rework'}</h1></div><div className="avatar">{name.split(' ').map(word => word[0]).slice(0, 2).join('')}</div></header>
     {error && <div className="notice ex-error" role="alert">{error}</div>}{notice && <div className="notice" role="status">{notice}</div>}
-    {loadedKey !== requestKey ? <p role="status">Loading rework records…</p> : !caseId ? <><section className="panel"><div className="section-title"><div><p className="eyebrow">QUALITY FOLLOW-UP</p><h2>{staff ? 'Failed inspections & rework records' : 'Your rework status'}</h2></div><button className="text-btn" onClick={refresh}>Refresh cases</button></div>
+    {loading || loadedKey !== requestKey ? <p role="status">Loading rework records…</p> : !caseId ? <><section className="panel"><div className="section-title"><div><p className="eyebrow">QUALITY FOLLOW-UP</p><h2>{staff ? 'Failed inspections & rework records' : 'Your rework status'}</h2></div><button className="text-btn" onClick={refresh}>Refresh cases</button></div>
       {!data.cases.length && <p>{staff ? 'No failed inspections or rework records found. Save a failed quality check through Feature 5 first.' : 'No rework records available for your account.'}</p>}
-      <div className="case-list">{data.cases.map(item => <button className="case-row" key={item._id} onClick={() => go(item._id)}><span className="device-icon">⌁</span><span><b>{[item.device.brand, item.device.model].filter(Boolean).join(' ') || 'Device'}</b><small>{item.caseNumber}{item.customerName ? ` · ${item.customerName}` : ''}</small></span><span className="status">{item.rework?.state || (item.permissions.canOpen ? 'Failed inspection' : item.status)}</span><span className="arrow">→</span></button>)}</div></section>
-      <div className="form-actions"><button className="secondary" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button><small>Page {page} · {data.total} records</small><button className="secondary" disabled={page * 25 >= data.total} onClick={() => setPage(value => value + 1)}>Next</button></div></> : record && <>
+      <div className="case-list">{data.cases.map(item => <button className="case-row" key={item._id} onClick={() => go(item._id)}><span className="device-icon">⌁</span><span><b>{[item.device.brand, item.device.model].filter(Boolean).join(' ') || 'Device'}</b><small>{item.caseNumber}{item.customerName ? ` · ${item.customerName}` : ''}</small></span><span className="status">{item.rework?.state || 'Failed inspection'}</span><span className="arrow">→</span></button>)}</div></section>
+      <div className="form-actions"><button className="secondary" disabled={page <= 1} onClick={() => { setLoading(true); setPage(value => value - 1); }}>Previous</button><small>Page {page} · {data.total} records</small><button className="secondary" disabled={page * 25 >= data.total} onClick={() => { setLoading(true); setPage(value => value + 1); }}>Next</button></div></> : record && <>
       <div className="crumb"><button className="text-btn" disabled={busy} onClick={() => go()}>Rework cases</button> / {record.caseNumber}</div>
       <div className="case-heading"><span className="device-icon large">⌁</span><div><h2>{record.device.brand} {record.device.model}</h2><p>{record.caseNumber}{record.customerName ? ` · ${record.customerName}` : ''}</p></div><span className="status">{record.status}</span></div>
-      <div className="tabs"><span className="active">Corrective work</span><button className="text-btn" disabled={busy} onClick={refresh}>Refresh case</button></div>
-      {staff ? <>
-        <details className="panel"><summary>Diagnosis &amp; approved work</summary><p>{record.diagnosis}</p><p>Quotation v{record.authorisedWork?.version} · {record.authorisedWork?.status}</p><p className="ex-multiline">{record.authorisedWork?.scope}</p></details>
-        {!record.rework ? <OpenRecord key={record.__v} {...{ record, technicians, mutate, busy }} /> : <>
-          <details className="panel"><summary>Original failed inspection</summary><p className="ex-multiline">{record.rework.reason}</p><p>Opened {when(record.rework.openedAt)} · {record.rework.openedByName}</p><Checks checks={record.rework.source.checks} /></details>
-          <Plan key={record.__v} {...{ record, technicians, mutate, busy, setDirty }} /><History record={record} />
-        </>}
-      </> : <section className="execution-card"><h2>Rework status</h2><p>{record.rework?.state || 'No rework record'} · {record.rework?.outcome || ''}</p>{record.rework?.outcomeReason && <p>{record.rework.outcomeReason}</p>}</section>}
+      <div className="tabs"><span className="active">Corrective work &amp; repeat testing</span><button className="text-btn" disabled={busy} onClick={refresh}>Refresh case</button></div>
+      <Detail key={`${record._id}-${record.__v}`} {...{ record, technicians, inventory, searchParts, mutate, busy, dirty, setDirty, issueDirty, setIssueDirty, testDirty, setTestDirty }} />
     </>}
   </main></div>;
 }
