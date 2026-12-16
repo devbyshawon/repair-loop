@@ -7,7 +7,7 @@ const inventoryRoutes = require("./routes/inventoryRoutes");
 const purchaseOrderRoutes = require("./routes/purchaseOrderRoutes");
 const supplierRoutes = require("./routes/supplierRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
-
+const supplierClaimRoutes = require("./routes/supplierClaimRoutes");
 const app = express();
 
 app.use(
@@ -31,6 +31,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/purchase-orders", purchaseOrderRoutes);
 app.use("/api/supplier-requirements", supplierRoutes);
+app.use("/api/supplier-claims", supplierClaimRoutes);
 
 app.use((req, res) => {
     res.status(404).json({
