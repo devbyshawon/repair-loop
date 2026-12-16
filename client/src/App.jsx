@@ -7,6 +7,7 @@ import LoginPage from "./pages/auth/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import InventoryPage from "./pages/InventoryPage";
 import PurchaseOrdersPage from "./pages/PurchaseOrdersPage";
+import SupplierClaimsPage from "./pages/SupplierClaimsPage";
 
 import {
     VerifyEmailPage,
@@ -107,6 +108,22 @@ function App() {
                             ]}
                         >
                             <PurchaseOrdersPage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                {/* F11: Supplier Claims */}
+                <Route
+                    path="/supplier-claims"
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "Inventory Officer",
+                                "Manager",
+                                "Admin",
+                            ]}
+                        >
+                            <SupplierClaimsPage />
                         </ProtectedRoute>
                     }
                 />
