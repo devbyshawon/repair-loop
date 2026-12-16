@@ -162,6 +162,49 @@ const supplierClaimSchema = new mongoose.Schema(
     }
 );
 
+supplierClaimSchema.add({
+    supplierResponse: {
+        type: String,
+        trim: true,
+        maxlength: 2000,
+        default: "",
+    },
+    approvedResolution: {
+        type: String,
+        enum: ["", "REPLACEMENT", "CREDIT"],
+        default: "",
+    },
+    returnRequired: {
+        type: Boolean,
+        required: true,
+        default: false,
+    },
+    decisionNote: {
+        type: String,
+        trim: true,
+        maxlength: 2000,
+        default: "",
+    },
+    decidedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+    },
+    decidedAt: {
+        type: Date,
+        default: null,
+    },
+    submittedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+    },
+    submittedAt: {
+        type: Date,
+        default: null,
+    },
+});
+
 supplierClaimSchema.pre("validate", function () {
     if (
         this.origin === "DAMAGED_ON_ARRIVAL" &&

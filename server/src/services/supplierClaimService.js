@@ -5,7 +5,7 @@ const PurchaseReceipt = require("../models/PurchaseReceipt");
 const PurchaseOrder = require("../models/PurchaseOrder");
 const Part = require("../models/Part");
 const { applyStockMovement } = require("./stockService");
-
+const SupplierClaimEvent = require("../models/SupplierClaimEvent");
 const claimError = (message, statusCode = 400) => {
     const error = new Error(message);
     error.statusCode = statusCode;
@@ -265,4 +265,198 @@ const createSupplierClaim = async ({
     }
 };
 
-module.exports = { createSupplierClaim };
+const performClaimAction = async (data, actionType) => {
+    const {
+        claimId,
+        recordedBy,
+        note,
+        operationKey,
+        decision,
+        approvedResolution,
+        returnRequired,
+    } = data;
+
+    if (!mongoose.isObjectIdOrHexString(claimId)) {
+        throw claimError("Invalid supplier claim ID.");
+    }
+
+    if (!mongoose.isObjectIdOrHexString(recordedBy)) {
+        throw claimError("A valid authenticated user is required.", 401);
+    }
+
+    const actionNote = requiredText(
+        note,
+        2000,
+        "an action note or sample supplier response"
+    );
+
+    const submissionKey = requiredText(
+        operationKey,
+        100,
+        "a submission operation key"
+    );
+
+    if (actionType === "DECISION") {
+        if (!["APPROVED", "REJECTED"].includes(decision)) {
+            throw claimError("Decision must be APPROVED or REJECTED.");
+        }
+
+        if (decision === "APPROVED") {
+            if (!["REPLACEMENT", "CREDIT"].includes(approvedResolution)) {
+                throw claimError(
+                    "Choose the approved replacement or credit resolution."
+                );
+            }
+
+            if (typeof returnRequired !== "boolean") {
+                throw claimError(
+                    "Specify whether the defective items must be returned."
+                );
+            }
+        } else if (
+            (approvedResolution !== undefined && approvedResolution !== "") ||
+            (returnRequired !== undefined && returnRequired !== false)
+        ) {
+            throw claimError(
+                "A rejected claim cannot approve a resolution or require a return."
+            );
+        }
+    }
+
+    const session = await mongoose.startSession();
+
+    try {
+        let result;
+
+        await session.withTransaction(async () => {
+            const duplicate = await SupplierClaimEvent.exists({
+                operationKey: submissionKey,
+            }).session(session);
+
+            if (duplicate) {
+                throw claimError(
+                    "This claim action was already recorded.",
+                    409
+                );
+            }
+
+            const claim = await SupplierClaim.findById(claimId)
+                .session(session);
+
+            if (!claim) {
+                throw claimError("Supplier claim not found.", 404);
+            }
+
+            const previousStatus = claim.status;
+
+            if (actionType === "SUBMITTED") {
+                if (claim.status !== "OPEN") {
+                    throw claimError(
+                        "Only an open claim can be submitted.",
+                        409
+                    );
+                }
+
+                claim.status = "SUBMITTED";
+                claim.submittedBy = recordedBy;
+                claim.submittedAt = new Date();
+            } else if (actionType === "SUPPLIER_RESPONSE") {
+                if (claim.status !== "SUBMITTED") {
+                    throw claimError(
+                        "Supplier responses can only be recorded for a submitted claim.",
+                        409
+                    );
+                }
+
+                // Every response is retained in the event history.
+                claim.supplierResponse = actionNote;
+            } else if (actionType === "DECISION") {
+                if (claim.status !== "SUBMITTED") {
+                    throw claimError(
+                        "Only a submitted claim can receive a decision.",
+                        409
+                    );
+                }
+
+                if (!claim.supplierResponse?.trim()) {
+                    throw claimError(
+                        "Record the sample supplier response before the decision.",
+                        409
+                    );
+                }
+
+                claim.status = decision;
+                claim.decisionNote = actionNote;
+                claim.decidedBy = recordedBy;
+                claim.decidedAt = new Date();
+
+                claim.approvedResolution =
+                    decision === "APPROVED" ? approvedResolution : "";
+
+                claim.returnRequired =
+                    decision === "APPROVED" ? returnRequired : false;
+            } else {
+                throw claimError("Unsupported supplier claim action.", 500);
+            }
+
+            claim.operationVersion += 1;
+
+            await claim.save({ session });
+
+            const [event] = await SupplierClaimEvent.create(
+                [
+                    {
+                        claim: claim._id,
+                        type: actionType,
+                        previousStatus,
+                        nextStatus: claim.status,
+                        note: actionNote,
+                        approvedResolution: claim.approvedResolution,
+                        returnRequired: claim.returnRequired,
+                        recordedBy,
+                        operationKey: submissionKey,
+                    },
+                ],
+                { session }
+            );
+
+            result = { claim, event };
+        });
+
+        return result;
+    } catch (error) {
+        if (error.code === 11000) {
+            throw claimError(
+                "This claim action was already recorded.",
+                409
+            );
+        }
+
+        if (error.name === "VersionError") {
+            throw claimError(
+                "The claim changed during this operation. Refresh its history.",
+                409
+            );
+        }
+
+        throw error;
+    } finally {
+        await session.endSession();
+    }
+};
+
+const submitSupplierClaim = (data) =>
+    performClaimAction(data, "SUBMITTED");
+
+const recordSupplierClaimResponse = (data) =>
+    performClaimAction(data, "SUPPLIER_RESPONSE");
+
+const decideSupplierClaim = (data) =>
+    performClaimAction(data, "DECISION");
+
+module.exports = {
+    createSupplierClaim,
+    submitSupplierClaim,
+    recordSupplierClaimResponse,
+    decideSupplierClaim,
+};
