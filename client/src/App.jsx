@@ -1,14 +1,32 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import DashboardLayout from "./components/auth/dashboard/DashboardLayout";
+
+import F1WorkspaceRouter from "./pages/F1WorkspaceRouter.jsx";
 
 import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
-import { VerifyEmailPage, VerificationPendingPage, 
-    VerificationExpiredPage, VerificationSuccessPage, } from "./pages/auth/VerifyEmailPage.jsx";
-import { ForgotPasswordPage, ResetEmailSentPage, ResetPasswordPage, 
+
+import { VerifyEmailPage, VerificationPendingPage, VerificationExpiredPage,
+    VerificationSuccessPage, } from "./pages/auth/VerifyEmailPage.jsx";
+
+import { ForgotPasswordPage, ResetEmailSentPage, ResetPasswordPage,
     PasswordResetSuccessPage, ResetPasswordExpiredPage, } from "./pages/auth/PasswordResetPages.jsx";
+
+// Temporary page for features that have not been integrated yet.
+const FeaturePlaceholder = ({ title }) => {
+    return (
+        <section className="feature-placeholder">
+            <h1>{title}</h1>
+            <p>
+                This feature is not integrated yet. Its workspace will appear
+                here when the feature is implemented.
+            </p>
+        </section>
+    );
+};
 
 function App() {
     return (
@@ -20,15 +38,6 @@ function App() {
 
                 {/* AUTH-02: Login */}
                 <Route path="/login" element={<LoginPage />} />
-
-                <Route
-                    path="/dashboard"
-                    element={
-                        <ProtectedRoute>
-                            <DashboardPage />
-                        </ProtectedRoute>
-                    }
-                />
 
                 {/* AUTH-03: Email Verification */}
                 <Route path="/verify-email" element={<VerifyEmailPage />} />
@@ -50,32 +59,189 @@ function App() {
                     path="/forgot-password"
                     element={<ForgotPasswordPage />}
                 />
-
                 <Route
                     path="/reset-email-sent"
                     element={<ResetEmailSentPage />}
                 />
-
                 <Route
                     path="/reset-password"
                     element={<ResetPasswordPage />}
                 />
-
                 <Route
                     path="/password-reset-success"
                     element={<PasswordResetSuccessPage />}
                 />
-
                 <Route
                     path="/reset-password-expired"
                     element={<ResetPasswordExpiredPage />}
                 />
 
-                {/* Default route */}
-                <Route path="/" element={<Navigate to="/login" replace />} />
+                {/* SHARED PROTECTED DASHBOARD LAYOUT */}
+                <Route
+                    element={
+                        <ProtectedRoute>
+                            <DashboardLayout />
+                        </ProtectedRoute>
+                    }
+                >
+                    {/* DASHBOARD */}
+                    <Route
+                        path="/dashboard"
+                        element={<DashboardPage />}
+                    />
 
-                {/* Unknown route */}
-                <Route path="*" element={<Navigate to="/login" replace />} />
+                    {/* F1: Repair Intake & Assessment */}
+                    <Route
+                        path="/repairs/intake"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Technician",
+                                    "Admin",
+                                ]}
+                            >
+                                <F1WorkspaceRouter />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* F2: Spare-Part Inventory */}
+                    <Route
+                        path="/inventory"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Admin",
+                                    "Manager",
+                                    "Inventory Officer",
+                                ]}
+                            >
+                                <FeaturePlaceholder title="Spare-Part Inventory" />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* F3: Supplier Quotation Comparison */}
+                    <Route
+                        path="/suppliers"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Admin",
+                                    "Manager",
+                                    "Inventory Officer",
+                                ]}
+                            >
+                                <FeaturePlaceholder title="Supplier Quotation Comparison" />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* F4: Temporary Device Lending */}
+                    <Route
+                        path="/loan-devices"
+                        element={
+                            <ProtectedRoute allowedRoles={["Customer"]}>
+                                <FeaturePlaceholder title="Temporary Device Lending" />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/loan-administration"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={["Admin", "Manager"]}
+                            >
+                                <FeaturePlaceholder title="Loan Device Management" />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* F5: Repair Execution */}
+                    <Route
+                        path="/repairs/execution"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Technician",
+                                    "Admin",
+                                ]}
+                            >
+                                <FeaturePlaceholder title="Repair Execution" />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* F6: Purchase Orders */}
+                    <Route
+                        path="/purchase-orders"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Admin",
+                                    "Manager",
+                                    "Inventory Officer",
+                                ]}
+                            >
+                                <FeaturePlaceholder title="Purchase Orders" />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* F7: Invoices */}
+                    <Route
+                        path="/invoices"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Admin",
+                                ]}
+                            >
+                                <FeaturePlaceholder title="Repair Invoices" />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* F7: Payments */}
+                    <Route
+                        path="/payments"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={["Manager", "Admin"]}
+                            >
+                                <FeaturePlaceholder title="Payments" />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* F8: Repair Cost Comparison */}
+                    <Route
+                        path="/cost-comparison"
+                        element={
+                            <ProtectedRoute allowedRoles={["Customer"]}>
+                                <FeaturePlaceholder title="Repair Cost Comparison" />
+                            </ProtectedRoute>
+                        }
+                    />
+                </Route>
+
+                {/* DEFAULT ROUTES */}
+                <Route
+                    path="/"
+                    element={<Navigate to="/login" replace />}
+                />
+
+                <Route
+                    path="*"
+                    element={<Navigate to="/login" replace />}
+                />
 
             </Routes>
         </BrowserRouter>

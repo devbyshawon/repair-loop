@@ -1,0 +1,1186 @@
+.repair-page {
+    min-height: 100%;
+    padding: 34px;
+    background: #FFF8F3;
+    color: #3E102A;
+    font-family: "Inter", sans-serif;
+}
+
+.repair-page-header,
+.repair-list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.repair-page-header {
+    margin-bottom: 28px;
+}
+
+.repair-page-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #3E102A;
+}
+
+.repair-page-header p,
+.repair-list-heading p {
+    color: #777777;
+    margin: 8px 0 0;
+    font-size: 14px;
+}
+
+.repair-eyebrow {
+    color: #FF9D28 !important;
+    font-size: 11px !important;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    margin: 0 0 8px !important;
+}
+
+.repair-primary-btn,
+.repair-secondary-btn {
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.repair-primary-btn {
+    border: 1px solid #FF9D28;
+    background: #FF9D28;
+    color: #3E102A;
+}
+
+.repair-primary-btn:hover {
+    background: #F18C16;
+    border-color: #F18C16;
+}
+
+.repair-primary-btn:disabled,
+.repair-secondary-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.repair-secondary-btn {
+    background: #FFFFFF;
+    border: 1px solid #F0E7E1;
+    color: #4B102D;
+}
+
+.repair-list-card {
+    background: #FFFFFF;
+    border: 1px solid #F0E7E1;
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 4px 18px rgba(62, 16, 42, 0.035);
+}
+
+.repair-list-heading {
+    margin-bottom: 24px;
+}
+
+.repair-list-heading h2 {
+    margin: 0;
+    font-size: 19px;
+    color: #3E102A;
+}
+
+.repair-refresh-btn,
+.repair-view-btn {
+    background: transparent;
+    border: 0;
+    color: #FF9D28;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.repair-view-btn {
+    color: #C66F12;
+}
+
+.repair-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.repair-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.repair-table th {
+    padding: 15px 13px;
+    background: #FFF8F3;
+    color: #806D70;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.repair-table td {
+    padding: 17px 13px;
+    border-bottom: 1px solid #F0E7E1;
+    color: #3E102A;
+    font-size: 13px;
+}
+
+/* Base status badge */
+.repair-status {
+    display: inline-block;
+    min-width: 100px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+    margin: 0px 0px;
+}
+
+/* Submitted */
+.repair-status--submitted {
+    background: #E8F1FF;
+    color: #2563A6;
+}
+
+/* Received */
+.repair-status--received {
+    background: #E8F1FF;
+    color: #2563A6;
+}
+
+/* Assessing */
+.repair-status--assessing {
+    background: #FFF0D9;
+    color: #8B4A12;
+}
+
+/* Approved */
+.repair-status--approved {
+    background: #E5F5E9;
+    color: #237A3B;
+}
+
+/* In Progress */
+.repair-status--in-progress {
+    background: #F0E9FF;
+    color: #7042A0;
+}
+
+/* Completed */
+.repair-status--completed {
+    background: #DDF5E5;
+    color: #176B38;
+}
+
+/* Rejected */
+.repair-status--rejected {
+    background: #FCE8E8;
+    color: #B42318;
+}
+
+/* Cancelled */
+.repair-status--cancelled {
+    background: #F0E7E1;
+    color: #777777;
+}
+
+/* Pending */
+.repair-status--pending {
+    background: #FFF0D9;
+    color: #8B4A12;
+}
+
+.repair-empty {
+    text-align: center;
+    padding: 55px 20px;
+    color: #806D70;
+}
+
+.repair-empty h3 {
+    color: #3E102A;
+    margin-bottom: 8px;
+}
+
+.repair-empty .repair-primary-btn {
+    margin-top: 18px;
+}
+
+.repair-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(35, 14, 27, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.repair-modal {
+    width: min(100%, 960px);
+    max-height: min(90vh, 850px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #FFFFFF;
+    border-radius: 18px;
+    box-shadow: 0 24px 80px rgba(25, 8, 18, 0.22);
+}
+
+.repair-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 28px 34px 22px;
+    border-bottom: 1px solid #F0E7E1;
+}
+
+.repair-modal-header h2 {
+    margin: 0;
+    color: #3E102A;
+    font-size: 23px;
+}
+
+.repair-modal-header p:not(.repair-eyebrow) {
+    margin: 8px 0 0;
+    color: #999999;
+    font-size: 13px;
+}
+
+.repair-modal-close {
+    border: 0;
+    background: transparent;
+    color: #3E102A;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.repair-stepper {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 24px 30px;
+    border-bottom: 1px solid #F0E7E1;
+}
+
+.repair-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    text-align: center;
+    color: #A49A9E;
+}
+
+.repair-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 17px;
+    left: calc(50% + 22px);
+    width: calc(100% - 44px);
+    height: 2px;
+    background: #E9E2DE;
+}
+
+.repair-step.completed:not(:last-child)::after {
+    background: #FF9D28;
+}
+
+.repair-step span {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 2px solid #DDD5D1;
+    border-radius: 50%;
+    background: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.repair-step.current {
+    color: #4B102D;
+    font-weight: 700;
+}
+
+.repair-step.current span,
+.repair-step.completed span {
+    border-color: #FF9D28;
+    background: #FF9D28;
+    color: #ffffff;
+}
+
+.repair-step small {
+    max-width: 125px;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.repair-modal-content {
+    min-height: 280px;
+    overflow-y: auto;
+    padding: 28px 34px;
+}
+
+.repair-modal-content h3 {
+    margin: 0 0 8px;
+    color: #3e102a;
+    font-size: 18px;
+}
+
+.repair-modal-content > p {
+    margin: 0 0 24px;
+    color: #999999;
+    font-size: 13px;
+}
+
+.repair-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+}
+
+.repair-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 20px;
+    color: #3E102A;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.repair-field input,
+.repair-field select,
+.repair-field textarea {
+    width: 80%;
+    min-height: 30px;
+    padding: 12px 14px;
+    border: 1px solid #E5DCD7;
+    border-radius: 9px;
+    outline: none;
+    background: #FFFFFF;
+    color: #3E102A;
+    font: 400 14px "Inter", sans-serif;
+}
+
+.repair-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.repair-field input:focus,
+.repair-field select:focus,
+.repair-field textarea:focus {
+    border-color: #FF9D28;
+    box-shadow: 0 0 0 3px rgba(255, 157, 40, 0.12);
+}
+
+.repair-field input:disabled {
+    background: #FFF8F3;
+    color: #806D70;
+}
+
+.repair-field small {
+    color: #806D70;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.repair-file-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F0E7E1;
+    font-size: 12px;
+}
+
+.repair-file-row button {
+    border: 0;
+    background: transparent;
+    color: #FF9D28;
+    cursor: pointer;
+}
+
+.repair-review {
+    padding: 20px;
+    border: 1px solid #F0E7E1;
+    border-radius: 10px;
+    background: #FFF8F3;
+}
+
+.repair-review h4 {
+    margin: 15px 0 5px;
+    color: #4B102D;
+    font-size: 13px;
+}
+
+.repair-review h4:first-child {
+    margin-top: 0;
+}
+
+.repair-review p {
+    margin: 0;
+    color: #66545D;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.repair-modal-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 34px;
+    border-top: 1px solid #F0E7E1;
+    background: #FFFFFF;
+}
+
+.repair-alert {
+    margin-bottom: 18px;
+    padding: 12px 15px;
+    border-left: 3px solid #C9524D;
+    border-radius: 5px;
+    background: #FFF0ED;
+    color: #842029;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    .repair-page {
+        padding: 22px 16px;
+    }
+
+    .repair-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .repair-list-card {
+        padding: 17px;
+    }
+
+    .repair-modal-backdrop {
+        padding: 10px;
+    }
+
+    .repair-modal {
+        max-height: 95vh;
+        border-radius: 12px;
+    }
+
+    .repair-modal-header,
+    .repair-modal-content {
+        padding: 20px;
+    }
+
+    .repair-stepper {
+        padding: 18px 8px;
+    }
+
+    .repair-step small {
+        font-size: 9px;
+    }
+
+    .repair-step span {
+        width: 30px;
+        height: 30px;
+    }
+
+    .repair-step:not(:last-child)::after {
+        top: 14px;
+        left: calc(50% + 18px);
+        width: calc(100% - 36px);
+    }
+
+    .repair-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .repair-modal-footer {
+        padding: 15px 20px;
+    }
+}
+
+
+/* =========================================
+   REPAIR CASE DETAILS MODAL
+========================================= */
+
+.repair-details-modal {
+    width: min(100%, 1050px);
+}
+
+.repair-details-content {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.repair-details-overview {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid #F0E7E1;
+    border-radius: 12px;
+    background: #FFF8F3;
+}
+
+.repair-details-overview > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+}
+
+.repair-details-label {
+    color: #806D70;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.repair-details-overview strong {
+    color: #3E102A;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.repair-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.repair-details-section {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #F0E7E1;
+    border-radius: 12px;
+    background: #FFFFFF;
+}
+
+.repair-details-section h3 {
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F0E7E1;
+    color: #4B102D;
+    font-size: 15px;
+}
+
+.repair-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid #F7F1ED;
+}
+
+.repair-detail-row:last-child {
+    border-bottom: 0;
+}
+
+.repair-detail-row span {
+    flex: 0 0 38%;
+    color: #806D70;
+    font-size: 12px;
+}
+
+.repair-detail-row strong {
+    color: #3E102A;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.repair-details-description {
+    margin: 0;
+    color: #66545D;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.repair-details-muted {
+    margin: 0;
+    color: #806D70;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.repair-details-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+}
+
+.repair-details-photo {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #F0E7E1;
+    border-radius: 10px;
+    background: #FFF8F3;
+}
+
+.repair-details-photo img {
+    display: block;
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+}
+
+.repair-details-photo > span {
+    display: block;
+    padding: 10px;
+    color: #4B102D;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.repair-photo-error {
+    display: grid;
+    place-items: center;
+    height: 145px;
+    padding: 12px;
+    color: #806D70;
+    font-size: 12px;
+}
+
+.repair-quotation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.repair-quotation-card {
+    padding: 18px;
+    border: 1px solid #F0E7E1;
+    border-radius: 10px;
+    background: #FFFDFC;
+}
+
+.repair-quotation-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 16px;
+}
+
+.repair-quotation-heading h4 {
+    margin: 0 0 5px;
+    color: #4B102D;
+    font-size: 14px;
+}
+
+.repair-quotation-heading > div > span {
+    color: #806D70;
+    font-size: 11px;
+}
+
+.repair-quotation-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.repair-quotation-item {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #F0E7E1;
+}
+
+.repair-quotation-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.repair-quotation-item strong {
+    color: #3E102A;
+    font-size: 12px;
+}
+
+.repair-quotation-item span {
+    color: #806D70;
+    font-size: 11px;
+}
+
+.repair-quotation-price {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.repair-quotation-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 16px;
+    padding: 13px;
+    border-radius: 8px;
+    background: #FFF0D9;
+    color: #4B102D;
+    font-size: 13px;
+}
+
+.repair-quotation-extra {
+    margin-top: 15px;
+}
+
+.repair-quotation-extra strong {
+    color: #4B102D;
+    font-size: 12px;
+}
+
+.repair-quotation-extra p {
+    margin: 6px 0 0;
+    color: #66545D;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.repair-quotation-card > .repair-details-muted {
+    margin-top: 12px;
+}
+
+.repair-details-footer {
+    justify-content: flex-end;
+}
+
+@media (max-width: 800px) {
+    .repair-details-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .repair-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .repair-details-overview {
+        gap: 20px;
+    }
+
+    .repair-details-section {
+        padding: 15px;
+    }
+
+    .repair-quotation-heading {
+        flex-direction: column;
+    }
+
+    .repair-details-photos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* =========================================
+   CUSTOMER F1 â€” SUCCESS FEEDBACK
+========================================= */
+
+.repair-success {
+    width: 100%;
+    margin: 14px 0;
+    padding: 13px 16px;
+    border: 1px solid #b9dfc8;
+    border-radius: 10px;
+    background: #edf8f0;
+    color: #24643b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* =========================================
+   CUSTOMER F1 â€” QUOTATION DECISION
+========================================= */
+
+.repair-customer-decision {
+    margin-top: 22px;
+    padding: 20px;
+    border: 1px solid #F0E7E1;
+    border-radius: 12px;
+    background: #FFF8F3;
+}
+
+.repair-customer-decision h4 {
+    margin: 0 0 8px;
+    color: #3E102A;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.repair-customer-decision > p {
+    margin: 0 0 16px;
+    color: #725d66;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.repair-decision-note {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.repair-decision-note span {
+    color: #3E102A;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.repair-decision-note textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 12px 14px;
+    border: 1px solid #F0E7E1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #3E102A;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.repair-decision-note textarea:focus {
+    border-color: #FF9D28;
+    box-shadow: 0 0 0 3px rgba(255, 157, 40, 0.12);
+}
+
+.repair-decision-note textarea:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.repair-decision-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.repair-accept-btn,
+.repair-reject-btn {
+    min-height: 42px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease,
+        opacity 0.2s ease, transform 0.2s ease;
+}
+
+.repair-accept-btn {
+    background: #FF9D28;
+    color: #3E102A;
+}
+
+.repair-accept-btn:hover:not(:disabled) {
+    background: #f28d16;
+    transform: translateY(-1px);
+}
+
+.repair-reject-btn {
+    border-color: #e7c7c7;
+    background: #ffffff;
+    color: #9b3434;
+}
+
+.repair-reject-btn:hover:not(:disabled) {
+    border-color: #c96b6b;
+    background: #fff4f4;
+}
+
+.repair-accept-btn:disabled,
+.repair-reject-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+/* =========================================
+   CUSTOMER F1 â€” STATUS FALLBACKS
+========================================= */
+
+.repair-status--unknown {
+    background: #f2efed;
+    color: #62565b;
+}
+
+.repair-status--awaiting-approval {
+    background: #fff0d8;
+    color: #87500d;
+}
+
+.repair-status--pending {
+    background: #fff0d8;
+    color: #87500d;
+}
+
+.repair-status--accepted {
+    background: #edf8f0;
+    color: #24643b;
+}
+
+.repair-status--rejected,
+.repair-status--expired {
+    background: #fff0f0;
+    color: #9b3434;
+}
+
+.repair-status--superseded {
+    background: #f2efed;
+    color: #62565b;
+}
+
+/* =========================================
+   CUSTOMER F1 â€” RESPONSIVE DECISION AREA
+========================================= */
+
+@media (max-width: 600px) {
+    .repair-customer-decision {
+        padding: 15px;
+    }
+
+    .repair-decision-actions {
+        flex-direction: column-reverse;
+    }
+
+    .repair-accept-btn,
+    .repair-reject-btn {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   REPAIRLOOP â€” NO HORIZONTAL PAGE/TABLE SCROLL
+   Shared by Customer and staff F1 workspaces.
+========================================= */
+.repair-page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.repair-page .repair-list-card {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.repair-page .repair-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.repair-page .repair-table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    white-space: normal;
+}
+
+.repair-page .repair-table th,
+.repair-page .repair-table td {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* The staff table has two additional columns, so give them deliberate widths. */
+.farah-intake.admin-intake .intake-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.farah-intake.admin-intake .intake-case-table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    white-space: normal;
+}
+
+.farah-intake.admin-intake .intake-case-table th,
+.farah-intake.admin-intake .intake-case-table td {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.farah-intake.admin-intake .intake-case-table th:nth-child(1),
+.farah-intake.admin-intake .intake-case-table td:nth-child(1) { width: 13%; }
+.farah-intake.admin-intake .intake-case-table th:nth-child(2),
+.farah-intake.admin-intake .intake-case-table td:nth-child(2) { width: 16%; }
+.farah-intake.admin-intake .intake-case-table th:nth-child(3),
+.farah-intake.admin-intake .intake-case-table td:nth-child(3) { width: 17%; }
+.farah-intake.admin-intake .intake-case-table th:nth-child(4),
+.farah-intake.admin-intake .intake-case-table td:nth-child(4) { width: 14%; }
+.farah-intake.admin-intake .intake-case-table th:nth-child(5),
+.farah-intake.admin-intake .intake-case-table td:nth-child(5) { width: 14%; }
+.farah-intake.admin-intake .intake-case-table th:nth-child(6),
+.farah-intake.admin-intake .intake-case-table td:nth-child(6) { width: 14%; }
+.farah-intake.admin-intake .intake-case-table th:nth-child(7),
+.farah-intake.admin-intake .intake-case-table td:nth-child(7) { width: 12%; }
+
+.farah-intake.admin-intake .intake-case-table th {
+    white-space: normal;
+}
+
+.farah-intake.admin-intake .intake-case-table .repair-status,
+.farah-intake.admin-intake .intake-assignment-status {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Quotation line items also wrap instead of creating a nested horizontal scroller. */
+.farah-intake.admin-intake .admin-case-content .quote-table {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.farah-intake.admin-intake .admin-case-content .quote-table table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    white-space: normal;
+}
+
+.farah-intake.admin-intake .admin-case-content .quote-table th,
+.farah-intake.admin-intake .admin-case-content .quote-table td {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* On narrow screens, render each repair row as a labelled card. */
+@media (max-width: 760px) {
+    .repair-page .repair-table-wrapper,
+    .farah-intake.admin-intake .intake-table-wrapper {
+        overflow: visible;
+    }
+
+    .repair-page .repair-table,
+    .repair-page .repair-table thead,
+    .repair-page .repair-table tbody,
+    .repair-page .repair-table tr,
+    .repair-page .repair-table th,
+    .repair-page .repair-table td {
+        display: block;
+    }
+
+    .repair-page .repair-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .repair-page .repair-table tbody {
+        display: grid;
+        gap: 14px;
+    }
+
+    .repair-page .repair-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: hidden;
+        border: 1px solid #F0E7E1;
+        border-radius: 10px;
+        background: #FFFFFF;
+    }
+
+    .repair-page .repair-table tbody td {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        min-width: 0;
+        padding: 11px 12px;
+        border-bottom: 1px solid #F0E7E1;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .repair-page .repair-table tbody td::before {
+        color: #806D70;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .35px;
+        text-transform: uppercase;
+    }
+
+    .repair-page:not(.farah-intake) .repair-table tbody td:nth-child(1)::before { content: "Case Number"; }
+    .repair-page:not(.farah-intake) .repair-table tbody td:nth-child(2)::before { content: "Device"; }
+    .repair-page:not(.farah-intake) .repair-table tbody td:nth-child(3)::before { content: "Status"; }
+    .repair-page:not(.farah-intake) .repair-table tbody td:nth-child(4)::before { content: "Submitted On"; }
+    .repair-page:not(.farah-intake) .repair-table tbody td:nth-child(5)::before { content: "Action"; }
+
+    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(1)::before { content: "Case Number"; }
+    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(2)::before { content: "Customer"; }
+    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(3)::before { content: "Device"; }
+    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(4)::before { content: "Technician"; }
+    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(5)::before { content: "Status"; }
+    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(6)::before { content: "Submitted"; }
+    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(7)::before { content: "Action"; }
+
+    .farah-intake.admin-intake .intake-case-table tbody td {
+        width: auto;
+    }
+
+    .repair-page .repair-table tbody td:last-child {
+        border-bottom: 0;
+    }
+
+    .repair-page .repair-table .repair-status {
+        min-width: 0;
+        max-width: 100%;
+        width: fit-content;
+    }
+}

@@ -1,0 +1,690 @@
+.dashboard-shell {
+    min-height: 100vh;
+    display: flex;
+    background: #fff9f2;
+    color: #3e102a;
+    font-family: Inter, sans-serif;
+}
+
+.dashboard-sidebar {
+    width: 300px;
+    min-height: 95vh;
+    padding: 28px 19px 22px;
+    background: #4b102d;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.dashboard-brand {
+    height: 95px;
+    padding: 5px 9px;
+}
+
+.dashboard-brand img {
+    width: 215px;
+    max-height: 75px;
+    object-fit: contain;
+    object-position: left center;
+}
+
+.dashboard-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin-top: 5px;
+}
+
+.dashboard-nav-link {
+    color: #ffffff;
+}
+
+.dashboard-nav-icon {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 23px;
+    line-height: 1;
+    color: currentColor;
+    stroke: currentColor;
+    transition: color 0.2s ease;
+}
+
+
+.dashboard-nav-link {
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    border-radius: 11px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: 400;
+    transition: background .2s, color .2s;
+}
+
+.dashboard-nav-link:hover {
+    background: rgba(255, 217, 200, .13);
+}
+
+.dashboard-nav-link.active {
+    background: #ffd9c8;
+    color: #3E102A;
+    font-weight: 650;
+}
+
+.dashboard-nav-link:not(.active) {
+    color: #ffffff;
+}
+
+.dashboard-sidebar-footer {
+    margin-top: auto;
+    padding: 20px 12px 0;
+    border-top: 1px solid rgba(255,255,255,.25);
+}
+
+.dashboard-sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 25px;
+    min-width: 0;
+}
+
+.dashboard-avatar,
+.customer-header-avatar {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #fff0d6;
+    color: #4b102d;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.dashboard-profile-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.dashboard-profile-copy strong {
+    font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dashboard-profile-copy span {
+    font-size: 12px;
+    color: #e8cbd8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dashboard-logout {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.dashboard-main {
+    flex: 1;
+    min-width: 0;
+    padding: 38px 40px;
+}
+
+.dashboard-page {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.dashboard-page h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+}
+
+.dashboard-subtitle {
+    color: #777;
+    margin: 0 0 28px;
+}
+
+.dashboard-card {
+    padding: 22px;
+    background: white;
+    border: 1px solid #f0e7e1;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(62,16,42,.04);
+}
+
+.dashboard-button {
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 18px;
+    background: #ff9d28;
+    color: #3e102a;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dashboard-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.dashboard-input {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #e6dcd6;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.dashboard-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.dashboard-table-wrap {
+    overflow-x: auto;
+}
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+    padding: 13px;
+    border-bottom: 1px solid #f0e7e1;
+    text-align: left;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.dashboard-table th {
+    background: #fff8f3;
+    color: #4b102d;
+}
+
+.dashboard-message {
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    border-radius: 7px;
+    background: #fff1df;
+    color: #75410b;
+}
+
+.dashboard-error {
+    background: #fff0f0;
+    color: #a32626;
+}
+
+/* Customer dashboard */
+
+.customer-dashboard {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.customer-dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 34px;
+}
+
+.customer-dashboard-header h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 750;
+    color: #3e102a;
+}
+
+.customer-dashboard-header p {
+    margin: 0;
+    color: #858080;
+    font-size: 16px;
+}
+
+.customer-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.customer-notification {
+    position: relative;
+    width: 38px;
+    height: 42px;
+    border: 0;
+    background: transparent;
+    color: #3e102a;
+    cursor: pointer;
+}
+
+.customer-notification .customer-placeholder-icon {
+    font-size: 27px;
+}
+
+.notification-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff9d28;
+}
+
+.customer-header-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    border: 0;
+    background: transparent;
+    color: #3e102a;
+    cursor: pointer;
+    text-align: left;
+}
+
+.customer-header-avatar {
+    width: 48px;
+    height: 48px;
+}
+
+.customer-header-user-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.customer-header-user-copy strong {
+    font-size: 15px;
+}
+
+.customer-header-user-copy small {
+    font-size: 13px;
+    color: #858080;
+}
+
+.customer-profile-chevron {
+    font-size: 20px;
+    margin-left: 3px;
+}
+
+.customer-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.customer-stat-card {
+    min-height: 132px;
+    padding: 20px 22px 15px;
+    border: 1px solid #eee8e1;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(62,16,42,.025);
+}
+
+.customer-placeholder-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    color: #f3a43c;
+    font-size: 25px;
+    line-height: 1;
+}
+
+.customer-stat-card > p {
+    margin: 13px 0 6px;
+    color: #858080;
+    font-size: 15px;
+}
+
+.customer-stat-card > strong {
+    color: #3e102a;
+    font-size: 29px;
+    line-height: 1;
+    font-weight: 750;
+}
+
+.customer-dashboard-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(300px, .95fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.customer-panel {
+    padding: 20px 22px;
+    border: 1px solid #eee8e1;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(62,16,42,.025);
+}
+
+.customer-panel h2 {
+    margin: 0;
+    color: #3e102a;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.customer-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.customer-text-action {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f09a25;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.customer-repairs-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.customer-repairs-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #493b42;
+}
+
+.customer-repairs-table thead {
+    background: #fff9f2;
+}
+
+.customer-repairs-table th {
+    padding: 12px 14px;
+    color: #898080;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.customer-repairs-table td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #eeeae6;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.customer-repairs-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.repair-status {
+    display: inline-block;
+    min-width: 100px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.repair-status-in-progress {
+    background: #fff5e5;
+    color: #a86608;
+}
+
+.repair-status-completed {
+    background: #eaf7f0;
+    color: #27805a;
+}
+
+.repair-status-pending {
+    background: #fff0eb;
+    color: #7b3041;
+}
+
+.customer-dashboard-right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.appointment-panel h2 {
+    margin-bottom: 17px;
+}
+
+.appointment-date {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+.appointment-panel p {
+    margin: 5px 0;
+    color: #858080;
+    font-size: 13px;
+}
+
+.appointment-panel p b {
+    color: #777;
+}
+
+.appointment-action {
+    margin-top: 2px;
+}
+
+.quick-actions-panel h2 {
+    margin-bottom: 12px;
+}
+
+.quick-action-button {
+    width: 100%;
+    min-height: 43px;
+    margin-top: 9px;
+    padding: 9px 12px;
+    border: 1px solid #f5a32e;
+    border-radius: 10px;
+    background: #fff;
+    color: #3e102a;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.quick-action-button:hover {
+    background: #fff4e6;
+}
+
+.quick-action-button.primary {
+    background: #ff9d28;
+    border-color: #ff9d28;
+}
+
+@media (min-width: 1500px) {
+    .dashboard-sidebar {
+        width: 19%;
+        max-width: 385px;
+    }
+}
+
+@media (max-width: 1100px) {
+    .dashboard-main {
+        padding: 28px 24px;
+    }
+
+    .customer-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .customer-dashboard-content {
+        grid-template-columns: 1fr;
+    }
+
+    .customer-dashboard-right-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .dashboard-shell {
+        flex-direction: column;
+    }
+
+    .dashboard-sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: 14px 16px;
+    }
+
+    .dashboard-brand {
+        height: auto;
+        padding: 5px 8px 16px;
+    }
+
+    .dashboard-brand img {
+        width: 175px;
+    }
+
+    .dashboard-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 10px;
+    }
+
+    .dashboard-nav-link {
+        min-height: 42px;
+        padding: 9px 11px;
+        font-size: 13px;
+    }
+
+    .dashboard-nav-icon {
+        width: auto;
+        min-width: 18px;
+        font-size: 17px;
+    }
+
+    .dashboard-sidebar-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 14px;
+        padding: 13px 5px 0;
+    }
+
+    .dashboard-sidebar-profile {
+        margin: 0;
+    }
+
+    .dashboard-avatar {
+        width: 38px;
+        height: 38px;
+    }
+
+    .dashboard-logout {
+        font-size: 14px;
+    }
+
+    .dashboard-main {
+        padding: 24px 16px;
+    }
+
+    .customer-dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .customer-dashboard-header h1 {
+        font-size: 26px;
+    }
+
+    .customer-header-actions {
+        align-self: flex-end;
+    }
+
+    .customer-stats-grid {
+        gap: 12px;
+    }
+
+    .customer-stat-card {
+        min-height: 115px;
+        padding: 15px;
+    }
+
+    .customer-stat-card > strong {
+        font-size: 24px;
+    }
+
+    .customer-dashboard-right-column {
+        display: flex;
+    }
+
+    .customer-panel {
+        padding: 17px 14px;
+    }
+}
+
+/* =========================================
+   REPAIRLOOP â€” FULL-PAGE DASHBOARD LAYOUT
+   The document keeps normal vertical scrolling.
+========================================= */
+.dashboard-shell {
+    width: 100%;
+    min-height: 100vh;
+    align-items: stretch;
+}
+
+.dashboard-sidebar {
+    align-self: stretch;
+    min-height: 100vh;
+    height: auto;
+}
+
+.dashboard-main {
+    min-width: 0;
+    max-width: 100%;
+}
+
+@media (max-width: 760px) {
+    .dashboard-sidebar {
+        align-self: stretch;
+        min-height: 0;
+        height: auto;
+    }
+}
