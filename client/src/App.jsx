@@ -17,6 +17,7 @@ import {
 const LoanDevicesPage = lazy(() => import("./pages/loans/LoanDevicesPage"));
 const LoanAdministrationPage = lazy(() => import("./pages/loans/LoanAdministrationPage"));
 const CostComparisonPage = lazy(() => import("./pages/comparisons/CostComparisonPage"));
+const DeviceTransportPage = lazy(() => import("./pages/transport/DeviceTransportPage"));
 
 function App() {
   return (
@@ -28,6 +29,11 @@ function App() {
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
 
           <Route path="/loan-devices" element={<LoanDevicesPage />} />
+          <Route path="/device-transport" element={
+            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin", "Delivery Staff"]}>
+              <DeviceTransportPage />
+            </ProtectedRoute>
+          } />
           <Route path="/cost-comparison" element={
             <ProtectedRoute allowedRoles={["Customer"]}>
               <CostComparisonPage />

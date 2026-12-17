@@ -70,13 +70,13 @@ async function requestLoanReturn({ agreementId, customerId }) {
 // Internal staff service.
 // Future API routes must authenticate and authorize staff first.
 // actorId must come from the authenticated user.
-async function receiveLoanReturn({ agreementId, actorId }) {
+async function receiveLoanReturn({ agreementId, actorId, session: outerSession }) {
   validateIds(agreementId, actorId);
 
   await LoanDevice.init();
   await LoanAgreement.init();
 
-  return mongoose.connection.transaction(async (session) => {
+  const receive = async (session) => {
     const receivingUserExists = await User.exists({
       _id: actorId,
     }).session(session);
@@ -144,7 +144,10 @@ async function receiveLoanReturn({ agreementId, actorId }) {
     await agreement.save({ session });
 
     return agreement.toObject();
-  });
+  };
+
+  // F15 can include physical receipt and task completion in the same transaction.
+  return outerSession ? receive(outerSession) : mongoose.connection.transaction(receive);
 }
 
 module.exports = {

@@ -7,6 +7,7 @@ const loanDeviceRoutes = require("./routes/loanDeviceRoutes");
 const loanRequestRoutes = require("./routes/loanRequestRoutes");
 const loanAgreementRoutes = require("./routes/loanAgreementRoutes");
 const costComparisonRoutes = require("./routes/costComparisonRoutes");
+const { createTransportRouter } = require("./routes/transportRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -33,6 +34,7 @@ app.use("/api/loan-devices", loanDeviceRoutes);
 app.use("/api/loan-requests", loanRequestRoutes);
 app.use("/api/loan-agreements", loanAgreementRoutes);
 app.use("/api/cost-comparisons", costComparisonRoutes);
+app.use("/api/transport", createTransportRouter());
 
 app.use((req, res) => {
   res.status(404).json({

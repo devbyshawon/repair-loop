@@ -23,6 +23,9 @@ const DashboardPage = () => {
             <p>You have successfully logged in.</p>
             <LoanDashboardLinks role={role} />
             {role === "Customer" && <p><Link to="/cost-comparison">Compare repair and replacement costs</Link></p>}
+            {["Customer", "Manager", "Admin", "Delivery Staff"].includes(role) && <p><Link to="/device-transport">
+                {role === "Customer" ? "Request device pickup, delivery or collection" : role === "Delivery Staff" ? "View my assigned transport tasks" : "Manage device transport and assign Delivery Staff"}
+            </Link></p>}
         </div>
     );
 };
