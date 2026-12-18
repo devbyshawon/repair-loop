@@ -6,6 +6,7 @@ const adminRoutes = require("./routes/adminRoutes");
 const { createIntakeRouter } = require("./routes/intakeRoutes");
 const inventoryRoutes = require("./routes/inventoryRoutes");
 const purchaseOrderRoutes = require("./routes/purchaseOrderRoutes");
+const supplierRoutes = require("./routes/supplierRoutes");
 
 // F4: Temporary Device Lending
 const loanDeviceRoutes = require("./routes/loanDeviceRoutes");
@@ -55,6 +56,9 @@ app.use("/api/loan-agreements", loanAgreementRoutes);
 
 // F6: Purchase Orders
 app.use("/api/purchase-orders", purchaseOrderRoutes);
+
+// F3: Supplier Quotation Comparison
+app.use("/api/suppliers", supplierRoutes);
 
 // F8: Repair Cost Comparison
 app.use("/api/cost-comparisons", costComparisonRoutes);

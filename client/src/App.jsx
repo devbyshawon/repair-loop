@@ -36,6 +36,8 @@ import CostComparisonPage from "./pages/comparisons/CostComparisonPage";
 
 import ExecutionWorkspace from "./modules/execution/ExecutionWorkspace";
 
+import SuppliersPage from "./pages/suppliers/SuppliersPage";
+
 // Temporary page for features that have not been integrated yet.
 const FeaturePlaceholder = ({ title }) => {
     return (
@@ -154,7 +156,7 @@ function App() {
                                     "Inventory Officer",
                                 ]}
                             >
-                                <FeaturePlaceholder title="Supplier Quotation Comparison" />
+                                <SuppliersPage />
                             </ProtectedRoute>
                         }
                     />
