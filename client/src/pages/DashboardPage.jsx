@@ -1,7 +1,6 @@
 
 import { Link } from "react-router-dom";
 import { getSession } from "../utils/authSession";
-import { Link } from "react-router-dom";
 import LoanDashboardLinks from "../features/loan-devices/LoanDashboardLinks";
 
 const DashboardPage = () => {
