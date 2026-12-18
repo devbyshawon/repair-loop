@@ -16,6 +16,10 @@ const loanAgreementRoutes = require("./routes/loanAgreementRoutes");
 // F8: Repair Cost Comparison
 const costComparisonRoutes = require("./routes/costComparisonRoutes");
 
+const invoiceRoutes = require("./routes/invoiceRoutes");
+const paymentRoutes = require("./routes/paymentRoutes");
+const sslcommerzRoutes = require("./routes/sslcommerzRoutes");
+
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -59,6 +63,11 @@ app.use("/api/purchase-orders", purchaseOrderRoutes);
 
 // F3: Supplier Quotation Comparison
 app.use("/api/suppliers", supplierRoutes);
+
+// F7: Repair Invoicing and Payment
+app.use("/api/invoices", invoiceRoutes);
+app.use("/api/payments/sslcommerz", sslcommerzRoutes);
+app.use("/api/payments", paymentRoutes);
 
 // F8: Repair Cost Comparison
 app.use("/api/cost-comparisons", costComparisonRoutes);

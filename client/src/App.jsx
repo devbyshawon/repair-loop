@@ -38,6 +38,14 @@ import ExecutionWorkspace from "./modules/execution/ExecutionWorkspace";
 
 import SuppliersPage from "./pages/suppliers/SuppliersPage";
 
+import InvoiceListPage from "./pages/InvoiceListPage";
+import InvoiceCreatePage from "./pages/InvoiceCreatePage";
+import InvoiceDetailsPage from "./pages/InvoiceDetailsPage";
+import InvoiceAdjustmentPage from "./pages/InvoiceAdjustmentPage";
+import PaymentHistoryPage from "./pages/PaymentHistoryPage";
+import PaymentDetailsPage from "./pages/PaymentDetailsPage";
+import PaymentResultPage from "./pages/PaymentResultPage";
+
 // Temporary page for features that have not been integrated yet.
 const FeaturePlaceholder = ({ title }) => {
     return (
@@ -216,30 +224,60 @@ function App() {
                         }
                     />
 
-                    {/* F7: Invoices */}
+                    {/* F7: Invoice Management */}
                     <Route
                         path="/invoices"
                         element={
-                            <ProtectedRoute
-                                allowedRoles={[
-                                    "Customer",
-                                    "Manager",
-                                    "Admin",
-                                ]}
-                            >
-                                <FeaturePlaceholder title="Repair Invoices" />
+                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                                <InvoiceListPage />
                             </ProtectedRoute>
                         }
                     />
-
-                    {/* F7: Payments */}
+                    <Route
+                        path="/invoices/new"
+                        element={
+                            <ProtectedRoute allowedRoles={["Manager", "Admin"]}>
+                                <InvoiceCreatePage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/invoices/:id"
+                        element={
+                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                                <InvoiceDetailsPage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/invoices/:id/adjustments"
+                        element={
+                            <ProtectedRoute allowedRoles={["Manager", "Admin"]}>
+                                <InvoiceAdjustmentPage />
+                            </ProtectedRoute>
+                        }
+                    />
                     <Route
                         path="/payments"
                         element={
-                            <ProtectedRoute
-                                allowedRoles={["Manager", "Admin"]}
-                            >
-                                <FeaturePlaceholder title="Payments" />
+                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                                <PaymentHistoryPage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/payments/:id"
+                        element={
+                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                                <PaymentDetailsPage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/payment/result"
+                        element={
+                            <ProtectedRoute allowedRoles={["Customer"]}>
+                                <PaymentResultPage />
                             </ProtectedRoute>
                         }
                     />

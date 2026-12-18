@@ -1,0 +1,120 @@
+/* 
+ * RepairLoop F7 invoice and payment presentation refinements.
+ * Uses the existing F1 shared design system from intake.css and repairs.css.
+ * Palette and typography intentionally match F1: burgundy, orange, ivory, Inter.
+ */
+
+.farah-intake.admin-intake.f7-finance-page {
+    --f7-ink: #3E102A;
+    --f7-burgundy: #4B102D;
+    --f7-orange: #FF9D28;
+    --f7-ivory: #FFF8F3;
+    --f7-border: #F0E7E1;
+    --f7-muted: #806D70;
+    width: 100%;
+    min-width: 0;
+}
+
+/* F7 uses three financial summary metrics rather than F1's four intake metrics. */
+.farah-intake.admin-intake.f7-finance-page .intake-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.farah-intake.admin-intake.f7-finance-page .intake-stat-card {
+    min-width: 0;
+}
+
+.farah-intake.admin-intake.f7-finance-page .intake-stat-card strong {
+    overflow-wrap: anywhere;
+}
+
+/* Invoice and payment detail values use the same restrained information-card style. */
+.farah-intake.admin-intake.f7-finance-page .intake-form-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 13px 14px;
+    border: 1px solid var(--f7-border);
+    border-radius: 10px;
+    background: #FFFCFA;
+}
+
+.farah-intake.admin-intake.f7-finance-page .intake-form-grid > div > span {
+    color: var(--f7-muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .45px;
+    text-transform: uppercase;
+}
+
+.farah-intake.admin-intake.f7-finance-page .intake-form-grid > div > strong {
+    color: var(--f7-ink);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Financial status colours complement the shared F1 status-pill geometry. */
+.farah-intake.admin-intake.f7-finance-page .intake-status.pending,
+.farah-intake.admin-intake.f7-finance-page .intake-status.initiated,
+.farah-intake.admin-intake.f7-finance-page .intake-status.partially-paid {
+    color: #87520A;
+    background: #FFF0CF;
+}
+
+.farah-intake.admin-intake.f7-finance-page .intake-status.paid,
+.farah-intake.admin-intake.f7-finance-page .intake-status.success {
+    color: #176B43;
+    background: #DDF5E8;
+}
+
+.farah-intake.admin-intake.f7-finance-page .intake-status.on-hold {
+    color: #7043A2;
+    background: #EFE5FA;
+}
+
+.farah-intake.admin-intake.f7-finance-page .intake-status.failed,
+.farah-intake.admin-intake.f7-finance-page .intake-status.cancelled,
+.farah-intake.admin-intake.f7-finance-page .intake-status.void {
+    color: #A32635;
+    background: #FCE2E4;
+}
+
+.farah-intake.admin-intake.f7-finance-page .intake-alert {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border: 1px solid #F0C9C9;
+    border-left: 4px solid #C53B4A;
+    border-radius: 9px;
+    background: #FFF1F1;
+    color: #922B36;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+/* Keep F7 table labels accurate on narrow screens; F1's generic repair labels
+   are intentionally overridden because invoice/payment columns are different. */
+@media (max-width: 760px) {
+    .farah-intake.admin-intake.f7-finance-page .f7-data-table tbody td::before {
+        content: attr(data-label);
+    }
+
+    .farah-intake.admin-intake.f7-finance-page .f7-data-table tbody td {
+        min-height: 58px;
+    }
+
+    .farah-intake.admin-intake.f7-finance-page .intake-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .farah-intake.admin-intake.f7-finance-page .intake-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .farah-intake.admin-intake.f7-finance-page .intake-page-header h1 {
+        font-size: 23px;
+    }
+}
