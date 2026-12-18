@@ -15,6 +15,9 @@ import { VerifyEmailPage, VerificationPendingPage, VerificationExpiredPage,
 import { ForgotPasswordPage, ResetEmailSentPage, ResetPasswordPage,
     PasswordResetSuccessPage, ResetPasswordExpiredPage, } from "./pages/auth/PasswordResetPages.jsx";
 
+import InventoryPage from "./pages/InventoryPage";
+import PurchaseOrdersPage from "./pages/PurchaseOrdersPage";
+
 // Temporary page for features that have not been integrated yet.
 const FeaturePlaceholder = ({ title }) => {
     return (
@@ -118,7 +121,7 @@ function App() {
                                     "Inventory Officer",
                                 ]}
                             >
-                                <FeaturePlaceholder title="Spare-Part Inventory" />
+                                <InventoryPage />
                             </ProtectedRoute>
                         }
                     />
@@ -188,7 +191,7 @@ function App() {
                                     "Inventory Officer",
                                 ]}
                             >
-                                <FeaturePlaceholder title="Purchase Orders" />
+                                <PurchaseOrdersPage />
                             </ProtectedRoute>
                         }
                     />

@@ -4,6 +4,8 @@ const cors = require("cors");
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const { createIntakeRouter } = require("./routes/intakeRoutes");
+const inventoryRoutes = require("./routes/inventoryRoutes");
+const purchaseOrderRoutes = require("./routes/purchaseOrderRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -27,6 +29,8 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/cases", createIntakeRouter());
+app.use("/api/inventory", inventoryRoutes);
+app.use("/api/purchase-orders", purchaseOrderRoutes);
 
 app.use((req, res) => {
     res.status(404).json({
