@@ -34,6 +34,8 @@ import LoanAdministrationPage from "./pages/loans/LoanAdministrationPage";
 // F8: Repair Cost Comparison
 import CostComparisonPage from "./pages/comparisons/CostComparisonPage";
 
+import ExecutionWorkspace from "./modules/execution/ExecutionWorkspace";
+
 // Temporary page for features that have not been integrated yet.
 const FeaturePlaceholder = ({ title }) => {
     return (
@@ -191,7 +193,7 @@ function App() {
                                     "Admin",
                                 ]}
                             >
-                                <FeaturePlaceholder title="Repair Execution" />
+                                <ExecutionWorkspace />
                             </ProtectedRoute>
                         }
                     />

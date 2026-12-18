@@ -1,0 +1,267 @@
+{
+  "info": {
+    "name": "Farah F5 Part 2 - manual requests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Manual only. Use a test case. Set a current shared JWT, case ID, actual Part ID and accepted quote line. Refresh case first. Notes/results must reflect tests actually performed. Keep operationId for an identical consumption retry; clear it only before a new intentional issue. No requests run automatically."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:1093/api/execution"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "caseId",
+      "value": ""
+    },
+    {
+      "key": "partId",
+      "value": ""
+    },
+    {
+      "key": "expectedVersion",
+      "value": "0"
+    },
+    {
+      "key": "quotationVersion",
+      "value": "1"
+    },
+    {
+      "key": "quotationItemIndex",
+      "value": "0"
+    },
+    {
+      "key": "operationId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Refresh case and version",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) { const data = pm.response.json(); if (Number.isInteger(data.__v)) pm.collectionVariables.set(\"expectedVersion\", data.__v); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List compatible and incompatible stock",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/parts?search=&page=1&limit=25"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) { const data = pm.response.json(); if (Number.isInteger(data.__v)) pm.collectionVariables.set(\"expectedVersion\", data.__v); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Record consumption - reuse operationId only for identical retry",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/parts/consume",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"partId\": \"{{partId}}\",\n  \"quantity\": 1,\n  \"operationId\": \"{{operationId}}\",\n  \"quotationVersion\": {{quotationVersion}},\n  \"quotationItemIndex\": {{quotationItemIndex}},\n  \"withinApprovedScope\": true,\n  \"scopeNote\": \"Replace this note with the actual reason this part matches the accepted repair\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) { const data = pm.response.json(); if (Number.isInteger(data.__v)) pm.collectionVariables.set(\"expectedVersion\", data.__v); }"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "if (!pm.collectionVariables.get(\"operationId\")) pm.collectionVariables.set(\"operationId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Save actual quality results after completing work",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/quality",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"checks\": [\n    {\n      \"name\": \"Power-on and charging\",\n      \"result\": \"Pending\",\n      \"notes\": \"\"\n    },\n    {\n      \"name\": \"Core functionality\",\n      \"result\": \"Pending\",\n      \"notes\": \"\"\n    },\n    {\n      \"name\": \"Final visual inspection\",\n      \"result\": \"Pending\",\n      \"notes\": \"\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) { const data = pm.response.json(); if (Number.isInteger(data.__v)) pm.collectionVariables.set(\"expectedVersion\", data.__v); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mark ready only after actual saved passing checks",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/outcome",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"outcome\": \"Repaired\",\n  \"reason\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) { const data = pm.response.json(); if (Number.isInteger(data.__v)) pm.collectionVariables.set(\"expectedVersion\", data.__v); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Close unsuccessful retaining failed results",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/outcome",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"outcome\": \"Unsuccessful\",\n  \"reason\": \"Replace with the actual reason the repair could not be completed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) { const data = pm.response.json(); if (Number.isInteger(data.__v)) pm.collectionVariables.set(\"expectedVersion\", data.__v); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manager pause for revised quotation",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/requote",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"reason\": \"Replace with the actual scope/price change needing customer approval\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) { const data = pm.response.json(); if (Number.isInteger(data.__v)) pm.collectionVariables.set(\"expectedVersion\", data.__v); }"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

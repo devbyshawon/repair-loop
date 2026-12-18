@@ -35,6 +35,9 @@ app.get("/api/health", (req, res) => {
     });
 });
 
+// F5: Repair Execution
+app.use("/api/execution", require("./modules/execution/routes")());
+
 // Authentication and administration
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
