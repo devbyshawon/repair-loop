@@ -1,5 +1,7 @@
 
 import { getSession } from "../utils/authSession";
+import { Link } from "react-router-dom";
+import LoanDashboardLinks from "../features/loan-devices/LoanDashboardLinks";
 
 const DashboardPage = () => {
     const session = getSession();
@@ -19,6 +21,8 @@ const DashboardPage = () => {
             <h1>Welcome to RepairLoop!</h1>
             <h2>{dashboardTitles[role] || "Dashboard"}</h2>
             <p>You have successfully logged in.</p>
+            <LoanDashboardLinks role={role} />
+            {role === "Customer" && <p><Link to="/cost-comparison">Compare repair and replacement costs</Link></p>}
         </div>
     );
 };
