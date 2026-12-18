@@ -6,6 +6,15 @@ const adminRoutes = require("./routes/adminRoutes");
 const { createIntakeRouter } = require("./routes/intakeRoutes");
 const inventoryRoutes = require("./routes/inventoryRoutes");
 const purchaseOrderRoutes = require("./routes/purchaseOrderRoutes");
+
+// F4: Temporary Device Lending
+const loanDeviceRoutes = require("./routes/loanDeviceRoutes");
+const loanRequestRoutes = require("./routes/loanRequestRoutes");
+const loanAgreementRoutes = require("./routes/loanAgreementRoutes");
+
+// F8: Repair Cost Comparison
+const costComparisonRoutes = require("./routes/costComparisonRoutes");
+
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
@@ -26,12 +35,28 @@ app.get("/api/health", (req, res) => {
     });
 });
 
+// Authentication and administration
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+
+// F1: Repair Intake & Assessment
 app.use("/api/cases", createIntakeRouter());
+
+// F2: Spare-Part Inventory
 app.use("/api/inventory", inventoryRoutes);
+
+// F4: Temporary Device Lending
+app.use("/api/loan-devices", loanDeviceRoutes);
+app.use("/api/loan-requests", loanRequestRoutes);
+app.use("/api/loan-agreements", loanAgreementRoutes);
+
+// F6: Purchase Orders
 app.use("/api/purchase-orders", purchaseOrderRoutes);
 
+// F8: Repair Cost Comparison
+app.use("/api/cost-comparisons", costComparisonRoutes);
+
+// Not found
 app.use((req, res) => {
     res.status(404).json({
         success: false,
@@ -39,6 +64,7 @@ app.use((req, res) => {
     });
 });
 
+// Global error handler
 app.use(errorMiddleware);
 
 module.exports = app;

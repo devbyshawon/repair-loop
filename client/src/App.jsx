@@ -9,14 +9,30 @@ import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 
-import { VerifyEmailPage, VerificationPendingPage, VerificationExpiredPage,
-    VerificationSuccessPage, } from "./pages/auth/VerifyEmailPage.jsx";
+import {
+    VerifyEmailPage,
+    VerificationPendingPage,
+    VerificationExpiredPage,
+    VerificationSuccessPage,
+} from "./pages/auth/VerifyEmailPage.jsx";
 
-import { ForgotPasswordPage, ResetEmailSentPage, ResetPasswordPage,
-    PasswordResetSuccessPage, ResetPasswordExpiredPage, } from "./pages/auth/PasswordResetPages.jsx";
+import {
+    ForgotPasswordPage,
+    ResetEmailSentPage,
+    ResetPasswordPage,
+    PasswordResetSuccessPage,
+    ResetPasswordExpiredPage,
+} from "./pages/auth/PasswordResetPages.jsx";
 
 import InventoryPage from "./pages/InventoryPage";
 import PurchaseOrdersPage from "./pages/PurchaseOrdersPage";
+
+// F4: Temporary Device Lending
+import LoanDevicesPage from "./pages/loans/LoanDevicesPage";
+import LoanAdministrationPage from "./pages/loans/LoanAdministrationPage";
+
+// F8: Repair Cost Comparison
+import CostComparisonPage from "./pages/comparisons/CostComparisonPage";
 
 // Temporary page for features that have not been integrated yet.
 const FeaturePlaceholder = ({ title }) => {
@@ -35,7 +51,6 @@ function App() {
     return (
         <BrowserRouter>
             <Routes>
-
                 {/* AUTH-01: Registration */}
                 <Route path="/register" element={<RegisterPage />} />
 
@@ -142,23 +157,24 @@ function App() {
                         }
                     />
 
-                    {/* F4: Temporary Device Lending */}
+                    {/* F4: Customer Device Lending */}
                     <Route
                         path="/loan-devices"
                         element={
                             <ProtectedRoute allowedRoles={["Customer"]}>
-                                <FeaturePlaceholder title="Temporary Device Lending" />
+                                <LoanDevicesPage />
                             </ProtectedRoute>
                         }
                     />
 
+                    {/* F4: Manager/Admin Loan Administration */}
                     <Route
                         path="/loan-administration"
                         element={
                             <ProtectedRoute
                                 allowedRoles={["Admin", "Manager"]}
                             >
-                                <FeaturePlaceholder title="Loan Device Management" />
+                                <LoanAdministrationPage />
                             </ProtectedRoute>
                         }
                     />
@@ -229,7 +245,7 @@ function App() {
                         path="/cost-comparison"
                         element={
                             <ProtectedRoute allowedRoles={["Customer"]}>
-                                <FeaturePlaceholder title="Repair Cost Comparison" />
+                                <CostComparisonPage />
                             </ProtectedRoute>
                         }
                     />
@@ -245,7 +261,6 @@ function App() {
                     path="*"
                     element={<Navigate to="/login" replace />}
                 />
-
             </Routes>
         </BrowserRouter>
     );
