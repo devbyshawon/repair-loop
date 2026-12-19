@@ -18,6 +18,9 @@ const costComparisonRoutes = require("./routes/costComparisonRoutes");
 
 const supplierClaimRoutes = require("./routes/supplierClaimRoutes");
 
+// F15: Device Pickup, Delivery and Collection
+const transportRoutes = require("./routes/transportRoutes");
+
 const invoiceRoutes = require("./routes/invoiceRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const sslcommerzRoutes = require("./routes/sslcommerzRoutes");
@@ -77,6 +80,9 @@ app.use("/api/payments", paymentRoutes);
 
 // F8: Repair Cost Comparison
 app.use("/api/cost-comparisons", costComparisonRoutes);
+
+// F15: Device Pickup, Delivery and Collection
+app.use("/api/transport", transportRoutes);
 
 // Not found
 app.use((req, res) => {

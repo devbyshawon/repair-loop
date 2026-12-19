@@ -1,4 +1,3 @@
-
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { clearSession, getSession } from "../../../utils/authSession";
 import logo from "../../../assets/brand/repairloop-logo.svg";
@@ -14,11 +13,11 @@ const navigation = {
         { label: "Temporary Device Lending", path: "/loan-devices", icon: "loanDevice" },
         { label: "Repair Execution", path: "/repairs/execution", icon: "execution" },
         { label: "Failed-Test Rework", path: "/repairs/rework", icon: "rework" },
-        { label: "F15 - Coming Soon", path: "/f15-placeholder", icon: "delivery" },
+        { label: "Device Pickup & Delivery", path: "/device-transport", icon: "delivery" },
         { label: "My Repair Invoices", path: "/invoices", icon: "invoice" },
         { label: "Repair Cost Comparison", path: "/cost-comparison", icon: "comparison" },
     ],
-    
+
     Admin: [
         { label: "Dashboard", path: "/dashboard", icon: "dashboard" },
         { label: "Repair Intake & Assessment", path: "/repairs/intake", icon: "intakeAssessment" },
@@ -31,7 +30,7 @@ const navigation = {
         { label: "Payments", path: "/payments", icon: "payment" },
         { label: "Failed-Test Rework", path: "/repairs/rework", icon: "rework" },
         { label: "Supplier Claims", path: "/supplier-claims", icon: "returns" },
-        { label: "F15 - Coming Soon", path: "/f15-placeholder", icon: "delivery" },
+        { label: "Device Transport Management", path: "/device-transport", icon: "delivery" },
     ],
 
     Manager: [
@@ -46,7 +45,7 @@ const navigation = {
         { label: "Payments", path: "/payments", icon: "payment" },
         { label: "Failed-Test Rework", path: "/repairs/rework", icon: "rework" },
         { label: "Supplier Claims", path: "/supplier-claims", icon: "returns" },
-        { label: "F15 - Coming Soon", path: "/f15-placeholder", icon: "delivery" },
+        { label: "Device Transport Management", path: "/device-transport", icon: "delivery" },
     ],
 
     Technician: [
@@ -54,7 +53,6 @@ const navigation = {
         { label: "Assigned Repair Cases", path: "/repairs/intake", icon: "assignedCases" },
         { label: "Repair Execution", path: "/repairs/execution", icon: "execution" },
         { label: "Failed-Test Rework", path: "/repairs/rework", icon: "rework" },
-        { label: "F15 - Coming Soon", path: "/f15-placeholder", icon: "delivery" },
     ],
 
     "Inventory Officer": [
@@ -67,6 +65,7 @@ const navigation = {
 
     "Delivery Staff": [
         { label: "Dashboard", path: "/dashboard", icon: "dashboard" },
+        { label: "My Delivery Tasks", path: "/device-transport", icon: "delivery" },
     ],
 };
 
@@ -77,7 +76,7 @@ export default function DashboardLayout() {
     const user = session?.user || {};
     const role = user.role;
 
-    const links = navigation[role] || navigation["Delivery Staff"];
+    const links = navigation[role] || [];
 
     const displayName =
         user.fullName || user.name || user.username || "RepairLoop User";

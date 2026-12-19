@@ -51,6 +51,9 @@ import ReworkWorkspace from "./modules/rework/ReworkWorkspace";
 
 import SupplierClaimsPage from "./pages/SupplierClaimsPage";
 
+// F15: Device Pickup, Delivery and Collection Management
+import DeviceTransportPage from "./pages/transport/DeviceTransportPage";
+
 // Temporary page for features that have not been integrated yet.
 const FeaturePlaceholder = ({ title }) => {
     return (
@@ -233,7 +236,9 @@ function App() {
                     <Route
                         path="/invoices"
                         element={
-                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                            <ProtectedRoute
+                                allowedRoles={["Customer", "Manager", "Admin"]}
+                            >
                                 <InvoiceListPage />
                             </ProtectedRoute>
                         }
@@ -241,7 +246,9 @@ function App() {
                     <Route
                         path="/invoices/new"
                         element={
-                            <ProtectedRoute allowedRoles={["Manager", "Admin"]}>
+                            <ProtectedRoute
+                                allowedRoles={["Manager", "Admin"]}
+                            >
                                 <InvoiceCreatePage />
                             </ProtectedRoute>
                         }
@@ -249,7 +256,9 @@ function App() {
                     <Route
                         path="/invoices/:id"
                         element={
-                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                            <ProtectedRoute
+                                allowedRoles={["Customer", "Manager", "Admin"]}
+                            >
                                 <InvoiceDetailsPage />
                             </ProtectedRoute>
                         }
@@ -257,7 +266,9 @@ function App() {
                     <Route
                         path="/invoices/:id/adjustments"
                         element={
-                            <ProtectedRoute allowedRoles={["Manager", "Admin"]}>
+                            <ProtectedRoute
+                                allowedRoles={["Manager", "Admin"]}
+                            >
                                 <InvoiceAdjustmentPage />
                             </ProtectedRoute>
                         }
@@ -265,7 +276,9 @@ function App() {
                     <Route
                         path="/payments"
                         element={
-                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                            <ProtectedRoute
+                                allowedRoles={["Customer", "Manager", "Admin"]}
+                            >
                                 <PaymentHistoryPage />
                             </ProtectedRoute>
                         }
@@ -273,7 +286,9 @@ function App() {
                     <Route
                         path="/payments/:id"
                         element={
-                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                            <ProtectedRoute
+                                allowedRoles={["Customer", "Manager", "Admin"]}
+                            >
                                 <PaymentDetailsPage />
                             </ProtectedRoute>
                         }
@@ -330,10 +345,29 @@ function App() {
                         }
                     />
 
-                    {/* F15: Placeholder */}
+                    {/* F15: Device Pickup, Delivery and Collection */}
+                    <Route
+                        path="/device-transport"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Admin",
+                                    "Delivery Staff",
+                                ]}
+                            >
+                                <DeviceTransportPage />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* Placeholder for other features not yet integrated */}
                     <Route
                         path="/f15-placeholder"
-                        element={<FeaturePlaceholder title="F15 - Coming Soon" />}
+                        element={
+                            <FeaturePlaceholder title="F15 - Coming Soon" />
+                        }
                     />
                 </Route>
 

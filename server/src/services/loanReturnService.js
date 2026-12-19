@@ -70,23 +70,26 @@ async function requestLoanReturn({ agreementId, customerId }) {
 // Internal staff service.
 // Future API routes must authenticate and authorize staff first.
 // actorId must come from the authenticated user.
-async function receiveLoanReturn({ agreementId, actorId }) {
+//
+// An optional existing transaction session allows F15 to record
+// transport collection and F4 physical receipt atomically.
+async function receiveLoanReturn({ agreementId, actorId, session = null }) {
   validateIds(agreementId, actorId);
 
   await LoanDevice.init();
   await LoanAgreement.init();
 
-  return mongoose.connection.transaction(async (session) => {
+  const receiveReturn = async (activeSession) => {
     const receivingUserExists = await User.exists({
       _id: actorId,
-    }).session(session);
+    }).session(activeSession);
 
     if (!receivingUserExists) {
       throw loanError(404, "Receiving user not found.");
     }
 
     const agreement = await LoanAgreement.findById(agreementId)
-      .session(session);
+      .session(activeSession);
 
     if (!agreement) {
       throw loanError(404, "Loan agreement not found.");
@@ -125,7 +128,7 @@ async function receiveLoanReturn({ agreementId, actorId }) {
         },
       },
       {
-        session,
+        session: activeSession,
         runValidators: true,
       }
     );
@@ -141,10 +144,19 @@ async function receiveLoanReturn({ agreementId, actorId }) {
     agreement.receivedBy = actorId;
     agreement.receivedAt = receivedAt;
 
-    await agreement.save({ session });
+    await agreement.save({ session: activeSession });
 
     return agreement.toObject();
-  });
+  };
+
+  // F15 supplies its existing transaction session.
+  // Do not start a nested transaction.
+  if (session) {
+    return receiveReturn(session);
+  }
+
+  // Existing F4 callers retain the original transaction behavior.
+  return mongoose.connection.transaction(receiveReturn);
 }
 
 module.exports = {
