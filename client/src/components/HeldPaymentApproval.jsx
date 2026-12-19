@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { getSession } from "../utils/authSession";
 import { approveHeldPayment } from "../services/paymentService";
+
+import "../styles/payment.css";
 import "../styles/f7-rebuild.css";
 
 const HeldPaymentApproval = ({ payment }) => {
@@ -43,15 +45,25 @@ const HeldPaymentApproval = ({ payment }) => {
     };
 
     return (
-        <section className="intake-assignment-card">
-            <h3>Payment Requires Approval</h3>
-            <p>
-                This transaction is currently on hold. Approving it will
-                reconcile the payment with its invoice.
-            </p>
+        <section className="intake-assessment-card">
+            <div className="intake-section-heading">
+                <div>
+                    <span className="intake-eyebrow">MANAGER / ADMIN</span>
+                    <h2>Payment Requires Approval</h2>
+                    <p>
+                        This transaction is currently on hold. Approving it
+                        will reconcile the payment with its invoice.
+                    </p>
+                </div>
+                <span className="intake-status on-hold">
+                    On Hold
+                </span>
+            </div>
 
             {error && (
-                <p className="repair-alert" role="alert">{error}</p>
+                <div className="repair-alert" role="alert">
+                    {error}
+                </div>
             )}
 
             {success && (
@@ -68,14 +80,16 @@ const HeldPaymentApproval = ({ payment }) => {
             )}
 
             {!success && (
-                <button
-                    type="button"
-                    className="repair-primary-btn"
-                    onClick={handleApproval}
-                    disabled={loading}
-                >
-                    {loading ? "Approving..." : "Approve Held Payment"}
-                </button>
+                <div className="intake-form-actions">
+                    <button
+                        type="button"
+                        className="repair-primary-btn"
+                        onClick={handleApproval}
+                        disabled={loading}
+                    >
+                        {loading ? "Approving..." : "Approve Held Payment"}
+                    </button>
+                </div>
             )}
         </section>
     );

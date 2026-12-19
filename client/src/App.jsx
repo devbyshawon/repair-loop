@@ -49,6 +49,8 @@ import PaymentResultPage from "./pages/PaymentResultPage";
 // F9: Failed-Test Rework Management
 import ReworkWorkspace from "./modules/rework/ReworkWorkspace";
 
+import SupplierClaimsPage from "./pages/SupplierClaimsPage";
+
 // Temporary page for features that have not been integrated yet.
 const FeaturePlaceholder = ({ title }) => {
     return (
@@ -312,10 +314,20 @@ function App() {
                         }
                     />
 
-                    {/* F11: Placeholder */}
+                    {/* F11: Supplier Claims Management */}
                     <Route
-                        path="/f11-placeholder"
-                        element={<FeaturePlaceholder title="F11 - Coming Soon" />}
+                        path="/supplier-claims"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Inventory Officer",
+                                    "Manager",
+                                    "Admin",
+                                ]}
+                            >
+                                <SupplierClaimsPage />
+                            </ProtectedRoute>
+                        }
                     />
 
                     {/* F15: Placeholder */}

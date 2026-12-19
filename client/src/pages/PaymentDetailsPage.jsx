@@ -52,7 +52,6 @@ const PaymentDetailsPage = () => {
         return (
             <section className="farah-intake admin-intake repair-page f7-finance-page">
                 <div className="intake-case-card repair-list-card">
-                    <div />
                     <p>Loading transaction details...</p>
                 </div>
             </section>
@@ -62,9 +61,15 @@ const PaymentDetailsPage = () => {
     if (error || !payment) {
         return (
             <section className="farah-intake admin-intake repair-page f7-finance-page">
-                <div className="repair-alert">
-                    <h3>Payment unavailable</h3>
-                    <p>{error || "The requested payment could not be found."}</p>
+                <div className="intake-assessment-card">
+                    <div className="repair-alert" role="alert">
+                        <h3>Payment unavailable</h3>
+                        <p>
+                            {error ||
+                                "The requested payment could not be found."}
+                        </p>
+                    </div>
+
                     <Link to="/payments" className="repair-primary-btn">
                         Back to Payment History
                     </Link>
@@ -84,26 +89,27 @@ const PaymentDetailsPage = () => {
 
     return (
         <section className="farah-intake admin-intake repair-page f7-finance-page">
-            <div>
-                <Link to="/payments">
+            <div className="repair-page-header">
+                <Link to="/payments" className="repair-secondary-btn">
                     ← Back to Payment History
                 </Link>
             </div>
 
-            <div className="intake-page-header repair-page-header">
+            <header className="intake-page-header repair-page-header">
                 <div>
-                    <span className="intake-eyebrow">TRANSACTION DETAILS</span>
+                    <span className="intake-eyebrow">
+                        TRANSACTION DETAILS
+                    </span>
                     <h1>{payment.transactionId || "Payment Details"}</h1>
                     <p>
-                        Recorded on{" "}
-                        {formatInvoiceDate(payment.createdAt)}
+                        Recorded on {formatInvoiceDate(payment.createdAt)}
                     </p>
                 </div>
 
-                <span className={`intake-status   ${statusClass}`}>
-                    {payment.status}
+                <span className={`intake-status ${statusClass}`}>
+                    {payment.status || "Unknown"}
                 </span>
-            </div>
+            </header>
 
             <div className="intake-stats">
                 <div className="intake-stat-card">
@@ -173,10 +179,18 @@ const PaymentDetailsPage = () => {
 
                     <div>
                         <span>Payment Approval</span>
-                        <strong><HeldPaymentApproval payment={payment} /></strong>
+                        <strong>
+                            {payment.status === "On Hold"
+                                ? "Requires approval"
+                                : "—"}
+                        </strong>
                     </div>
                 </div>
             </div>
+
+            {payment.status === "On Hold" && (
+                <HeldPaymentApproval payment={payment} />
+            )}
 
             {invoice && (
                 <div className="intake-assessment-card">
@@ -195,17 +209,23 @@ const PaymentDetailsPage = () => {
 
                         <div>
                             <span>Invoice Total</span>
-                            <strong>{formatBDT(invoice.totalAmountPaisa)}</strong>
+                            <strong>
+                                {formatBDT(invoice.totalAmountPaisa)}
+                            </strong>
                         </div>
 
                         <div>
                             <span>Amount Paid</span>
-                            <strong>{formatBDT(invoice.paidAmountPaisa)}</strong>
+                            <strong>
+                                {formatBDT(invoice.paidAmountPaisa)}
+                            </strong>
                         </div>
 
                         <div>
                             <span>Outstanding Balance</span>
-                            <strong>{formatBDT(invoice.outstandingAmountPaisa)}</strong>
+                            <strong>
+                                {formatBDT(invoice.outstandingAmountPaisa)}
+                            </strong>
                         </div>
 
                         <div>
@@ -215,12 +235,14 @@ const PaymentDetailsPage = () => {
                     </div>
 
                     {invoice._id && (
-                        <Link
-                            to={`/invoices/${invoice._id}`}
-                            className="repair-primary-btn"
-                        >
-                            View Invoice
-                        </Link>
+                        <div className="intake-form-actions">
+                            <Link
+                                to={`/invoices/${invoice._id}`}
+                                className="repair-primary-btn"
+                            >
+                                View Invoice
+                            </Link>
+                        </div>
                     )}
                 </div>
             )}

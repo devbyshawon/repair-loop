@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getSession } from "../utils/authSession";
 import { recordManualPayment } from "../services/paymentService";
 import { formatBDT } from "../services/invoicingService";
+
 import "../styles/payment.css";
 import "../styles/f7-rebuild.css";
 
@@ -48,7 +49,9 @@ const ManualPaymentSection = ({ invoice }) => {
             ["Full", "Settlement"].includes(paymentType) &&
             Math.round(amountNumber * 100) !== Math.round(outstanding * 100)
         ) {
-            setError("Full payment or settlement must equal the outstanding balance.");
+            setError(
+                "Full payment or settlement must equal the outstanding balance."
+            );
             return;
         }
 
@@ -56,7 +59,9 @@ const ManualPaymentSection = ({ invoice }) => {
             ["Deposit", "Partial"].includes(paymentType) &&
             Math.round(amountNumber * 100) >= Math.round(outstanding * 100)
         ) {
-            setError("Deposit or partial payment must be less than the outstanding balance.");
+            setError(
+                "Deposit or partial payment must be less than the outstanding balance."
+            );
             return;
         }
 
@@ -89,9 +94,11 @@ const ManualPaymentSection = ({ invoice }) => {
 
     return (
         <section className="intake-assessment-card">
-            <div className="intake-section-heading repair-list-heading">
+            <div className="intake-section-heading">
                 <div>
-                    <p className="intake-eyebrow">MANAGER / ADMIN</p>
+                    <span className="intake-eyebrow">
+                        MANAGER / ADMIN
+                    </span>
                     <h2>Record Manual Payment</h2>
                     <p>
                         Record a Cash or Bank Transfer payment for this invoice.
@@ -99,61 +106,81 @@ const ManualPaymentSection = ({ invoice }) => {
                 </div>
             </div>
 
-            <p className="intake-alert">
-                Outstanding: <strong>{formatBDT(outstanding * 100)}</strong>
-            </p>
+            <div className="intake-stats">
+                <div className="intake-stat-card">
+                    <span>Outstanding Balance</span>
+                    <strong>{formatBDT(outstanding * 100)}</strong>
+                </div>
+            </div>
 
-            <form onSubmit={handleSubmit} className="intake-form-grid">
-                <label>
-                    Payment Amount (BDT)
-                    <input
-                        type="number"
-                        min="10"
-                        step="0.01"
-                        value={amount}
-                        onChange={(event) => setAmount(event.target.value)}
-                        placeholder="Enter amount"
-                        required
-                    />
-                </label>
+            <form onSubmit={handleSubmit}>
+                <div className="intake-form-grid">
+                    <div className="repair-field">
+                        <label htmlFor="manualPaymentAmount">
+                            Payment Amount (BDT) *
+                        </label>
+                        <input
+                            id="manualPaymentAmount"
+                            type="number"
+                            min="10"
+                            step="0.01"
+                            value={amount}
+                            onChange={(event) => setAmount(event.target.value)}
+                            placeholder="Enter amount"
+                            required
+                        />
+                    </div>
 
-                <label>
-                    Payment Method
-                    <select
-                        value={paymentMethod}
-                        onChange={(event) => setPaymentMethod(event.target.value)}
-                    >
-                        <option value="Cash">Cash</option>
-                        <option value="Bank Transfer">Bank Transfer</option>
-                    </select>
-                </label>
+                    <div className="repair-field">
+                        <label htmlFor="manualPaymentMethod">
+                            Payment Method *
+                        </label>
+                        <select
+                            id="manualPaymentMethod"
+                            value={paymentMethod}
+                            onChange={(event) =>
+                                setPaymentMethod(event.target.value)
+                            }
+                        >
+                            <option value="Cash">Cash</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
 
-                <label>
-                    Payment Type
-                    <select
-                        value={paymentType}
-                        onChange={(event) => setPaymentType(event.target.value)}
-                    >
-                        <option value="Deposit">Deposit</option>
-                        <option value="Partial">Partial</option>
-                        <option value="Full">Full</option>
-                        <option value="Settlement">Settlement</option>
-                    </select>
-                </label>
+                    <div className="repair-field">
+                        <label htmlFor="manualPaymentType">
+                            Payment Type *
+                        </label>
+                        <select
+                            id="manualPaymentType"
+                            value={paymentType}
+                            onChange={(event) =>
+                                setPaymentType(event.target.value)
+                            }
+                        >
+                            <option value="Deposit">Deposit</option>
+                            <option value="Partial">Partial</option>
+                            <option value="Full">Full</option>
+                            <option value="Settlement">Settlement</option>
+                        </select>
+                    </div>
+                </div>
 
                 {error && (
-                    <p className="repair-alert" role="alert">
+                    <div className="repair-alert" role="alert">
                         {error}
-                    </p>
+                    </div>
                 )}
 
-                <button
-                    type="submit"
-                    className="repair-primary-btn"
-                    disabled={loading}
-                >
-                    {loading ? "Recording..." : "Record Payment"}
-                </button>
+                <div className="intake-form-actions">
+                    <button
+                        type="submit"
+                        className="repair-primary-btn"
+                        disabled={loading}
+                    >
+                        {loading ? "Recording..." : "Record Payment"}
+                    </button>
+                </div>
             </form>
         </section>
     );

@@ -45,22 +45,35 @@ const PaymentHistorySection = ({ invoiceId }) => {
     }, [invoiceId]);
 
     return (
-        <div className="intake-assessment-card">
+        <section className="intake-assessment-card">
             <div className="intake-section-heading">
                 <div>
+                    <span className="intake-eyebrow">TRANSACTIONS</span>
                     <h2>Payment History</h2>
                     <p>Transactions associated with this invoice.</p>
                 </div>
+                {!loading && !error && (
+                    <span>{payments.length} transactions</span>
+                )}
             </div>
 
             {loading ? (
-                <p>Loading payment history...</p>
+                <div className="intake-case-card repair-list-card">
+                    <p>Loading payment history...</p>
+                </div>
             ) : error ? (
-                <p role="alert">{error}</p>
+                <div className="repair-alert" role="alert">
+                    <h3>Unable to load payment history</h3>
+                    <p>{error}</p>
+                </div>
             ) : payments.length === 0 ? (
-                <p>
-                    No payment transactions have been recorded for this invoice.
-                </p>
+                <div className="intake-case-card repair-list-card">
+                    <h3>No payment transactions yet</h3>
+                    <p>
+                        No payment transactions have been recorded for this
+                        invoice.
+                    </p>
+                </div>
             ) : (
                 <div className="intake-table-wrapper repair-table-wrapper">
                     <table className="intake-case-table repair-table f7-data-table">
@@ -75,7 +88,6 @@ const PaymentHistorySection = ({ invoiceId }) => {
                                 <th>Details</th>
                             </tr>
                         </thead>
-
                         <tbody>
                             {payments.map((payment) => (
                                 <tr key={payment._id}>
@@ -84,10 +96,16 @@ const PaymentHistorySection = ({ invoiceId }) => {
                                             {payment.transactionId || "—"}
                                         </strong>
                                     </td>
-                                    <td data-label="Type">{payment.paymentType || "—"}</td>
-                                    <td data-label="Method">{payment.paymentMethod || "—"}</td>
+                                    <td data-label="Type">
+                                        {payment.paymentType || "—"}
+                                    </td>
+                                    <td data-label="Method">
+                                        {payment.paymentMethod || "—"}
+                                    </td>
                                     <td data-label="Amount">
-                                        {formatBDT(payment.amountPaisa)}
+                                        <strong>
+                                            {formatBDT(payment.amountPaisa)}
+                                        </strong>
                                     </td>
                                     <td data-label="Date">
                                         {formatInvoiceDate(
@@ -96,7 +114,7 @@ const PaymentHistorySection = ({ invoiceId }) => {
                                     </td>
                                     <td data-label="Status">
                                         <span
-                                            className={`intake-status  ${String(
+                                            className={`intake-status ${String(
                                                 payment.status || ""
                                             ).toLowerCase().replace(/\s+/g, "-")}`}
                                         >
@@ -104,8 +122,11 @@ const PaymentHistorySection = ({ invoiceId }) => {
                                         </span>
                                     </td>
                                     <td data-label="Details">
-                                        <Link to={`/payments/${payment._id}`}>
-                                            View
+                                        <Link
+                                            to={`/payments/${payment._id}`}
+                                            className="repair-primary-btn"
+                                        >
+                                            View Details
                                         </Link>
                                     </td>
                                 </tr>
@@ -114,7 +135,7 @@ const PaymentHistorySection = ({ invoiceId }) => {
                     </table>
                 </div>
             )}
-        </div>
+        </section>
     );
 };
 

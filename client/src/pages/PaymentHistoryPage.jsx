@@ -50,22 +50,34 @@ const PaymentHistoryPage = () => {
 
     return (
         <section className="farah-intake admin-intake repair-page f7-finance-page">
-            <div className="intake-page-header repair-page-header">
+            <header className="intake-page-header repair-page-header">
                 <div>
                     <span className="intake-eyebrow">PAYMENTS</span>
                     <h1>Payment History</h1>
                     <p>Review your recorded payment transactions.</p>
                 </div>
-            </div>
+            </header>
 
             <div className="intake-assessment-card">
+                <div className="intake-section-heading">
+                    <div>
+                        <h2>Transactions</h2>
+                        <p>
+                            Payment records associated with your invoices.
+                        </p>
+                    </div>
+                    {!loading && !error && (
+                        <span>{payments.length} records on this page</span>
+                    )}
+                </div>
+
                 {loading ? (
                     <div className="intake-case-card repair-list-card">
-                        <div />
                         <p>Loading payment history...</p>
                     </div>
                 ) : error ? (
-                    <div className="repair-alert">
+                    <div className="repair-alert" role="alert">
+                        <h3>Unable to load payments</h3>
                         <p>{error}</p>
                     </div>
                 ) : payments.length === 0 ? (
@@ -92,7 +104,6 @@ const PaymentHistoryPage = () => {
                                         <th>Details</th>
                                     </tr>
                                 </thead>
-
                                 <tbody>
                                     {payments.map((payment) => (
                                         <tr key={payment._id}>
@@ -104,10 +115,16 @@ const PaymentHistoryPage = () => {
                                             <td data-label="Invoice">
                                                 {payment.invoice?.invoiceNumber || "—"}
                                             </td>
-                                            <td data-label="Payment Type">{payment.paymentType || "—"}</td>
-                                            <td data-label="Method">{payment.paymentMethod || "—"}</td>
+                                            <td data-label="Payment Type">
+                                                {payment.paymentType || "—"}
+                                            </td>
+                                            <td data-label="Method">
+                                                {payment.paymentMethod || "—"}
+                                            </td>
                                             <td data-label="Amount">
-                                                {formatBDT(payment.amountPaisa)}
+                                                <strong>
+                                                    {formatBDT(payment.amountPaisa)}
+                                                </strong>
                                             </td>
                                             <td data-label="Date">
                                                 {formatInvoiceDate(
@@ -116,7 +133,7 @@ const PaymentHistoryPage = () => {
                                             </td>
                                             <td data-label="Status">
                                                 <span
-                                                    className={`intake-status  ${String(
+                                                    className={`intake-status ${String(
                                                         payment.status || ""
                                                     ).toLowerCase().replace(/\s+/g, "-")}`}
                                                 >
@@ -124,8 +141,11 @@ const PaymentHistoryPage = () => {
                                                 </span>
                                             </td>
                                             <td data-label="Details">
-                                                <Link to={`/payments/${payment._id}`}>
-                                                    View
+                                                <Link
+                                                    to={`/payments/${payment._id}`}
+                                                    className="repair-primary-btn"
+                                                >
+                                                    View Details
                                                 </Link>
                                             </td>
                                         </tr>
@@ -140,13 +160,16 @@ const PaymentHistoryPage = () => {
                                     type="button"
                                     className="repair-secondary-btn"
                                     disabled={page <= 1 || loading}
-                                    onClick={() => setPage((current) => current - 1)}
+                                    onClick={() =>
+                                        setPage((current) => current - 1)
+                                    }
                                 >
                                     Previous
                                 </button>
 
                                 <span>
-                                    Page {pagination.page} of {pagination.totalPages}
+                                    Page {pagination.page} of{" "}
+                                    {pagination.totalPages}
                                 </span>
 
                                 <button
@@ -155,7 +178,9 @@ const PaymentHistoryPage = () => {
                                     disabled={
                                         page >= pagination.totalPages || loading
                                     }
-                                    onClick={() => setPage((current) => current + 1)}
+                                    onClick={() =>
+                                        setPage((current) => current + 1)
+                                    }
                                 >
                                     Next
                                 </button>

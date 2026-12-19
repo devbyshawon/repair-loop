@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { getInvoiceById, formatBDT, formatInvoiceDate, } from "../services/invoicingService";
+import {
+    getInvoiceById,
+    formatBDT,
+    formatInvoiceDate,
+} from "../services/invoicingService";
 
 import "../styles/invoicing.css";
 import "../styles/f7-rebuild.css";
@@ -55,7 +59,6 @@ const InvoiceDetailsPage = () => {
         return (
             <section className="farah-intake admin-intake repair-page f7-finance-page">
                 <div className="intake-case-card repair-list-card">
-                    <div />
                     <p>Loading invoice details...</p>
                 </div>
             </section>
@@ -65,9 +68,14 @@ const InvoiceDetailsPage = () => {
     if (error || !invoice) {
         return (
             <section className="farah-intake admin-intake repair-page f7-finance-page">
-                <div className="repair-alert">
-                    <h3>Invoice unavailable</h3>
-                    <p>{error || "The requested invoice could not be found."}</p>
+                <div className="intake-assessment-card">
+                    <div className="repair-alert" role="alert">
+                        <h3>Invoice unavailable</h3>
+                        <p>
+                            {error ||
+                                "The requested invoice could not be found."}
+                        </p>
+                    </div>
                     <Link to="/invoices" className="repair-primary-btn">
                         Back to Invoices
                     </Link>
@@ -81,23 +89,21 @@ const InvoiceDetailsPage = () => {
 
     return (
         <section className="farah-intake admin-intake repair-page f7-finance-page">
-            <div>
-                <Link to="/invoices">
+            <div className="repair-page-header">
+                <Link to="/invoices" className="repair-secondary-btn">
                     ← Back to Invoices
                 </Link>
             </div>
 
-            <div className="intake-page-header repair-page-header">
+            <header className="intake-page-header repair-page-header">
                 <div>
                     <span className="intake-eyebrow">INVOICE DETAILS</span>
                     <h1>{invoice.invoiceNumber}</h1>
-                    <p>
-                        Issued on {formatInvoiceDate(invoice.issuedAt)}
-                    </p>
+                    <p>Issued on {formatInvoiceDate(invoice.issuedAt)}</p>
                 </div>
 
-                <div>
-                    <span className={`intake-status   ${statusClass}`}>
+                <div className="intake-form-actions">
+                    <span className={`intake-status ${statusClass}`}>
                         {invoice.status}
                     </span>
 
@@ -111,19 +117,17 @@ const InvoiceDetailsPage = () => {
                             </Link>
                         )}
                 </div>
-            </div>
+            </header>
 
             <div className="intake-stats">
                 <div className="intake-stat-card">
                     <span>Invoice Total</span>
                     <strong>{formatBDT(invoice.totalAmountPaisa)}</strong>
                 </div>
-
                 <div className="intake-stat-card">
                     <span>Amount Paid</span>
                     <strong>{formatBDT(invoice.paidAmountPaisa)}</strong>
                 </div>
-
                 <div className="intake-stat-card">
                     <span>Outstanding Balance</span>
                     <strong>
@@ -145,27 +149,22 @@ const InvoiceDetailsPage = () => {
                         <span>Invoice Number</span>
                         <strong>{invoice.invoiceNumber}</strong>
                     </div>
-
                     <div>
                         <span>Quotation Version</span>
                         <strong>Version {invoice.quotationVersion}</strong>
                     </div>
-
                     <div>
                         <span>Customer</span>
                         <strong>{invoice.customer?.fullName || "—"}</strong>
                     </div>
-
                     <div>
                         <span>Customer Email</span>
                         <strong>{invoice.customer?.email || "—"}</strong>
                     </div>
-
                     <div>
                         <span>Issued By</span>
                         <strong>{invoice.createdBy?.fullName || "—"}</strong>
                     </div>
-
                     <div>
                         <span>Due Date</span>
                         <strong>{formatInvoiceDate(invoice.dueDate)}</strong>
@@ -192,14 +191,17 @@ const InvoiceDetailsPage = () => {
                                 <th>Line Total</th>
                             </tr>
                         </thead>
-
                         <tbody>
                             {invoice.items?.map((item, index) => (
                                 <tr key={`${item.description}-${index}`}>
-                                    <td data-label="Description"><strong>{item.description}</strong></td>
+                                    <td data-label="Description">
+                                        <strong>{item.description}</strong>
+                                    </td>
                                     <td data-label="Type">{item.itemType}</td>
                                     <td data-label="Quantity">{item.quantity}</td>
-                                    <td data-label="Unit Price">{formatBDT(item.unitPricePaisa)}</td>
+                                    <td data-label="Unit Price">
+                                        {formatBDT(item.unitPricePaisa)}
+                                    </td>
                                     <td data-label="Line Total">
                                         {formatBDT(item.lineTotalPaisa)}
                                     </td>
@@ -209,7 +211,7 @@ const InvoiceDetailsPage = () => {
                     </table>
                 </div>
 
-                <div>
+                <div className="intake-form-actions">
                     <span>Subtotal</span>
                     <strong>{formatBDT(invoice.subtotalPaisa)}</strong>
                 </div>
@@ -224,54 +226,79 @@ const InvoiceDetailsPage = () => {
                 </div>
 
                 {invoice.adjustments?.length > 0 ? (
-                    <div>
-                        {invoice.adjustments.map((adjustment, index) => (
-                            <div key={index}>
-                                <div>
-                                    <strong>{adjustment.adjustmentType}</strong>
-                                    <p>{adjustment.reason}</p>
-                                </div>
-
-                                <strong>
-                                    {adjustment.adjustmentType === "Discount"
-                                        ? "−"
-                                        : "+"}
-                                    {formatBDT(adjustment.amountPaisa)}
-                                </strong>
-                            </div>
-                        ))}
+                    <div className="intake-table-wrapper repair-table-wrapper">
+                        <table className="intake-case-table repair-table f7-data-table">
+                            <thead>
+                                <tr>
+                                    <th>Adjustment</th>
+                                    <th>Reason</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {invoice.adjustments.map((adjustment, index) => (
+                                    <tr key={index}>
+                                        <td data-label="Adjustment">
+                                            <strong>
+                                                {adjustment.adjustmentType}
+                                            </strong>
+                                        </td>
+                                        <td data-label="Reason">
+                                            {adjustment.reason}
+                                        </td>
+                                        <td data-label="Amount">
+                                            {adjustment.adjustmentType === "Discount"
+                                                ? "−"
+                                                : "+"}
+                                            {formatBDT(adjustment.amountPaisa)}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 ) : (
-                    <p>
-                        No adjustments have been applied to this invoice.
-                    </p>
+                    <p>No adjustments have been applied to this invoice.</p>
                 )}
 
-                <div>
+                <div className="intake-form-actions">
                     <span>Final Invoice Total</span>
                     <strong>{formatBDT(invoice.totalAmountPaisa)}</strong>
                 </div>
             </div>
 
-            <div>
-                <div>
-                    <span>Outstanding Balance</span>
-                    <strong>{formatBDT(invoice.outstandingAmountPaisa)}</strong>
+            <div className="intake-assessment-card">
+                <div className="intake-section-heading">
+                    <div>
+                        <h2>Payment Summary</h2>
+                        <p>Current payment status for this invoice.</p>
+                    </div>
+                </div>
+
+                <div className="intake-form-grid">
+                    <div>
+                        <span>Outstanding Balance</span>
+                        <strong>
+                            {formatBDT(invoice.outstandingAmountPaisa)}
+                        </strong>
+                    </div>
+                    <div>
+                        <span>Invoice Status</span>
+                        <strong>
+                            <span className={`intake-status ${statusClass}`}>
+                                {invoice.status}
+                            </span>
+                        </strong>
+                    </div>
                 </div>
 
                 {invoice.status === "Paid" ? (
-                    <span>
-                        <span>✓</span> This invoice has been fully paid.
-                    </span>
+                    <p>This invoice has been fully paid.</p>
                 ) : invoice.status === "Void" ? (
-                    <span>
-                        This invoice has been voided.
-                    </span>
-                ) : (
-                    <span>
-                    </span>
-                )}
+                    <p>This invoice has been voided.</p>
+                ) : null}
             </div>
+
             <CustomerPaymentSection invoice={invoice} />
             <ManualPaymentSection invoice={invoice} />
             <PaymentHistorySection invoiceId={invoice._id} />

@@ -88,7 +88,6 @@ const PaymentResultPage = () => {
         return (
             <section className="farah-intake admin-intake repair-page f7-finance-page">
                 <div className="intake-case-card repair-list-card">
-                    <div />
                     <p>Verifying your payment...</p>
                 </div>
             </section>
@@ -98,10 +97,13 @@ const PaymentResultPage = () => {
     if (error || !payment) {
         return (
             <section className="farah-intake admin-intake repair-page f7-finance-page">
-                <div>
-                    <div>?</div>
-                    <h1>Payment Status Unavailable</h1>
-                    <p>{error || "We couldn't retrieve this payment."}</p>
+                <div className="intake-assessment-card">
+                    <div className="repair-alert" role="alert">
+                        <h3>Payment Status Unavailable</h3>
+                        <p>
+                            {error || "We couldn't retrieve this payment."}
+                        </p>
+                    </div>
                     <Link to="/invoices" className="repair-primary-btn">
                         View My Invoices
                     </Link>
@@ -125,21 +127,30 @@ const PaymentResultPage = () => {
 
     return (
         <section className="farah-intake admin-intake repair-page f7-finance-page">
-            <div>
-                <div className={`intake-status ${statusClass}`}>
-                    {result.symbol}
+            <div className="intake-assessment-card">
+                <header className="intake-page-header repair-page-header">
+                    <div>
+                        <span className="intake-eyebrow">PAYMENT RESULT</span>
+                        <h1>{result.title}</h1>
+                        <p>{result.description}</p>
+                    </div>
+                    <span className={`intake-status ${statusClass}`}>
+                        {result.symbol}
+                    </span>
+                </header>
+
+                <div className="intake-section-heading">
+                    <div>
+                        <h2>Transaction Summary</h2>
+                        <p>Details of your payment transaction.</p>
+                    </div>
                 </div>
 
-                <span className="intake-eyebrow">PAYMENT RESULT</span>
-                <h1>{result.title}</h1>
-                <p>{result.description}</p>
-
-                <div>
+                <div className="intake-form-grid">
                     <div>
                         <span>Transaction ID</span>
                         <strong>{payment.transactionId || "—"}</strong>
                     </div>
-
                     <div>
                         <span>Amount</span>
                         <strong>
@@ -149,28 +160,29 @@ const PaymentResultPage = () => {
                             )}
                         </strong>
                     </div>
-
                     <div>
                         <span>Payment Type</span>
                         <strong>{payment.paymentType || "—"}</strong>
                     </div>
-
                     <div>
                         <span>Payment Status</span>
-                        <strong className={`intake-status  ${statusClass}`}>
-                            {payment.status}
+                        <strong>
+                            <span className={`intake-status ${statusClass}`}>
+                                {payment.status}
+                            </span>
                         </strong>
                     </div>
-
                     <div>
                         <span>Payment Date</span>
                         <strong>
-                            {formatInvoiceDate(payment.paidAt || payment.createdAt)}
+                            {formatInvoiceDate(
+                                payment.paidAt || payment.createdAt
+                            )}
                         </strong>
                     </div>
                 </div>
 
-                <div>
+                <div className="intake-form-actions">
                     {invoiceId && (
                         <Link
                             to={`/invoices/${invoiceId}`}
@@ -180,7 +192,10 @@ const PaymentResultPage = () => {
                         </Link>
                     )}
 
-                    <Link to="/invoices" className="repair-secondary-btn">
+                    <Link
+                        to="/invoices"
+                        className="repair-secondary-btn"
+                    >
                         Back to Invoices
                     </Link>
                 </div>

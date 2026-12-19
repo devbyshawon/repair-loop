@@ -103,7 +103,7 @@ const CustomerPaymentSection = ({ invoice }) => {
     }
 
     return (
-        <div className="intake-assessment-card">
+        <section className="intake-assessment-card">
             <div className="intake-section-heading">
                 <div>
                     <span className="intake-eyebrow">ONLINE PAYMENT</span>
@@ -112,76 +112,77 @@ const CustomerPaymentSection = ({ invoice }) => {
                         Complete your payment securely through SSLCOMMERZ.
                     </p>
                 </div>
-
-                <strong>
-                    {formatBDT(outstandingPaisa)}
-                </strong>
+                <div className="intake-stat-card">
+                    <span>Outstanding Balance</span>
+                    <strong>{formatBDT(outstandingPaisa)}</strong>
+                </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="intake-form-grid">
-                <div className="repair-field">
-                    <label htmlFor="paymentType">Payment Type</label>
+            <form onSubmit={handleSubmit}>
+                <div className="intake-form-grid">
+                    <div className="repair-field">
+                        <label htmlFor="paymentType">Payment Type *</label>
+                        <select
+                            id="paymentType"
+                            value={paymentType}
+                            onChange={(event) =>
+                                handlePaymentTypeChange(event.target.value)
+                            }
+                            disabled={loading}
+                        >
+                            <option value="Full">Full Payment</option>
+                            <option value="Deposit">Deposit</option>
+                            <option value="Partial">Partial Payment</option>
+                        </select>
+                    </div>
 
-                    <select
-                        id="paymentType"
-                        value={paymentType}
-                        onChange={(event) =>
-                            handlePaymentTypeChange(event.target.value)
-                        }
-                        disabled={loading}
-                    >
-                        <option value="Full">Full Payment</option>
-                        <option value="Deposit">Deposit</option>
-                        <option value="Partial">Partial Payment</option>
-                    </select>
-                </div>
-
-                <div className="repair-field">
-                    <label htmlFor="paymentAmount">
-                        Amount (BDT)
-                    </label>
-
-                    <input
-                        id="paymentAmount"
-                        type="number"
-                        min="10"
-                        max={outstandingBdt}
-                        step="0.01"
-                        value={amount}
-                        onChange={(event) => setAmount(event.target.value)}
-                        placeholder="Enter payment amount"
-                        disabled={loading || paymentType === "Full"}
-                        required
-                    />
-
-                    {paymentType === "Full" && (
-                        <small>
-                            Full payment automatically uses the outstanding
-                            balance.
-                        </small>
-                    )}
+                    <div className="repair-field">
+                        <label htmlFor="paymentAmount">
+                            Amount (BDT) *
+                        </label>
+                        <input
+                            id="paymentAmount"
+                            type="number"
+                            min="10"
+                            max={outstandingBdt}
+                            step="0.01"
+                            value={amount}
+                            onChange={(event) => setAmount(event.target.value)}
+                            placeholder="Enter payment amount"
+                            disabled={loading || paymentType === "Full"}
+                            required
+                        />
+                        {paymentType === "Full" && (
+                            <small>
+                                Full payment automatically uses the
+                                outstanding balance.
+                            </small>
+                        )}
+                    </div>
                 </div>
 
                 {error && (
-                    <p role="alert">
+                    <div className="repair-alert" role="alert">
                         {error}
-                    </p>
+                    </div>
                 )}
 
-                <button
-                    type="submit"
-                    className="repair-primary-btn"
-                    disabled={loading || outstandingPaisa < 1000}
-                >
-                    {loading ? "Connecting to SSLCOMMERZ..." : "Pay Now"}
-                </button>
+                <div className="intake-form-actions">
+                    <button
+                        type="submit"
+                        className="repair-primary-btn"
+                        disabled={loading || outstandingPaisa < 1000}
+                    >
+                        {loading ? "Connecting to SSLCOMMERZ..." : "Pay Now"}
+                    </button>
+                </div>
 
                 <p>
                     You will be redirected to the SSLCOMMERZ hosted checkout
                     to complete your payment.
                 </p>
             </form>
-        </div>
+        </section>
     );
 };
 

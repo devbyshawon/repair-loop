@@ -53,9 +53,11 @@ export default function InvoiceAdjustmentPage() {
     if (!["Manager", "Admin"].includes(role)) {
         return (
             <section className="farah-intake admin-intake repair-page f7-finance-page">
-                <div className="repair-alert">
-                    <h3>Access restricted</h3>
-                    <p>Only Managers and Admins can adjust invoices.</p>
+                <div className="intake-assessment-card">
+                    <div className="repair-alert" role="alert">
+                        <h3>Access restricted</h3>
+                        <p>Only Managers and Admins can adjust invoices.</p>
+                    </div>
                     <Link to="/invoices" className="repair-primary-btn">
                         Back to Invoices
                     </Link>
@@ -110,7 +112,6 @@ export default function InvoiceAdjustmentPage() {
         return (
             <section className="farah-intake admin-intake repair-page f7-finance-page">
                 <div className="intake-case-card repair-list-card">
-                    <div />
                     <p>Loading invoice...</p>
                 </div>
             </section>
@@ -120,9 +121,11 @@ export default function InvoiceAdjustmentPage() {
     if (error && !invoice) {
         return (
             <section className="farah-intake admin-intake repair-page f7-finance-page">
-                <div className="repair-alert">
-                    <h3>Invoice unavailable</h3>
-                    <p>{error}</p>
+                <div className="intake-assessment-card">
+                    <div className="repair-alert" role="alert">
+                        <h3>Invoice unavailable</h3>
+                        <p>{error}</p>
+                    </div>
                     <Link to="/invoices" className="repair-primary-btn">
                         Back to Invoices
                     </Link>
@@ -134,10 +137,11 @@ export default function InvoiceAdjustmentPage() {
     if (!invoice || ["Paid", "Void"].includes(invoice.status)) {
         return (
             <section className="farah-intake admin-intake repair-page f7-finance-page">
-                <div className="intake-case-card repair-list-card">
+                <div className="intake-assessment-card">
                     <h3>Adjustment unavailable</h3>
                     <p>
-                        Adjustments cannot be added to fully paid or void invoices.
+                        Adjustments cannot be added to fully paid or void
+                        invoices.
                     </p>
                     <Link
                         to={`/invoices/${id}`}
@@ -152,31 +156,32 @@ export default function InvoiceAdjustmentPage() {
 
     return (
         <section className="farah-intake admin-intake repair-page f7-finance-page">
-            <div>
-                <Link to={`/invoices/${id}`}>
+            <div className="repair-page-header">
+                <Link
+                    to={`/invoices/${id}`}
+                    className="repair-secondary-btn"
+                >
                     ← Back to Invoice
                 </Link>
             </div>
 
-            <div className="intake-page-header repair-page-header">
+            <header className="intake-page-header repair-page-header">
                 <div>
                     <span className="intake-eyebrow">INVOICE MANAGEMENT</span>
                     <h1>Adjust Invoice</h1>
                     <p>{invoice.invoiceNumber}</p>
                 </div>
-            </div>
+            </header>
 
             <div className="intake-stats">
                 <div className="intake-stat-card">
                     <span>Current Total</span>
                     <strong>{formatBDT(invoice.totalAmountPaisa)}</strong>
                 </div>
-
                 <div className="intake-stat-card">
                     <span>Already Paid</span>
                     <strong>{formatBDT(invoice.paidAmountPaisa)}</strong>
                 </div>
-
                 <div className="intake-stat-card">
                     <span>Current Outstanding</span>
                     <strong>
@@ -188,6 +193,7 @@ export default function InvoiceAdjustmentPage() {
             <form className="intake-assessment-card" onSubmit={handleSubmit}>
                 <div className="intake-section-heading">
                     <div>
+                        <span className="intake-eyebrow">INVOICE UPDATE</span>
                         <h2>Adjustment Information</h2>
                         <p>
                             Record an approved discount or additional charge.
@@ -195,39 +201,44 @@ export default function InvoiceAdjustmentPage() {
                     </div>
                 </div>
 
-                <div className="repair-field">
-                    <label htmlFor="adjustmentType">Adjustment Type *</label>
-                    <select
-                        id="adjustmentType"
-                        value={adjustmentType}
-                        onChange={(event) =>
-                            setAdjustmentType(event.target.value)
-                        }
-                    >
-                        <option value="Discount">Discount</option>
-                        <option value="Additional Charge">
-                            Additional Charge
-                        </option>
-                    </select>
-                </div>
+                <div className="intake-form-grid">
+                    <div className="repair-field">
+                        <label htmlFor="adjustmentType">
+                            Adjustment Type *
+                        </label>
+                        <select
+                            id="adjustmentType"
+                            value={adjustmentType}
+                            onChange={(event) =>
+                                setAdjustmentType(event.target.value)
+                            }
+                        >
+                            <option value="Discount">Discount</option>
+                            <option value="Additional Charge">
+                                Additional Charge
+                            </option>
+                        </select>
+                    </div>
 
-                <div className="repair-field">
-                    <label htmlFor="adjustmentAmount">
-                        Amount (BDT) *
-                    </label>
-                    <input
-                        id="adjustmentAmount"
-                        type="number"
-                        min="0.01"
-                        step="0.01"
-                        value={amount}
-                        onChange={(event) => setAmount(event.target.value)}
-                        placeholder="Enter amount in BDT"
-                        required
-                    />
-                    <small>
-                        The backend converts this BDT amount into integer paisa.
-                    </small>
+                    <div className="repair-field">
+                        <label htmlFor="adjustmentAmount">
+                            Amount (BDT) *
+                        </label>
+                        <input
+                            id="adjustmentAmount"
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            value={amount}
+                            onChange={(event) => setAmount(event.target.value)}
+                            placeholder="Enter amount in BDT"
+                            required
+                        />
+                        <small>
+                            The backend converts this BDT amount into integer
+                            paisa.
+                        </small>
+                    </div>
                 </div>
 
                 <div className="repair-field">
@@ -248,14 +259,13 @@ export default function InvoiceAdjustmentPage() {
                     </div>
                 )}
 
-                <div>
+                <div className="intake-form-actions">
                     <Link
                         to={`/invoices/${id}`}
                         className="repair-secondary-btn"
                     >
                         Cancel
                     </Link>
-
                     <button
                         type="submit"
                         className="repair-primary-btn"
