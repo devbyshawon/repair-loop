@@ -1,0 +1,319 @@
+{
+  "info": {
+    "name": "RepairLoop Feature 9 \u2014 manual examples",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use private existing shared-auth token. Choose an active F5 failed case. These are alternative manual writes, not a collection runner. Review IDs, ALL required checks and quotation quantities. Saved task/requirement IDs must be retained on edits. Keep operationId unchanged on retry; clear it only for a new intended issue."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:1093/api/rework"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "caseId",
+      "value": ""
+    },
+    {
+      "key": "technicianId",
+      "value": ""
+    },
+    {
+      "key": "expectedVersion",
+      "value": "0"
+    },
+    {
+      "key": "partId",
+      "value": ""
+    },
+    {
+      "key": "requirementId",
+      "value": ""
+    },
+    {
+      "key": "attemptId",
+      "value": ""
+    },
+    {
+      "key": "operationId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Scoped failed inspection / rework queue",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/cases?page=1"
+      }
+    },
+    {
+      "name": "2. Read selected case and current version",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}"
+      }
+    },
+    {
+      "name": "3. Open from failed F5 checks",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/open",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"technicianId\": \"{{technicianId}}\",\n  \"reason\": \"Touch response failed; corrective work is required\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. Save first corrective plan (no additional parts)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/plan",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"technicianId\": \"{{technicianId}}\",\n  \"tasks\": [\n    {\n      \"title\": \"Reseat display connector\",\n      \"status\": \"Done\",\n      \"action\": \"Reseated connector and inspected contact points\",\n      \"blockedReason\": \"\"\n    }\n  ],\n  \"requiredParts\": [],\n  \"notes\": \"Manual corrective-work demonstration\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. Search compatible stock",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/parts?search=&page=1"
+      }
+    },
+    {
+      "name": "6. Record required part issue (requires saved part requirement)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/parts/consume",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"requirementId\": \"{{requirementId}}\",\n  \"quantity\": 1,\n  \"quotationVersion\": 1,\n  \"quotationItemIndex\": 0,\n  \"operationId\": \"{{operationId}}\",\n  \"withinApprovedScope\": true,\n  \"scopeNote\": \"Compatible replacement within latest approved scope and remaining quantity\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. Submit saved completed corrective work",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/submit",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "8. Save repeat tests (include ALL returned checks)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/inspection",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"attemptId\": \"{{attemptId}}\",\n  \"checks\": [\n    {\n      \"name\": \"Power-on and charging\",\n      \"result\": \"Pass\",\n      \"notes\": \"Physically tested; works correctly\"\n    },\n    {\n      \"name\": \"Core functionality\",\n      \"result\": \"Pass\",\n      \"notes\": \"Physically tested; works correctly\"\n    },\n    {\n      \"name\": \"Final visual inspection\",\n      \"result\": \"Pass\",\n      \"notes\": \"Physically tested; works correctly\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "9. Successful final outcome",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/outcome",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"outcome\": \"Repaired\",\n  \"reason\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Alternative: manager requests revised quote",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/requote",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"reason\": \"Additional replacement part and quantity require customer approval\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Alternative: unsuccessful final closure",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cases/{{caseId}}/outcome",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedVersion\": {{expectedVersion}},\n  \"outcome\": \"Unsuccessful\",\n  \"reason\": \"Repeat physical tests still fail after corrective actions\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get(\"operationId\")) pm.collectionVariables.set(\"operationId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response.code >= 200 && pm.response.code < 300) {",
+          "  var body = pm.response.json();",
+          "  if (Number.isInteger(body.__v)) pm.collectionVariables.set(\"expectedVersion\", String(body.__v));",
+          "  if (body.rework && body.rework.requiredParts && body.rework.requiredParts.length) pm.collectionVariables.set(\"requirementId\", body.rework.requiredParts[0].id);",
+          "  if (body.rework && body.rework.attempts && body.rework.attempts.length) pm.collectionVariables.set(\"attemptId\", body.rework.attempts[body.rework.attempts.length - 1].id);",
+          "}"
+        ]
+      }
+    }
+  ]
+}

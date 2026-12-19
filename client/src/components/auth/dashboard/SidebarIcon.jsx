@@ -128,6 +128,34 @@ const icons = {
         </>
     ),
 
+    rework: (
+        <>
+            <path d="M4 7h11a5 5 0 0 1 0 10h-2" />
+            <path d="m7 4-3 3 3 3" />
+            <path d="m13 14-3 3 3 3" />
+            <path d="M10 10h4" />
+        </>
+    ),
+
+    returns: (
+        <>
+            <path d="M4 7h11a5 5 0 0 1 0 10H9" />
+            <path d="m7 4-3 3 3 3" />
+            <path d="M14 12v5" />
+            <path d="M11.5 14.5 14 17l2.5-2.5" />
+        </>
+    ),
+
+    delivery: (
+        <>
+            <path d="M2 6h12v11H2z" />
+            <path d="M14 10h4l4 4v3h-8z" />
+            <circle cx="6" cy="19" r="2" />
+            <circle cx="18" cy="19" r="2" />
+            <path d="M16 10v4h6" />
+        </>
+    ),
+
 };
 
 export default function SidebarIcon({ name, className = "" }) {

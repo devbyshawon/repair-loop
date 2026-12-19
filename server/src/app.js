@@ -42,6 +42,7 @@ app.get("/api/health", (req, res) => {
 
 // F5: Repair Execution
 app.use("/api/execution", require("./modules/execution/routes")());
+app.use("/api/rework", require("./modules/rework/routes")());
 
 // Authentication and administration
 app.use("/api/auth", authRoutes);

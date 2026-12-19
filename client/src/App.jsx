@@ -46,6 +46,9 @@ import PaymentHistoryPage from "./pages/PaymentHistoryPage";
 import PaymentDetailsPage from "./pages/PaymentDetailsPage";
 import PaymentResultPage from "./pages/PaymentResultPage";
 
+// F9: Failed-Test Rework Management
+import ReworkWorkspace from "./modules/rework/ReworkWorkspace";
+
 // Temporary page for features that have not been integrated yet.
 const FeaturePlaceholder = ({ title }) => {
     return (
@@ -290,6 +293,35 @@ function App() {
                                 <CostComparisonPage />
                             </ProtectedRoute>
                         }
+                    />
+
+                    {/* F9: Failed-Test Rework Management */}
+                    <Route
+                        path="/repairs/rework"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Technician",
+                                    "Admin",
+                                ]}
+                            >
+                                <ReworkWorkspace />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* F11: Placeholder */}
+                    <Route
+                        path="/f11-placeholder"
+                        element={<FeaturePlaceholder title="F11 - Coming Soon" />}
+                    />
+
+                    {/* F15: Placeholder */}
+                    <Route
+                        path="/f15-placeholder"
+                        element={<FeaturePlaceholder title="F15 - Coming Soon" />}
                     />
                 </Route>
 

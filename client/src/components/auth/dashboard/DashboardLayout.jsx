@@ -13,6 +13,9 @@ const navigation = {
         { label: "My Repair Requests", path: "/repairs/intake", icon: "repairs" },
         { label: "Temporary Device Lending", path: "/loan-devices", icon: "loanDevice" },
         { label: "Repair Execution", path: "/repairs/execution", icon: "execution" },
+        { label: "Failed-Test Rework", path: "/repairs/rework", icon: "rework" },
+        { label: "F11 - Coming Soon", path: "/f11-placeholder", icon: "returns" },
+        { label: "F15 - Coming Soon", path: "/f15-placeholder", icon: "delivery" },
         { label: "My Repair Invoices", path: "/invoices", icon: "invoice" },
         { label: "Repair Cost Comparison", path: "/cost-comparison", icon: "comparison" },
     ],
@@ -27,6 +30,9 @@ const navigation = {
         { label: "Purchase Orders", path: "/purchase-orders", icon: "purchase" },
         { label: "Invoices", path: "/invoices", icon: "invoice" },
         { label: "Payments", path: "/payments", icon: "payment" },
+        { label: "Failed-Test Rework", path: "/repairs/rework", icon: "rework" },
+        { label: "F11 - Coming Soon", path: "/f11-placeholder", icon: "returns" },
+        { label: "F15 - Coming Soon", path: "/f15-placeholder", icon: "delivery" },
     ],
 
     Manager: [
@@ -39,12 +45,18 @@ const navigation = {
         { label: "Purchase Orders", path: "/purchase-orders", icon: "purchase" },
         { label: "Invoices", path: "/invoices", icon: "invoice" },
         { label: "Payments", path: "/payments", icon: "payment" },
+        { label: "Failed-Test Rework", path: "/repairs/rework", icon: "rework" },
+        { label: "F11 - Coming Soon", path: "/f11-placeholder", icon: "returns" },
+        { label: "F15 - Coming Soon", path: "/f15-placeholder", icon: "delivery" },
     ],
 
     Technician: [
         { label: "Dashboard", path: "/dashboard", icon: "dashboard" },
         { label: "Assigned Repair Cases", path: "/repairs/intake", icon: "assignedCases" },
         { label: "Repair Execution", path: "/repairs/execution", icon: "execution" },
+        { label: "Failed-Test Rework", path: "/repairs/rework", icon: "rework" },
+        { label: "F11 - Coming Soon", path: "/f11-placeholder", icon: "returns" },
+        { label: "F15 - Coming Soon", path: "/f15-placeholder", icon: "delivery" },
     ],
 
     "Inventory Officer": [

@@ -1,0 +1,227 @@
+/* F9 - Failed-test rework */
+
+.rework-page {
+    width: 100%;
+    min-width: 0;
+    padding: 4px 0 32px;
+}
+
+.rework-page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 26px;
+}
+
+.rework-page-header h1 {
+    margin: 5px 0 8px;
+}
+
+.rework-subtitle {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.rework-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.rework-page .panel {
+    width: 100%;
+    margin-bottom: 22px;
+}
+
+.rework-page .execution-card {
+    max-width: none;
+    width: 100%;
+    margin-bottom: 22px;
+}
+
+.rework-page .rw-table {
+    width: 100%;
+    overflow-x: auto;
+    margin: 18px 0;
+}
+
+.rework-page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.rework-page th,
+.rework-page td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.rework-page th {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.rework-page .rw-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rework-page .rw-inline input {
+    width: auto;
+    flex-shrink: 0;
+}
+
+.rework-page .rw-search {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.rework-page .rw-search label {
+    flex: 1;
+}
+
+.rework-page fieldset {
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+.rework-page details > summary {
+    cursor: pointer;
+    line-height: 1.6;
+}
+
+.rework-page .ex-multiline {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.rework-page .case-list {
+    margin-top: 18px;
+}
+
+.rework-page .case-row {
+    width: 100%;
+    text-align: left;
+}
+
+.rework-page .rework-case-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.rework-page .rework-case-copy small {
+    color: var(--muted);
+}
+
+.rework-page .rework-case-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+    margin-bottom: 22px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.rework-page .rework-case-heading h2 {
+    margin: 5px 0;
+}
+
+.rework-page .rework-case-heading p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.rework-page .rework-section-heading {
+    margin: 8px 0 22px;
+}
+
+.rework-page .rework-section-heading h2 {
+    margin-bottom: 6px;
+}
+
+.rework-page .rework-section-heading p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.rework-page .rework-empty {
+    padding: 28px 12px;
+    text-align: center;
+}
+
+.rework-page .rework-empty p {
+    color: var(--muted);
+}
+
+.rework-page .rework-pagination {
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.rework-page .rework-loading {
+    padding: 28px;
+}
+
+.rework-page .repair-task {
+    padding: 18px;
+    margin: 16px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.rework-page .history-entry {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.rework-page .history-entry:last-child {
+    border-bottom: 0;
+}
+
+@media (max-width: 760px) {
+    .rework-page-header {
+        flex-direction: column;
+    }
+
+    .rework-page .rework-case-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 650px) {
+    .rework-page .rw-search {
+        display: block;
+    }
+
+    .rework-page .rw-search button {
+        margin-top: 10px;
+    }
+
+    .rework-page th,
+    .rework-page td {
+        padding: 8px 5px;
+    }
+
+    .rework-page .rework-pagination {
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+}
