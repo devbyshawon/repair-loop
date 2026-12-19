@@ -10,6 +10,8 @@ import { VerifyEmailPage, VerificationPendingPage,
 import { ForgotPasswordPage, ResetEmailSentPage, ResetPasswordPage, 
     PasswordResetSuccessPage, ResetPasswordExpiredPage, } from "./pages/auth/PasswordResetPages.jsx";
 
+import AppointmentPage from "./pages/AppointmentPage";
+
 function App() {
     return (
         <BrowserRouter>
@@ -69,6 +71,20 @@ function App() {
                 <Route
                     path="/reset-password-expired"
                     element={<ResetPasswordExpiredPage />}
+                />
+
+                <Route
+                    path="/appointments"
+                    element={
+                        <ProtectedRoute allowedRoles={[
+                            "Customer",
+                            "Manager",
+                            "Technician",
+                            "Admin",
+                        ]}>
+                            <AppointmentPage />
+                        </ProtectedRoute>
+                    }
                 />
 
                 {/* Default route */}
