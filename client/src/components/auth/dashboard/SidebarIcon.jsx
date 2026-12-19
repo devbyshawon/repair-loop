@@ -156,6 +156,14 @@ const icons = {
         </>
     ),
 
+        appointment: (
+        <>
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M16 3v4M8 3v4M3 10h18" />
+            <path d="m9 15 2 2 4-4" />
+        </>
+    ),
+
 };
 
 export default function SidebarIcon({ name, className = "" }) {

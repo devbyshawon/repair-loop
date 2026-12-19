@@ -51,6 +51,8 @@ import ReworkWorkspace from "./modules/rework/ReworkWorkspace";
 
 import SupplierClaimsPage from "./pages/SupplierClaimsPage";
 
+import AppointmentPage from "./pages/AppointmentPage";
+
 // F15: Device Pickup, Delivery and Collection Management
 import DeviceTransportPage from "./pages/transport/DeviceTransportPage";
 
@@ -66,6 +68,7 @@ const FeaturePlaceholder = ({ title }) => {
         </section>
     );
 };
+
 
 function App() {
     return (
@@ -126,6 +129,23 @@ function App() {
                     <Route
                         path="/dashboard"
                         element={<DashboardPage />}
+                    />
+
+                    {/* F13: Service Appointment Booking and Management */}
+                    <Route
+                        path="/appointments"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Technician",
+                                    "Admin",
+                                ]}
+                            >
+                                <AppointmentPage />
+                            </ProtectedRoute>
+                        }
                     />
 
                     {/* F1: Repair Intake & Assessment */}

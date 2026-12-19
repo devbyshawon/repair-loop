@@ -3,6 +3,7 @@ const cors = require("cors");
 
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+
 const { createIntakeRouter } = require("./routes/intakeRoutes");
 const inventoryRoutes = require("./routes/inventoryRoutes");
 const purchaseOrderRoutes = require("./routes/purchaseOrderRoutes");
@@ -24,6 +25,9 @@ const transportRoutes = require("./routes/transportRoutes");
 const invoiceRoutes = require("./routes/invoiceRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const sslcommerzRoutes = require("./routes/sslcommerzRoutes");
+
+// F13: Service Appointment Booking and Management
+const appointmentRoutes = require("./routes/appointmentRoutes");
 
 const errorMiddleware = require("./middleware/errorMiddleware");
 
@@ -52,6 +56,7 @@ app.use("/api/rework", require("./modules/rework/routes")());
 // Authentication and administration
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/appointments", appointmentRoutes);
 
 // F1: Repair Intake & Assessment
 app.use("/api/cases", createIntakeRouter());

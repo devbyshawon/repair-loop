@@ -10,6 +10,7 @@ const navigation = {
     Customer: [
         { label: "Dashboard", path: "/dashboard", icon: "dashboard" },
         { label: "My Repair Requests", path: "/repairs/intake", icon: "repairs" },
+        { label: "Service Appointments", path: "/appointments", icon: "appointment" },
         { label: "Temporary Device Lending", path: "/loan-devices", icon: "loanDevice" },
         { label: "Repair Execution", path: "/repairs/execution", icon: "execution" },
         { label: "Failed-Test Rework", path: "/repairs/rework", icon: "rework" },
@@ -21,6 +22,7 @@ const navigation = {
     Admin: [
         { label: "Dashboard", path: "/dashboard", icon: "dashboard" },
         { label: "Repair Intake & Assessment", path: "/repairs/intake", icon: "intakeAssessment" },
+        { label: "Service Appointments", path: "/appointments", icon: "appointment" },
         { label: "Spare-Part Inventory", path: "/inventory", icon: "spareParts" },
         { label: "Supplier Quotation Comparison", path: "/suppliers", icon: "quotation" },
         { label: "Loan Device Management", path: "/loan-administration", icon: "loanManagement" },
@@ -36,6 +38,7 @@ const navigation = {
     Manager: [
         { label: "Dashboard", path: "/dashboard", icon: "dashboard" },
         { label: "Repair Intake & Assessment", path: "/repairs/intake", icon: "intakeAssessment" },
+        { label: "Service Appointments", path: "/appointments", icon: "appointment" },
         { label: "Spare-Part Inventory", path: "/inventory", icon: "spareParts" },
         { label: "Supplier Quotation Comparison", path: "/suppliers", icon: "quotation" },
         { label: "Loan Device Management", path: "/loan-administration", icon: "loanManagement" },
@@ -51,6 +54,7 @@ const navigation = {
     Technician: [
         { label: "Dashboard", path: "/dashboard", icon: "dashboard" },
         { label: "Assigned Repair Cases", path: "/repairs/intake", icon: "assignedCases" },
+        { label: "Service Appointments", path: "/appointments", icon: "appointment" },
         { label: "Repair Execution", path: "/repairs/execution", icon: "execution" },
         { label: "Failed-Test Rework", path: "/repairs/rework", icon: "rework" },
     ],
