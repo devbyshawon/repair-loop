@@ -39,6 +39,8 @@ const costComparisonRoutes = require("./routes/costComparisonRoutes");
 // F9: Failed Test Rework
 const reworkRoutes = require("./modules/rework/routes");
 
+const createReportsRouter = require("./modules/reports/routes");
+
 // F11: Supplier Claims Management
 const supplierClaimRoutes = require("./routes/supplierClaimRoutes");
 
@@ -101,6 +103,9 @@ app.use("/api/cost-comparisons", costComparisonRoutes);
 
 // F9: Failed Test Rework
 app.use("/api/rework", reworkRoutes());
+
+// F10: Repair Operations Reports
+app.use("/api/reports", createReportsRouter());
 
 // F11: Supplier Claims Management
 app.use("/api/supplier-claims", supplierClaimRoutes);

@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import API from '../../services/authService';
+import { clearSession, getSession } from '../../utils/authSession';
+import logo from '../../assets/brand/repairloop-logo.svg';
+import '../execution/execution.css';
+import './reports.css';
+
+const when = value => value ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' }).format(new Date(value)) : '—';
+const localDate = value => new Date(value + 21600000).toISOString().slice(0, 10);
+const defaults = () => ({ from: localDate(Date.now() - 29 * 86400000), to: localDate(Date.now()), category: '', model: '', technician: '', outcome: '', sort: 'received' });
+function Breakdown({ title, rows }) {
+  return <section className="panel"><h2>{title}</h2><div className="report-scroll"><table><thead><tr><th>Group</th><th>Cases</th><th>Repaired</th><th>Blocked</th></tr></thead><tbody>{rows.map(row => <tr key={row.name}><td>{row.name}</td><td>{row.cases}</td><td>{row.completed}</td><td>{row.blocked}</td></tr>)}</tbody></table></div></section>;
+}
+function Detail({ row, close }) {
+  return <section className="panel" aria-label="Case report details"><div className="section-title"><h2>{row.caseNumber}</h2><button className="text-btn" onClick={close}>Close details</button></div>
+    <p>{row.brand} {row.model} · {row.technician} · {row.status} · {row.outcome}</p>
+    <p>Received: {when(row.receivedAt)} · Ready: {when(row.readyAt)}</p>
+    <p>Accepted quotation versions: {row.acceptedQuotations}</p>
+    <p><Link to={'/repairs/rework#case/' + row.id}>Open rework record</Link></p>
+  </section>;
+}
+export default function OperationsReport() {
+  const navigate = useNavigate(), user = getSession()?.user;
+  const [form, setForm] = useState(defaults), [query, setQuery] = useState(() => ({ ...defaults(), page: 1 }));
+  const [data, setData] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(true);
+  const [technicians, setTechnicians] = useState([]);
+  const [detail, setDetail] = useState(null), [detailBusy, setDetailBusy] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    API.get('/reports/technicians', { signal: controller.signal }).then(r => setTechnicians(r.data.technicians))
+      .catch(e => { if (!controller.signal.aborted) setError(e.response?.data?.message || 'Could not load technician choices.'); });
+    return () => controller.abort();
+  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    API.get('/reports/operations', { params: query, signal: controller.signal }).then(response => {
+      setData(response.data); setBusy(false);
+    }).catch(e => { if (!controller.signal.aborted) { setError(e.response?.data?.message || 'Could not load report. Check the server connection.'); setBusy(false); } });
+    return () => controller.abort();
+  }, [query, refresh]);
+  const changeQuery = next => { setBusy(true); setData(null); setError(''); setDetail(null); setQuery(next); };
+  const show = async id => {
+    setDetailBusy(true); setError(''); setDetail(null);
+    try { const response = await API.get('/reports/cases/' + id, { params: query }); setDetail(response.data); }
+    catch (e) { setError(e.response?.data?.message || 'Could not load source records.'); }
+    finally { setDetailBusy(false); }
+  };
+  const summary = data?.summary;
+  const stats = summary ? [
+    ['Received cases', summary.receivedCases], ['Accepted quotations', summary.approvedQuotations],
+    ['Completed repairs', summary.completedRepairs], ['Waiting cases', summary.waitingCases],
+    ['Blocked cases', summary.blockedCases]
+  ] : [];
+  return <div className="execution-shell reports-shell"><aside><div className="brand"><img src={logo} alt="RepairLoop" /></div><p className="nav-title">MAIN MENU</p>
+    <Link className="nav" to="/dashboard">Dashboard</Link><Link className="nav" to="/repairs/rework">Failed-test rework</Link>
+    <Link className="nav on" to="/reports/operations">Operations &amp; costs</Link>
+    <button className="nav" onClick={() => { clearSession(); navigate('/login'); }}>Log out</button>
+    <div className="side-note"><b>{user?.fullName || 'Staff'}</b><small>{user?.role} · Reporting</small></div></aside>
+    <main><header><div><p className="eyebrow">REPAIR CENTRE PORTAL</p><h1>Repair operations</h1></div><div className="avatar">RP</div></header>
+      <section className="panel"><h2>Report filters</h2>
+        <p>Date range selects cases by physical receipt date in Asia/Dhaka. Figures show their recorded activity through report generation.</p>
+        <form className="report-filters" onSubmit={e => { e.preventDefault(); changeQuery({ ...form, page: 1 }); }}>
+          <label>Received from<input type="date" required value={form.from} onChange={e => setForm({ ...form, from: e.target.value })} /></label>
+          <label>Received through<input type="date" required value={form.to} onChange={e => setForm({ ...form, to: e.target.value })} /></label>
+          <label>Device category<input maxLength="100" placeholder="All categories" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} /></label>
+          <label>Device model<input maxLength="150" placeholder="All models" value={form.model} onChange={e => setForm({ ...form, model: e.target.value })} /></label>
+          <label>Assigned technician<select value={form.technician} onChange={e => setForm({ ...form, technician: e.target.value })}><option value="">All technicians</option>{technicians.map(t => <option key={t.id} value={t.id}>{t.name}{t.active ? '' : ' (inactive)'}</option>)}</select></label>
+          <label>Repair outcome<select value={form.outcome} onChange={e => setForm({ ...form, outcome: e.target.value })}><option value="">All outcomes</option>{['Pending', 'Rework pending', 'Repaired', 'Unsuccessful', 'Unrepairable'].map(v => <option key={v}>{v}</option>)}</select></label>
+          <label>Record order<select value={form.sort} onChange={e => setForm({ ...form, sort: e.target.value })}><option value="received">Most recently received</option></select></label>
+          <div className="form-actions"><button className="primary" disabled={busy || detailBusy}>Apply filters</button><button type="button" className="secondary" disabled={busy || detailBusy} onClick={() => { const value = defaults(); setForm(value); changeQuery({ ...value, page: 1 }); }}>Reset</button>
+          <button type="button" className="text-btn" disabled={busy || detailBusy} onClick={() => { setBusy(true); setData(null); setDetail(null); setError(''); setRefresh(n => n + 1); }}>Refresh report</button></div>
+        </form>
+      </section>
+      {error && <p className="notice error" role="alert">{error}</p>}
+      {busy && <p role="status">Loading report…</p>}
+      {data && <><p className="report-muted">Generated {when(data.generatedAt)} · {data.timezone} · {data.total} cases</p>
+        <div className="stats">{stats.map(([label, value]) => <a className="stat" href="#report-records" key={label}><span>{label}</span><strong>{value}</strong><small>View underlying cases ↓</small></a>)}</div>
+        <section className="panel"><h2>Report definitions</h2><p>Accepted quotations count distinct accepted versions, including superseded versions. Waiting and blocked are current queue states and can overlap. Completed repairs require a recorded Repaired outcome and a valid ready timestamp.</p><p>Turnaround and first-pass quality are added in Part 2. Financial records are added in Part 3.</p></section>
+        <Breakdown title="By device category" rows={data.byCategory} /><Breakdown title="By assigned technician" rows={data.byTechnician} />
+        <section className="panel" id="report-records"><h2>Underlying repair records</h2><p>View source records for quotation counts and repair status.</p>
+          <div className="report-scroll"><table><thead><tr><th>Case / device</th><th>Technician</th><th>Outcome / queue</th><th>Received / ready</th><th>Accepted quotes</th><th>First inspection</th><th>Turnaround</th><th>Records</th></tr></thead><tbody>
+            {data.rows.map(row => <tr key={row.id}><td>{row.caseNumber}<small>{row.category} · {row.brand} {row.model}</small></td><td>{row.technician}<small>{row.technicianId}</small></td><td>{row.outcome}<small>{row.status}{row.waiting ? ' · Waiting' : ''}{row.blocked ? ' · Blocked' : ''}</small></td><td>{when(row.receivedAt)}<small>{when(row.readyAt)}</small></td><td>{row.acceptedQuotations}</td><td><button className="text-btn" disabled={detailBusy} onClick={() => show(row.id)}>View records</button></td></tr>)}
+          </tbody></table></div>
+          {!data.rows.length && <p>No physically received cases match these filters.</p>}
+          <div className="form-actions"><button className="secondary" disabled={query.page <= 1 || detailBusy} onClick={() => changeQuery({ ...query, page: query.page - 1 })}>Previous</button><span>Page {query.page} · {data.total} records</span><button className="secondary" disabled={query.page * data.pageSize >= data.total || detailBusy} onClick={() => changeQuery({ ...query, page: query.page + 1 })}>Next</button></div>
+        </section>
+      </>}
+      {detailBusy && <p role="status">Loading source records…</p>}
+      {detail && <Detail row={detail} close={() => setDetail(null)} />}
+    </main></div>;
+}

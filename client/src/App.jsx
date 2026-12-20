@@ -47,6 +47,8 @@ import PaymentDetailsPage from "./pages/PaymentDetailsPage";
 import PaymentResultPage from "./pages/PaymentResultPage";
 
 // F9: Failed-Test Rework Management
+import OperationsReport from "./modules/reports/OperationsReport";
+
 import ReworkWorkspace from "./modules/rework/ReworkWorkspace";
 
 import SupplierClaimsPage from "./pages/SupplierClaimsPage";
@@ -83,6 +85,15 @@ function App() {
 
                 {/* AUTH-02: Login */}
                 <Route path="/login" element={<LoginPage />} />
+
+                <Route
+                    path="/dashboard"
+                    element={
+                        <ProtectedRoute>
+                            <DashboardPage />
+                        </ProtectedRoute>
+                    }
+                />
 
                 {/* AUTH-03: Email Verification */}
                 <Route path="/verify-email" element={<VerifyEmailPage />} />
@@ -332,6 +343,15 @@ function App() {
                                 ]}
                             >
                                 <ReworkWorkspace />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/reports/operations"
+                        element={
+                            <ProtectedRoute allowedRoles={["Manager", "Admin"]}>
+                                <OperationsReport />
                             </ProtectedRoute>
                         }
                     />

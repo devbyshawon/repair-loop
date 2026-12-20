@@ -551,6 +551,14 @@ const DashboardPage = () => {
                     </Link>
                 </p>
             )}
+
+            {["Manager", "Admin"].includes(role) && (
+                <p>
+                    <Link to="/reports/operations">
+                        Repair operations &amp; costs
+                    </Link>
+                </p>
+            )}
         </div>
     );
 };
