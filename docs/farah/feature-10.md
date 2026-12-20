@@ -1,4 +1,4 @@
-# Feature 10 — Part 1: Repair operations
+# Feature 10 — Parts 1–2: Repair operations and quality
 Base: completed M1-farah-ulfat-oni-F9 at a946718.
 Create M1-farah-ulfat-oni-F10 FROM F9. Apply Part1 once.
 
@@ -27,3 +27,19 @@ Test:
 7. Push only after these UI tests pass.
 Part2 adds turnaround and first-pass quality. Part3 adds financial totals and issue/payment records.
 Full definitions and Postman examples arrive with Part3.
+
+
+## Part 2 — Quality and turnaround
+Apply only after Part1. Same route, account and env; restart server/client.
+Turnaround = confirmed receipt to execution.readyForReturnAt for repaired devices.
+Unsuccessful/unrepairable repair closure uses execution.closedAt because the case is then ready for return.
+Missing/backwards/future times are excluded with a warning, and an empty average shows N/A.
+First-pass = cases passing the first completed inspection / cases with a first completed inspection.
+Completed means all saved checks are Pass/Fail; partial checks are excluded.
+Source chronology includes original F5 history and F9 source/repeat attempts.
+An undated completed inspection makes first order unknown; it is excluded with a warning.
+Later rework Pass cannot erase an earlier Fail.
+Sort by longest turnaround is now available.
+Test: use the existing demo receipt date2026-12-17 and verify its first inspection remains Fail after successful rework closure.
+Check receipt/ready timestamps against turnaround, empty results show N/A.
+Financial totals remain absent until Part3.
