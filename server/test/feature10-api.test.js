@@ -13,7 +13,7 @@ test('report HTTP routes require current DB manager/admin role; scope filters an
   const row = { _id: id, caseNumber: 'RL-REPORT', assignedTechnician: staff,
     device: { category: 'Phone', model: 'S22' }, intake: { receivedAt: new Date('2026-12-02') }, execution: {}, quotations: [], status: 'Approved' };
   let reads = 0;
-  const data = { repaircases: [row], users: [{ _id: staff, fullName: 'Tech', role: 'Technician' }],  };
+  const data = { repaircases: [row], users: [{ _id: staff, fullName: 'Tech', role: 'Technician' }], invoices: [], payments: [] };
   const database = { collection: name => ({ find() {
     reads++; let cap = Infinity;
     return { limit(n) { cap = n; return this; }, sort() { return this; }, async toArray() { return structuredClone(data[name].slice(0, cap)); } };
@@ -35,14 +35,14 @@ test('report HTTP routes require current DB manager/admin role; scope filters an
   for (const person of people.slice(0, 2)) {
     const r = await call('/operations' + q, person);
     assert.equal(r.status, 200); assert.equal(r.body.summary.receivedCases, 1); assert.equal(r.body.rows[0].id, id);
-    assert.equal(r.body.pageSize, 25); assert.equal(r.body.summary.collectedPaisa, undefined);
+    assert.equal(r.body.pageSize, 25); assert.equal(r.body.summary.collectedPaisa, 0);
   }
   assert.equal((await call('/operations?from=2026-02-30', people[0])).status, 400);
   assert.equal((await call('/operations' + q + '&category[x]=a', people[0])).status, 400);
   assert.equal((await call('/cases/nope' + q, people[0])).status, 400);
   assert.equal((await call('/cases/' + id + q + '&model=Other', people[0])).status, 404);
   const detail = await call('/cases/' + id + q, people[0]);
-  assert.equal(detail.status, 200); assert.equal(detail.body.parts, undefined); assert.equal(detail.body.payments, undefined);
+  assert.equal(detail.status, 200); assert.deepEqual(detail.body.parts, []); assert.deepEqual(detail.body.payments, []);
   assert.equal(detail.body.customerUser, undefined); assert.equal(detail.body.execution, undefined);
   assert.equal((await call('/technicians', people[0])).body.technicians[0].name, 'Tech');
   people[0].isActive = false;

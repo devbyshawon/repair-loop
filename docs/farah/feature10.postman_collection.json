@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "RepairLoop F10 Operations & Cost Reporting",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:1093/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "caseId",
+      "value": "6b23398f1b89bf86a9a5a05e"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Operations report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/reports/operations?from=2026-12-17&to=2026-12-17"
+      }
+    },
+    {
+      "name": "Filtered report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/reports/operations?from=2026-12-17&to=2026-12-17&category=Phone&model=Galaxy%20S22&sort=partsCost&page=1"
+      }
+    },
+    {
+      "name": "Underlying demo case",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/reports/cases/{{caseId}}?from=2026-12-17&to=2026-12-17"
+      }
+    },
+    {
+      "name": "Technician filter options",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/reports/technicians"
+      }
+    },
+    {
+      "name": "Invalid date returns 400",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/reports/operations?from=2026-02-30&to=2026-12-20"
+      }
+    }
+  ]
+}

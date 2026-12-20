@@ -18,9 +18,15 @@ function createReportsRouter({ db = () => mongoose.connection.db, clock = () => 
     const records = await database.collection('repaircases').find(filter, { projection: CASE_FIELDS }).limit(5001).toArray();
     if (records.length > 5000) throw Object.assign(new Error('Report exceeds 5,000 cases. Narrow the date range.'), { statusCode: 422 });
     const selected = records.filter(r => report.matches(r, f, now));
-    const staffIds = selected.map(r => r.assignedTechnician).filter(Boolean);
-    const users = staffIds.length ? await database.collection('users').find({ _id: { $in: staffIds } }, { projection: { fullName: 1 } }).toArray() : [];
-    return report.build(selected, users, f, now);
+    const ids = selected.map(r => r._id), staffIds = selected.map(r => r.assignedTechnician).filter(Boolean);
+    const invoices = ids.length ? await database.collection('invoices').find({ repairCase: { $in: ids } }, { projection: { repairCase: 1, invoiceNumber: 1, currency: 1 } }).limit(10001).toArray() : [];
+    if (invoices.length > 10000) throw Object.assign(new Error('Too many invoices. Narrow the date range.'), { statusCode: 422 });
+    const [payments, users] = await Promise.all([
+      invoices.length ? database.collection('payments').find({ invoice: { $in: invoices.map(i => i._id) }, status: 'Success' }, { projection: { invoice: 1, amountPaisa: 1, currency: 1, status: 1, transactionId: 1, gatewayTransactionId: 1, paymentMethod: 1, verifiedAt: 1, paidAt: 1 } }).limit(20001).toArray() : [],
+      staffIds.length ? database.collection('users').find({ _id: { $in: staffIds } }, { projection: { fullName: 1 } }).toArray() : []
+    ]);
+    if (payments.length > 20000) throw Object.assign(new Error('Too many payments. Narrow the date range.'), { statusCode: 422 });
+    return report.build(selected, invoices, payments, users, f, now);
   }
   router.get('/technicians', route(async (req, res) => {
     const database = db();
