@@ -19,7 +19,7 @@ function filters(query, now = Date.now()) {
   const { category = '', model = '', technician = '', outcome = '', page = '1', sort = 'received' } = query;
   if (category.length > 100 || model.length > 150) fail('Filter text is too long.');
   if (technician && !/^[a-f\d]{24}$/i.test(technician)) fail('Invalid technician ID.');
-  if (!['received'].includes(sort)) fail('Invalid record order.');
+  if (!['received', 'turnaround'].includes(sort)) fail('Invalid record order.');
   if (outcome && !OUTCOMES.includes(outcome)) fail('Invalid repair outcome.');
   if (!/^[1-9]\d{0,5}$/.test(page)) fail('Invalid page.');
   return { from, to, start, end, category: category.trim(), model: model.trim(), technician: technician.toLowerCase(), outcome, sort, page: Number(page) };
@@ -33,6 +33,23 @@ function matches(record, f, now) {
     (!f.technician || String(record.assignedTechnician) === f.technician) &&
     (!f.outcome || outcome(record) === f.outcome);
 }
+function completed(checks) {
+  return Array.isArray(checks) && checks.length > 0 && checks.every(c => c && ['Pass', 'Fail'].includes(c.result));
+}
+function firstInspection(record, now) {
+  const e = record.execution || {}, r = record.rework || {};
+  const snapshots = [...(e.checkHistory || []), ...(r.source ? [r.source] : []),
+    ...(r.attempts || []).map(a => ({ ...a, inspectedAt: a.completedAt })),
+    { checks: e.checks, inspectedAt: e.checksRecordedAt }];
+  const inspections = snapshots.filter(s => completed(s.checks) && s.complete !== false);
+  // An undated completed inspection prevents us from claiming which inspection was first.
+  if (inspections.some(s => !Number.isFinite(time(s.inspectedAt)) || time(s.inspectedAt) > now)) return { result: null, unknown: true };
+  inspections.sort((a, b) => time(a.inspectedAt) - time(b.inspectedAt));
+  if (!inspections.length) return { result: null, unknown: false };
+  const earliest = time(inspections[0].inspectedAt);
+  const first = inspections.filter(s => time(s.inspectedAt) === earliest);
+  return { result: first.every(s => s.checks.every(c => c.result === 'Pass')) ? 'Pass' : 'Fail', unknown: false };
+}
 function readyTime(record, now) {
   const e = record.execution || {}, start = time(record.intake?.receivedAt);
   const value = e.outcome === 'Repaired' ? e.readyForReturnAt :
@@ -40,8 +57,13 @@ function readyTime(record, now) {
   const end = time(value);
   return Number.isFinite(start) && end >= start && end <= now ? end : null;
 }
+function sum(values) {
+  const total = values.reduce((a, b) => a + b, 0);
+  if (!Number.isSafeInteger(total)) throw Object.assign(new Error('Report total exceeds supported money precision.'), { statusCode: 422 });
+  return total;
+}
 function caseRow(record, names, now) {
-  const e = record.execution || {}, ready = readyTime(record, now);
+  const e = record.execution || {}, ready = readyTime(record, now), inspection = firstInspection(record, now);
   const state = outcome(record);
   const closed = ['Repaired', 'Unsuccessful', 'Unrepairable'].includes(state) ||
     ['Closed - unrepairable', 'Quotation rejected', 'Delivered', 'Cancelled'].includes(record.status);
@@ -56,27 +78,35 @@ function caseRow(record, names, now) {
     status: record.status || 'Unspecified', outcome: state,
     receivedAt: new Date(record.intake.receivedAt).toISOString(),
     readyAt: ready === null ? null : new Date(ready).toISOString(),
+    turnaroundHours: ready === null ? null : (ready - time(record.intake.receivedAt)) / 3600000,
     completedRepair: state === 'Repaired' && ready !== null, waiting, blocked,
     acceptedQuotations: new Set(accepted.map(q => q.version)).size,
-    approvedCase: accepted.length > 0 };
+    approvedCase: accepted.length > 0, firstInspection: inspection.result, qualityUnknown: inspection.unknown };
 }
 function build(records, users, f, now = Date.now()) {
   const names = new Map(users.map(u => [String(u._id), u.fullName]));
-  const rows = records.filter(r => matches(r, f, now)).map(r => caseRow(r, names, now));
+  const selected = records.filter(r => matches(r, f, now));
+  const rows = selected.map(r => caseRow(r, names, now));
   rows.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt) || a.id.localeCompare(b.id));
-  const summary = { receivedCases: rows.length,
-    approvedQuotations: rows.reduce((n, r) => n + r.acceptedQuotations, 0),
-    approvedCases: rows.filter(r => r.approvedCase).length,
-    completedRepairs: rows.filter(r => r.completedRepair).length,
-    waitingCases: rows.filter(r => r.waiting).length,
-    blockedCases: rows.filter(r => r.blocked).length };
+  if (f.sort === 'turnaround') rows.sort((a, b) => (b.turnaroundHours ?? -1) - (a.turnaroundHours ?? -1) || a.id.localeCompare(b.id));
+  const inspected = rows.filter(r => r.firstInspection), turnaround = rows.filter(r => r.turnaroundHours !== null);
+  const summary = { receivedCases: rows.length, approvedQuotations: sum(rows.map(r => r.acceptedQuotations)),
+    approvedCases: rows.filter(r => r.approvedCase).length, completedRepairs: rows.filter(r => r.completedRepair).length,
+    waitingCases: rows.filter(r => r.waiting).length, blockedCases: rows.filter(r => r.blocked).length,
+    inspectedCases: inspected.length, firstPassCases: inspected.filter(r => r.firstInspection === 'Pass').length,
+    firstPassRate: inspected.length ? inspected.filter(r => r.firstInspection === 'Pass').length / inspected.length * 100 : null,
+    turnaroundCases: turnaround.length, averageTurnaroundHours: turnaround.length ? turnaround.reduce((n, r) => n + r.turnaroundHours, 0) / turnaround.length : null,
+  };
   const groupsBy = field => [...new Set(rows.map(r => r[field]))].map(name => {
     const group = rows.filter(r => r[field] === name);
     return { name, cases: group.length, completed: group.filter(r => r.completedRepair).length,
       blocked: group.filter(r => r.blocked).length };
   });
-  return { filters: f, generatedAt: new Date(now).toISOString(), timezone: 'Asia/Dhaka',
-    basis: 'Physical receipt cohort; current recorded case activity.',
-    summary, byCategory: groupsBy('category'), byTechnician: groupsBy('technician'), rows };
+  return { filters: f, generatedAt: new Date(now).toISOString(), timezone: 'Asia/Dhaka', basis: 'Physical receipt cohort; lifetime recorded activity through generatedAt.',
+    summary, byCategory: groupsBy('category'), byTechnician: groupsBy('technician'),
+    warnings: { unknownInspectionOrder: rows.filter(r => r.qualityUnknown).length,
+      missingReadyTimestamp: rows.filter(r => ['Repaired', 'Unsuccessful', 'Unrepairable'].includes(r.outcome) && r.readyAt === null).length,
+    },
+    rows };
 }
-module.exports = { filters, matches, build, readyTime };
+module.exports = { filters, matches, build, firstInspection, readyTime };

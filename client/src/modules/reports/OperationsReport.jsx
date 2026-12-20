@@ -6,6 +6,7 @@ import logo from '../../assets/brand/repairloop-logo.svg';
 import '../execution/execution.css';
 import './reports.css';
 
+const hours = value => value === null ? 'N/A' : value.toFixed(1) + ' h';
 const when = value => value ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' }).format(new Date(value)) : '—';
 const localDate = value => new Date(value + 21600000).toISOString().slice(0, 10);
 const defaults = () => ({ from: localDate(Date.now() - 29 * 86400000), to: localDate(Date.now()), category: '', model: '', technician: '', outcome: '', sort: 'received' });
@@ -15,8 +16,8 @@ function Breakdown({ title, rows }) {
 function Detail({ row, close }) {
   return <section className="panel" aria-label="Case report details"><div className="section-title"><h2>{row.caseNumber}</h2><button className="text-btn" onClick={close}>Close details</button></div>
     <p>{row.brand} {row.model} · {row.technician} · {row.status} · {row.outcome}</p>
-    <p>Received: {when(row.receivedAt)} · Ready: {when(row.readyAt)}</p>
-    <p>Accepted quotation versions: {row.acceptedQuotations}</p>
+    <p>Received: {when(row.receivedAt)} · Ready: {when(row.readyAt)} · Turnaround: {hours(row.turnaroundHours)}</p>
+    <p>Accepted quotation versions: {row.acceptedQuotations} · First completed inspection: {row.firstInspection || 'Unknown / no completed inspection'}</p>
     <p><Link to={'/repairs/rework#case/' + row.id}>Open rework record</Link></p>
   </section>;
 }
@@ -51,14 +52,16 @@ export default function OperationsReport() {
   const stats = summary ? [
     ['Received cases', summary.receivedCases], ['Accepted quotations', summary.approvedQuotations],
     ['Completed repairs', summary.completedRepairs], ['Waiting cases', summary.waitingCases],
-    ['Blocked cases', summary.blockedCases]
+    ['Blocked cases', summary.blockedCases],
+    ['Average turnaround', hours(summary.averageTurnaroundHours)],
+    ['First-pass quality', summary.firstPassRate === null ? 'N/A' : summary.firstPassRate.toFixed(1) + '%'],
   ] : [];
   return <div className="execution-shell reports-shell"><aside><div className="brand"><img src={logo} alt="RepairLoop" /></div><p className="nav-title">MAIN MENU</p>
     <Link className="nav" to="/dashboard">Dashboard</Link><Link className="nav" to="/repairs/rework">Failed-test rework</Link>
     <Link className="nav on" to="/reports/operations">Operations &amp; costs</Link>
     <button className="nav" onClick={() => { clearSession(); navigate('/login'); }}>Log out</button>
     <div className="side-note"><b>{user?.fullName || 'Staff'}</b><small>{user?.role} · Reporting</small></div></aside>
-    <main><header><div><p className="eyebrow">REPAIR CENTRE PORTAL</p><h1>Repair operations</h1></div><div className="avatar">RP</div></header>
+    <main><header><div><p className="eyebrow">REPAIR CENTRE PORTAL</p><h1>Repair operations &amp; quality</h1></div><div className="avatar">RP</div></header>
       <section className="panel"><h2>Report filters</h2>
         <p>Date range selects cases by physical receipt date in Asia/Dhaka. Figures show their recorded activity through report generation.</p>
         <form className="report-filters" onSubmit={e => { e.preventDefault(); changeQuery({ ...form, page: 1 }); }}>
@@ -68,7 +71,7 @@ export default function OperationsReport() {
           <label>Device model<input maxLength="150" placeholder="All models" value={form.model} onChange={e => setForm({ ...form, model: e.target.value })} /></label>
           <label>Assigned technician<select value={form.technician} onChange={e => setForm({ ...form, technician: e.target.value })}><option value="">All technicians</option>{technicians.map(t => <option key={t.id} value={t.id}>{t.name}{t.active ? '' : ' (inactive)'}</option>)}</select></label>
           <label>Repair outcome<select value={form.outcome} onChange={e => setForm({ ...form, outcome: e.target.value })}><option value="">All outcomes</option>{['Pending', 'Rework pending', 'Repaired', 'Unsuccessful', 'Unrepairable'].map(v => <option key={v}>{v}</option>)}</select></label>
-          <label>Record order<select value={form.sort} onChange={e => setForm({ ...form, sort: e.target.value })}><option value="received">Most recently received</option></select></label>
+          <label>Record order<select value={form.sort} onChange={e => setForm({ ...form, sort: e.target.value })}><option value="received">Most recently received</option><option value="turnaround">Longest turnaround</option></select></label>
           <div className="form-actions"><button className="primary" disabled={busy || detailBusy}>Apply filters</button><button type="button" className="secondary" disabled={busy || detailBusy} onClick={() => { const value = defaults(); setForm(value); changeQuery({ ...value, page: 1 }); }}>Reset</button>
           <button type="button" className="text-btn" disabled={busy || detailBusy} onClick={() => { setBusy(true); setData(null); setDetail(null); setError(''); setRefresh(n => n + 1); }}>Refresh report</button></div>
         </form>
@@ -77,11 +80,16 @@ export default function OperationsReport() {
       {busy && <p role="status">Loading report…</p>}
       {data && <><p className="report-muted">Generated {when(data.generatedAt)} · {data.timezone} · {data.total} cases</p>
         <div className="stats">{stats.map(([label, value]) => <a className="stat" href="#report-records" key={label}><span>{label}</span><strong>{value}</strong><small>View underlying cases ↓</small></a>)}</div>
-        <section className="panel"><h2>Report definitions</h2><p>Accepted quotations count distinct accepted versions, including superseded versions. Waiting and blocked are current queue states and can overlap. Completed repairs require a recorded Repaired outcome and a valid ready timestamp.</p><p>Turnaround and first-pass quality are added in Part 2. Financial records are added in Part 3.</p></section>
+        <section className="panel"><h2>How these figures are calculated</h2><p>First-pass quality: {summary.firstPassCases} / {summary.inspectedCases} cases with a first completed inspection. A later rework pass does not turn an earlier failure into a first pass.</p>
+          <p>Average turnaround uses {summary.turnaroundCases} cases with valid receipt and ready-for-return timestamps. Unsuccessful or unrepairable repair closure counts as ready for return; delivery itself is separate. No completed observations means N/A.</p>
+          <p>Accepted quotations count distinct accepted versions, including superseded versions, across {summary.approvedCases} cases. Waiting is the current pre-work, approval or quality queue; blocked cases may overlap.</p>
+<p>Part 3 adds payments, recorded parts costs and their source records.</p>
+          {Object.values(data.warnings).some(Boolean) && <p role="status">Data needing review — unknown inspection order: {data.warnings.unknownInspectionOrder}; missing ready timestamps: {data.warnings.missingReadyTimestamp}.</p>}
+        </section>
         <Breakdown title="By device category" rows={data.byCategory} /><Breakdown title="By assigned technician" rows={data.byTechnician} />
-        <section className="panel" id="report-records"><h2>Underlying repair records</h2><p>View source records for quotation counts and repair status.</p>
-          <div className="report-scroll"><table><thead><tr><th>Case / device</th><th>Technician</th><th>Outcome / queue</th><th>Received / ready</th><th>Accepted quotes</th><th>Records</th></tr></thead><tbody>
-            {data.rows.map(row => <tr key={row.id}><td>{row.caseNumber}<small>{row.category} · {row.brand} {row.model}</small></td><td>{row.technician}<small>{row.technicianId}</small></td><td>{row.outcome}<small>{row.status}{row.waiting ? ' · Waiting' : ''}{row.blocked ? ' · Blocked' : ''}</small></td><td>{when(row.receivedAt)}<small>{when(row.readyAt)}</small></td><td>{row.acceptedQuotations}</td><td><button className="text-btn" disabled={detailBusy} onClick={() => show(row.id)}>View records</button></td></tr>)}
+        <section className="panel" id="report-records"><h2>Underlying repair records</h2><p>View source records for quotation counts, quality and turnaround.</p>
+          <div className="report-scroll"><table><thead><tr><th>Case / device</th><th>Technician</th><th>Outcome / queue</th><th>Received / ready</th><th>Accepted quotes</th><th>First inspection</th><th>Turnaround</th><th>Records</th></tr></thead><tbody>
+            {data.rows.map(row => <tr key={row.id}><td>{row.caseNumber}<small>{row.category} · {row.brand} {row.model}</small></td><td>{row.technician}<small>{row.technicianId}</small></td><td>{row.outcome}<small>{row.status}{row.waiting ? ' · Waiting' : ''}{row.blocked ? ' · Blocked' : ''}</small></td><td>{when(row.receivedAt)}<small>{when(row.readyAt)}</small></td><td>{row.acceptedQuotations}</td><td>{row.firstInspection || 'N/A'}</td><td>{hours(row.turnaroundHours)}</td><td><button className="text-btn" disabled={detailBusy} onClick={() => show(row.id)}>View records</button></td></tr>)}
           </tbody></table></div>
           {!data.rows.length && <p>No physically received cases match these filters.</p>}
           <div className="form-actions"><button className="secondary" disabled={query.page <= 1 || detailBusy} onClick={() => changeQuery({ ...query, page: query.page - 1 })}>Previous</button><span>Page {query.page} · {data.total} records</span><button className="secondary" disabled={query.page * data.pageSize >= data.total || detailBusy} onClick={() => changeQuery({ ...query, page: query.page + 1 })}>Next</button></div>
