@@ -5,6 +5,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
+import OperationsReport from "./modules/reports/OperationsReport";
 import ReworkWorkspace from "./modules/rework/ReworkWorkspace";
 import { VerifyEmailPage, VerificationPendingPage, 
     VerificationExpiredPage, VerificationSuccessPage, } from "./pages/auth/VerifyEmailPage.jsx";
@@ -30,6 +31,8 @@ function App() {
                         </ProtectedRoute>
                     }
                 />
+
+                <Route path="/reports/operations" element={<ProtectedRoute allowedRoles={['Manager', 'Admin']}><OperationsReport /></ProtectedRoute>} />
 
                 {/* AUTH-03: Email Verification */}
                 <Route path="/repairs/rework" element={<ProtectedRoute allowedRoles={['Customer', 'Manager', 'Technician', 'Admin']}><ReworkWorkspace /></ProtectedRoute>} />

@@ -20,6 +20,7 @@ const DashboardPage = () => {
             <h1>Welcome to RepairLoop!</h1>
             <h2>{dashboardTitles[role] || "Dashboard"}</h2>
             <p>You have successfully logged in.</p>
+            {['Manager', 'Admin'].includes(role) && <p><Link to="/reports/operations">Repair operations &amp; costs</Link></p>}
             {['Customer', 'Manager', 'Technician', 'Admin'].includes(role) && <p><Link to="/repairs/rework">Failed-test rework</Link></p>}
         </div>
     );
