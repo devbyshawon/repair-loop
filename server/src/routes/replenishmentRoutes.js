@@ -12,6 +12,12 @@ const {
     reviewPlan,
 } = require("../controllers/replenishmentController");
 
+const {
+    getSelectedOffers,
+    getPlanPurchasing,
+    createPlanOrder,
+} = require("../controllers/replenishmentPurchasingController");
+
 const router = express.Router();
 
 const canView = authorizeRoles(
@@ -52,10 +58,19 @@ router.get("/session", canView, (req, res) => {
 });
 
 router.get("/parts", canView, listParts);
+router.get("/offers", canPrepare, getSelectedOffers);
 router.post("/suggestions", canPrepare, getSuggestions);
 
 router.get("/", canView, listPlans);
 router.post("/", canPrepare, createPlan);
+
+router.get("/:id/purchasing", canView, getPlanPurchasing);
+
+router.post(
+    "/:id/items/:itemId/orders",
+    canPrepare,
+    createPlanOrder
+);
 
 router.patch("/:id/review", canReview, reviewPlan);
 router.get("/:id", canView, getPlan);

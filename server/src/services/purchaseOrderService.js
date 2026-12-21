@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 
 const PurchaseOrder = require("../models/PurchaseOrder");
 const SupplierRequirement = require("../models/SupplierRequirement");
+const ReplenishmentPlan = require("../models/ReplenishmentPlan");
+
 const {
     getSelectedPurchaseOffer,
 } = require("./purchaseOfferService");
@@ -64,11 +66,6 @@ const checkF3OrderAllowance = async (
         );
     }
 
-    /*
-     * Write to the shared requirement inside this transaction.
-     * Concurrent order creations must contend on this document,
-     * so a transaction retry checks the allowance again.
-     */
     const requirement = await SupplierRequirement.findOneAndUpdate(
         {
             _id: offer.requirementId,
@@ -93,10 +90,6 @@ const checkF3OrderAllowance = async (
         );
     }
 
-    /*
-     * Include existing orders created before this protection was added.
-     * Their immutable offer reference identifies the same F3 selection.
-     */
     const existingOrders = await PurchaseOrder.find({
         "selectedOffer.source": "F3",
         "selectedOffer.reference": offer.reference,
@@ -146,10 +139,138 @@ const checkF3OrderAllowance = async (
     }
 };
 
+const checkPlanOrderAllowance = async ({
+    planId,
+    itemId,
+    operationKey,
+    offer,
+    orderedQuantity,
+    session,
+}) => {
+    if (
+        !mongoose.isObjectIdOrHexString(planId) ||
+        !mongoose.isObjectIdOrHexString(itemId)
+    ) {
+        throw orderError("A valid replenishment plan and item are required.");
+    }
+
+    if (
+        typeof operationKey !== "string" ||
+        !operationKey.trim() ||
+        operationKey.trim().length > 100
+    ) {
+        throw orderError(
+            "Provide an operation key of up to 100 characters."
+        );
+    }
+
+    const plan = await ReplenishmentPlan.findById(planId)
+        .session(session);
+
+    if (!plan) {
+        throw orderError("Replenishment plan not found.", 404);
+    }
+
+    if (plan.status !== "APPROVED") {
+        throw orderError(
+            "Only approved replenishment plans can prepare purchase orders.",
+            409
+        );
+    }
+
+    const item = plan.items.id(itemId);
+
+    if (!item) {
+        throw orderError("The item does not belong to this plan.", 404);
+    }
+
+    if (String(item.part) !== String(offer.part._id)) {
+        throw orderError(
+            "The selected supplier offer does not match the plan item.",
+            409
+        );
+    }
+
+    if (
+        !Number.isSafeInteger(item.plannedQuantity) ||
+        item.plannedQuantity <= 0
+    ) {
+        throw orderError(
+            "This plan item has no approved purchasing quantity.",
+            409
+        );
+    }
+
+    // A write to the shared plan coordinates concurrent order creation.
+    // If another request changes it, the transaction retries and
+    // recalculates the remaining allowance.
+    plan.operationVersion += 1;
+    await plan.save({ session });
+
+    const existingOrders = await PurchaseOrder.find({
+        replenishmentPlan: plan._id,
+        replenishmentItem: item._id,
+        approvalStatus: { $in: ["PENDING", "APPROVED"] },
+    })
+        .select("orderedQuantity cancelledQuantity")
+        .session(session)
+        .lean();
+
+    let allocatedQuantity = 0;
+
+    for (const order of existingOrders) {
+        if (
+            !Number.isSafeInteger(order.orderedQuantity) ||
+            !Number.isSafeInteger(order.cancelledQuantity) ||
+            order.orderedQuantity <= 0 ||
+            order.cancelledQuantity < 0 ||
+            order.cancelledQuantity > order.orderedQuantity
+        ) {
+            throw orderError(
+                "A linked purchase order has inconsistent quantities.",
+                409
+            );
+        }
+
+        // Received units remain allocated to this plan.
+        // Rejected orders and formally cancelled units release allowance.
+        allocatedQuantity +=
+            order.orderedQuantity - order.cancelledQuantity;
+
+        if (!Number.isSafeInteger(allocatedQuantity)) {
+            throw orderError(
+                "The allocated plan quantity is too large.",
+                409
+            );
+        }
+    }
+
+    const remainingQuantity = Math.max(
+        0,
+        item.plannedQuantity - allocatedQuantity
+    );
+
+    if (orderedQuantity > remainingQuantity) {
+        throw orderError(
+            `Only ${remainingQuantity} units remain available to order for this plan item.`,
+            409
+        );
+    }
+
+    return {
+        replenishmentPlan: plan._id,
+        replenishmentItem: item._id,
+        replenishmentOperationKey: operationKey.trim(),
+    };
+};
+
 const createPurchaseOrder = async ({
     offerReference,
     orderedQuantity,
     createdBy,
+    planId,
+    itemId,
+    operationKey,
 }) => {
     validateUserId(createdBy);
 
@@ -159,6 +280,11 @@ const createPurchaseOrder = async ({
     ) {
         throw orderError("Order quantity must be a positive whole number.");
     }
+
+    const hasPlanInput =
+        planId !== undefined ||
+        itemId !== undefined ||
+        operationKey !== undefined;
 
     const session = await mongoose.startSession();
 
@@ -175,6 +301,19 @@ const createPurchaseOrder = async ({
                 throw orderError(
                     "Order quantity exceeds the selected offer quantity."
                 );
+            }
+
+            let planLinks = {};
+
+            if (hasPlanInput) {
+                planLinks = await checkPlanOrderAllowance({
+                    planId,
+                    itemId,
+                    operationKey,
+                    offer,
+                    orderedQuantity,
+                    session,
+                });
             }
 
             if (offer.source === "F3") {
@@ -200,6 +339,7 @@ const createPurchaseOrder = async ({
                 },
                 orderedQuantity,
                 createdBy,
+                ...planLinks,
             };
 
             getOrderTotals(orderData);
@@ -213,6 +353,18 @@ const createPurchaseOrder = async ({
         });
 
         return result;
+    } catch (error) {
+        if (
+            hasPlanInput &&
+            (error.code === 11000 || error.name === "VersionError")
+        ) {
+            throw orderError(
+                "The order operation already exists or the plan changed. Refresh and check linked orders.",
+                409
+            );
+        }
+
+        throw error;
     } finally {
         await session.endSession();
     }
