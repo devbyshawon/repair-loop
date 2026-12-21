@@ -1,16 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import API from '../../services/authService';
 import { clearSession, getSession } from '../../utils/authSession';
 import logo from '../../assets/brand/repairloop-logo.svg';
 import '../execution/execution.css';
 import './reports.css';
+import { defaultReportFilters as defaults, readReportLocation, reportSearchParams } from './reportLocation';
 
 const bdt = paisa => new Intl.NumberFormat('en-BD', { style: 'currency', currency: 'BDT' }).format(paisa / 100);
 const hours = value => value === null ? 'N/A' : value.toFixed(1) + ' h';
 const when = value => value ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' }).format(new Date(value)) : '—';
-const localDate = value => new Date(value + 21600000).toISOString().slice(0, 10);
-const defaults = () => ({ from: localDate(Date.now() - 29 * 86400000), to: localDate(Date.now()), category: '', model: '', technician: '', outcome: '', sort: 'received' });
 function Breakdown({ title, rows }) {
   return <section className="panel"><h2>{title}</h2><div className="report-scroll"><table><thead><tr><th>Group</th><th>Cases</th><th>Repaired</th><th>Blocked</th><th>Collected</th><th>Parts cost</th></tr></thead><tbody>{rows.map(row => <tr key={row.name}><td>{row.name}</td><td>{row.cases}</td><td>{row.completed}</td><td>{row.blocked}</td><td>{bdt(row.collectedPaisa)}</td><td>{bdt(row.partsCostPaisa)}</td></tr>)}</tbody></table></div></section>;
 }
@@ -30,11 +29,18 @@ function Detail({ row, close }) {
   </section>;
 }
 export default function OperationsReport() {
+  const [params, setParams] = useSearchParams();
+  const search = params.toString();
+  const saved = useMemo(() => readReportLocation(new URLSearchParams(search)), [search]);
+  return <ReportWorkspace key={search} initialQuery={saved.query} initialCaseId={saved.caseId} setParams={setParams} />;
+}
+function ReportWorkspace({ initialQuery, initialCaseId, setParams }) {
   const navigate = useNavigate(), user = getSession()?.user;
-  const [form, setForm] = useState(defaults), [query, setQuery] = useState(() => ({ ...defaults(), page: 1 }));
+  const query = initialQuery;
+  const [form, setForm] = useState(() => ({ ...initialQuery }));
   const [data, setData] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(true);
   const [technicians, setTechnicians] = useState([]);
-  const [detail, setDetail] = useState(null), [detailBusy, setDetailBusy] = useState(false);
+  const [detail, setDetail] = useState(null), [detailBusy, setDetailBusy] = useState(Boolean(initialCaseId));
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -49,13 +55,25 @@ export default function OperationsReport() {
     }).catch(e => { if (!controller.signal.aborted) { setError(e.response?.data?.message || 'Could not load report. Check the server connection.'); setBusy(false); } });
     return () => controller.abort();
   }, [query, refresh]);
-  const changeQuery = next => { setBusy(true); setData(null); setError(''); setDetail(null); setQuery(next); };
-  const show = async id => {
-    setDetailBusy(true); setError(''); setDetail(null);
-    try { const response = await API.get('/reports/cases/' + id, { params: query }); setDetail(response.data); }
-    catch (e) { setError(e.response?.data?.message || 'Could not load source records.'); }
-    finally { setDetailBusy(false); }
+  useEffect(() => {
+    if (!initialCaseId) return undefined;
+    const controller = new AbortController();
+    API.get('/reports/cases/' + initialCaseId, { params: query, signal: controller.signal })
+      .then(response => { setDetail(response.data); setDetailBusy(false); })
+      .catch(e => {
+        if (!controller.signal.aborted) {
+          setError(e.response?.data?.message || 'Could not load source records.');
+          setDetailBusy(false);
+        }
+      });
+    return () => controller.abort();
+  }, [initialCaseId, query, refresh]);
+  const changeQuery = next => {
+    setBusy(true); setData(null); setError(''); setDetail(null);
+    setParams(reportSearchParams(next));
+    setRefresh(value => value + 1);
   };
+  const show = id => setParams(reportSearchParams(query, id));
   const summary = data?.summary;
   const stats = summary ? [
     ['Received cases', summary.receivedCases], ['Accepted quotations', summary.approvedQuotations],
@@ -82,7 +100,7 @@ export default function OperationsReport() {
           <label>Repair outcome<select value={form.outcome} onChange={e => setForm({ ...form, outcome: e.target.value })}><option value="">All outcomes</option>{['Pending', 'Rework pending', 'Repaired', 'Unsuccessful', 'Unrepairable'].map(v => <option key={v}>{v}</option>)}</select></label>
           <label>Record order<select value={form.sort} onChange={e => setForm({ ...form, sort: e.target.value })}><option value="received">Most recently received</option><option value="partsCost">Highest parts cost</option><option value="turnaround">Longest turnaround</option></select></label>
           <div className="form-actions"><button className="primary" disabled={busy || detailBusy}>Apply filters</button><button type="button" className="secondary" disabled={busy || detailBusy} onClick={() => { const value = defaults(); setForm(value); changeQuery({ ...value, page: 1 }); }}>Reset</button>
-          <button type="button" className="text-btn" disabled={busy || detailBusy} onClick={() => { setBusy(true); setData(null); setDetail(null); setError(''); setRefresh(n => n + 1); }}>Refresh report</button></div>
+          <button type="button" className="text-btn" disabled={busy || detailBusy} onClick={() => { setBusy(true); setData(null); setDetail(null); setDetailBusy(Boolean(initialCaseId)); setError(''); setRefresh(n => n + 1); }}>Refresh report</button></div>
         </form>
       </section>
       {error && <p className="notice error" role="alert">{error}</p>}
@@ -105,6 +123,6 @@ export default function OperationsReport() {
         </section>
       </>}
       {detailBusy && <p role="status">Loading source records…</p>}
-      {detail && <Detail row={detail} close={() => setDetail(null)} />}
+      {detail && <Detail row={detail} close={() => setParams(reportSearchParams(query))} />}
     </main></div>;
 }

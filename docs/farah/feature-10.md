@@ -85,3 +85,12 @@ Frontend production build and targeted ESLint are required. Interactive browser 
 ## Known limits
 The first-pass rate is only as reliable as saved inspection chronology. Legacy records with missing timestamps require source review rather than guessed passes.
 No operating expenses, labour cost, refunds or supplier credits are inferred. The feature reports collected payments and recorded part issue costs separately.
+
+## Report view persistence
+Applied filters, record order, page and selected case are encoded in the report URL.
+Reloading the page re-fetches current records using the same URL parameters and reopens the selected details.
+Back/Forward and reopening the same link restore that view. Close details removes only the case parameter.
+Reset intentionally returns the default filters and closes details; drafts not submitted with Apply filters are not saved.
+URL parameters contain no token or credentials and do not bypass Manager/Admin access or backend validation.
+This does not save a financial snapshot: report data is still freshly loaded from the backend.
+Frontend state checks: node --test client/test/reportLocation.test.mjs
