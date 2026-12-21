@@ -1,0 +1,122 @@
+const express = require("express");
+const cors = require("cors");
+
+const errorMiddleware = require("./middleware/errorMiddleware");
+const app = express();
+
+// Authentication and administration
+const authRoutes = require("./routes/authRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+
+// F1: Repair Intake & Assessment
+const { createIntakeRouter } = require("./routes/intakeRoutes");
+
+// F2: Spare-Part Inventory
+const inventoryRoutes = require("./routes/inventoryRoutes");
+
+// F3: Supplier Quotation Comparison
+const supplierRoutes = require("./routes/supplierRoutes");
+
+// F4: Temporary Device Lending
+const loanDeviceRoutes = require("./routes/loanDeviceRoutes");
+const loanRequestRoutes = require("./routes/loanRequestRoutes");
+const loanAgreementRoutes = require("./routes/loanAgreementRoutes");
+
+// F5: Repair Execution
+const executionRoutes = require("./modules/execution/routes");
+
+// F6: Purchase Orders
+const purchaseOrderRoutes = require("./routes/purchaseOrderRoutes");
+
+// F7: Repair Invoicing and Payment
+const invoiceRoutes = require("./routes/invoiceRoutes");
+const paymentRoutes = require("./routes/paymentRoutes");
+const sslcommerzRoutes = require("./routes/sslcommerzRoutes");
+
+// F8: Repair Cost Comparison
+const costComparisonRoutes = require("./routes/costComparisonRoutes");
+
+// F9: Failed Test Rework
+const reworkRoutes = require("./modules/rework/routes");
+
+// F11: Supplier Claims Management
+const supplierClaimRoutes = require("./routes/supplierClaimRoutes");
+
+// F13: Service Appointment Booking and Management
+const appointmentRoutes = require("./routes/appointmentRoutes");
+
+// F15: Device Pickup, Delivery and Collection
+const transportRoutes = require("./routes/transportRoutes");
+
+app.use(
+    cors({
+        origin: process.env.CLIENT_URL || "http://localhost:5173",
+    })
+);
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.get("/api/health", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "RepairLoop API is running",
+    });
+});
+
+// Authentication and administration
+app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
+
+// F1: Repair Intake & Assessment
+app.use("/api/cases", createIntakeRouter());
+
+// F2: Spare-Part Inventory
+app.use("/api/inventory", inventoryRoutes);
+
+// F3: Supplier Quotation Comparison
+app.use("/api/suppliers", supplierRoutes);
+
+// F4: Temporary Device Lending
+app.use("/api/loan-devices", loanDeviceRoutes);
+app.use("/api/loan-requests", loanRequestRoutes);
+app.use("/api/loan-agreements", loanAgreementRoutes);
+
+// F5: Repair Execution
+app.use("/api/execution", executionRoutes());
+
+// F6: Purchase Orders
+app.use("/api/purchase-orders", purchaseOrderRoutes);
+
+// F7: Repair Invoicing and Payment
+app.use("/api/invoices", invoiceRoutes);
+app.use("/api/payments/sslcommerz", sslcommerzRoutes);
+app.use("/api/payments", paymentRoutes);
+
+// F8: Repair Cost Comparison
+app.use("/api/cost-comparisons", costComparisonRoutes);
+
+// F9: Failed Test Rework
+app.use("/api/rework", reworkRoutes());
+
+// F11: Supplier Claims Management
+app.use("/api/supplier-claims", supplierClaimRoutes);
+
+// F13: Service Appointment Booking and Management
+app.use("/api/appointments", appointmentRoutes);
+
+// F15: Device Pickup, Delivery and Collection
+app.use("/api/transport", transportRoutes);
+
+// Not found
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: `Route not found: ${req.originalUrl}`,
+    });
+});
+
+// Global error handler
+app.use(errorMiddleware);
+
+module.exports = app;
