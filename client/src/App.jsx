@@ -8,6 +8,7 @@ import DashboardPage from "./pages/DashboardPage";
 import InventoryPage from "./pages/InventoryPage";
 import PurchaseOrdersPage from "./pages/PurchaseOrdersPage";
 import SupplierClaimsPage from "./pages/SupplierClaimsPage";
+import ReplenishmentPlansPage from "./pages/ReplenishmentPlansPage";
 
 import {
     VerifyEmailPage,
@@ -24,14 +25,13 @@ import {
     ResetPasswordExpiredPage,
 } from "./pages/auth/PasswordResetPages.jsx";
 
+const inventoryRoles = ["Inventory Officer", "Manager", "Admin"];
+
 function App() {
     return (
         <BrowserRouter>
             <Routes>
-                {/* AUTH-01: Registration */}
                 <Route path="/register" element={<RegisterPage />} />
-
-                {/* AUTH-02: Login */}
                 <Route path="/login" element={<LoginPage />} />
 
                 <Route
@@ -43,7 +43,6 @@ function App() {
                     }
                 />
 
-                {/* AUTH-03: Email Verification */}
                 <Route path="/verify-email" element={<VerifyEmailPage />} />
                 <Route
                     path="/verification-pending"
@@ -58,7 +57,6 @@ function App() {
                     element={<VerificationSuccessPage />}
                 />
 
-                {/* AUTH-04: Password Recovery */}
                 <Route
                     path="/forgot-password"
                     element={<ForgotPasswordPage />}
@@ -80,58 +78,43 @@ function App() {
                     element={<ResetPasswordExpiredPage />}
                 />
 
-                {/* F2: Inventory */}
                 <Route
                     path="/inventory"
                     element={
-                        <ProtectedRoute
-                            allowedRoles={[
-                                "Inventory Officer",
-                                "Manager",
-                                "Admin",
-                            ]}
-                        >
+                        <ProtectedRoute allowedRoles={inventoryRoles}>
                             <InventoryPage />
                         </ProtectedRoute>
                     }
                 />
 
-                {/* F6: Purchase Orders */}
                 <Route
                     path="/purchase-orders"
                     element={
-                        <ProtectedRoute
-                            allowedRoles={[
-                                "Inventory Officer",
-                                "Manager",
-                                "Admin",
-                            ]}
-                        >
+                        <ProtectedRoute allowedRoles={inventoryRoles}>
                             <PurchaseOrdersPage />
                         </ProtectedRoute>
                     }
                 />
 
-                {/* F11: Supplier Claims */}
                 <Route
                     path="/supplier-claims"
                     element={
-                        <ProtectedRoute
-                            allowedRoles={[
-                                "Inventory Officer",
-                                "Manager",
-                                "Admin",
-                            ]}
-                        >
+                        <ProtectedRoute allowedRoles={inventoryRoles}>
                             <SupplierClaimsPage />
                         </ProtectedRoute>
                     }
                 />
 
-                {/* Default route */}
-                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route
+                    path="/replenishment-plans"
+                    element={
+                        <ProtectedRoute allowedRoles={inventoryRoles}>
+                            <ReplenishmentPlansPage />
+                        </ProtectedRoute>
+                    }
+                />
 
-                {/* Unknown route */}
+                <Route path="/" element={<Navigate to="/login" replace />} />
                 <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
         </BrowserRouter>
