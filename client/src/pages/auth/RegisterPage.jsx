@@ -213,8 +213,9 @@ const RegisterPage = () => {
 
             saveAuthSession(response.token, response.user, false);
 
-            setMessageType("success");
-            setServerMessage(response.message);
+            navigate("/dashboard", {
+                replace: true,
+            });
 
         } catch (error) {
             setMessageType("error");

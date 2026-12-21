@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { getSession } from "../../utils/authSession";
-import { supplierAPI } from "../../services/authService";
+import { supplierAPI } from "../../services/supplierService";
 
 import "../../styles/inventory.css";
 
