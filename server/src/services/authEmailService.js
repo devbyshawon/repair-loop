@@ -8,8 +8,22 @@ const getClientUrl = () => {
     return process.env.CLIENT_URL.replace(/\/$/, "");
 };
 
+const escapeHtml = (value = "") => {
+    return String(value).replace(/[&<>"']/g, (character) => {
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+        };
+
+        return entities[character];
+    });
+};
 
 const sendVerificationEmail = async (email, fullName, token, expiryHours = 24) => {
+    const safeName = escapeHtml(fullName);
     const verificationLink = `${getClientUrl()}/verify-email?token=${encodeURIComponent(token)}`;
     await sendEmail({
         to: email,
@@ -32,7 +46,7 @@ const sendVerificationEmail = async (email, fullName, token, expiryHours = 24) =
             <div style="font-family: Arial, sans-serif; color: #3E102A;">
                 <h2>Verify Your RepairLoop Account</h2>
 
-                <p>Hello ${fullName},</p>
+                <p>Hello ${safeName},</p>
 
                 <p>
                     Please click the button below to verify
@@ -127,6 +141,8 @@ const sendPasswordResetEmail = async (email, token, expiryMinutes = 60) => {
 
 
 const sendEmployeeInvitationEmail = async (email, fullName, role, token, expiryMinutes = 60) => {
+    const safeName = escapeHtml(fullName);
+    const safeRole = escapeHtml(role);
     const setupLink = `${getClientUrl()}/reset-password?token=${encodeURIComponent(token)}`;
     await sendEmail({
         to: email,
@@ -158,7 +174,7 @@ const sendEmployeeInvitationEmail = async (email, fullName, role, token, expiryM
             <div style="font-family: Arial, sans-serif; color: #3E102A;">
                 <h2>Welcome to RepairLoop!</h2>
 
-                <p>Hello ${fullName},</p>
+                <p>Hello ${safeName},</p>
 
                 <p>
                     An administrator has created a RepairLoop
@@ -166,7 +182,7 @@ const sendEmployeeInvitationEmail = async (email, fullName, role, token, expiryM
                 </p>
 
                 <p>
-                    <strong>Assigned Role:</strong> ${role}
+                    <strong>Assigned Role:</strong> ${safeRole}
                 </p>
 
                 <p>

@@ -119,6 +119,8 @@
 
 .inventory-refresh {
     min-width: 95px;
+    align-self: flex-end;
+
 }
 
 .inventory-results {
@@ -127,7 +129,7 @@
     align-items: center;
     gap: 15px;
     margin: 0 2px 14px;
-    color: #806D70;
+    color: #999999;
     font-size: 12px;
 }
 
@@ -192,7 +194,7 @@
 
 .inventory-number {
     font-variant-numeric: tabular-nums;
-    text-align: right;
+    text-align: left;
     white-space: nowrap;
 }
 
@@ -256,10 +258,6 @@
     text-decoration: underline;
 }
 
-.inventory-text-btn--danger {
-    color: #B42318;
-}
-
 .inventory-text-btn:disabled {
     opacity: .45;
     cursor: not-allowed;
@@ -267,7 +265,7 @@
 
 .inventory-empty-state {
     padding: 42px 20px !important;
-    color: #806D70 !important;
+    color: #999999 !important;
     text-align: center;
 }
 
@@ -426,7 +424,7 @@
 
 .inventory-modal-header p:not(.repair-eyebrow) {
     margin: 7px 0 0;
-    color: #806D70;
+    color: #777777;
     font-size: 12px;
     line-height: 1.5;
 }
@@ -494,7 +492,7 @@
 }
 
 .inventory-modal .repair-field small {
-    color: #806D70;
+    color: #999999;
     font-size: 11px;
     line-height: 1.5;
 }
@@ -526,7 +524,7 @@
 
 .inventory-history-summary {
     margin: 0 0 16px;
-    color: #806D70;
+    color: #999999;
     font-size: 12px;
 }
 
@@ -854,9 +852,16 @@
 .inventory-part-summary strong { font-size: 15px; font-weight: 700; }
 .inventory-part-summary > span { color: #806D70; font-size: 12px; }
 .inventory-part-summary small { margin-top: 5px; color: #66545D; font-size: 12px; }
-.inventory-adjustment-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
-.inventory-status-filter { width: min(100%, 260px); }
-.inventory-adjustment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 0 14px; color: #806D70; font-size: 12px; }
+.inventory-adjustment-toolbar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+.inventory-adjustment-toolbar .inventory-status-filter { margin-bottom: 0;}
+.inventory-adjustment-toolbar .inventory-refresh {
+    min-height: 44px;
+    margin-bottom: 0;
+    align-self: flex-end;
+    box-sizing: border-box;
+}
+.inventory-status-filter { display: flex; flex-direction: column; width: min(100%, 260px); }
+.inventory-adjustment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 0 14px; color: #999999; font-size: 12px; }
 .inventory-adjustment-meta strong { color: #3E102A; font-size: 13px; }
 .inventory-adjustment-table-wrap { width: 100%; }
 .inventory-adjustment-table { min-width: 1050px; table-layout: auto; }
@@ -888,4 +893,206 @@
     .inventory-adjustment-table td.inventory-empty-state { display: block; text-align: center !important; }
     .inventory-adjustment-table td.inventory-empty-state::before { content: none; }
     .inventory-review-actions { flex-direction: row; flex-wrap: wrap; }
+}
+
+
+/* =========================================
+   SUPPLIER REQUIREMENT LOOKUP
+========================================= */
+
+.supplier-requirement-lookup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+}
+
+.supplier-requirement-lookup .repair-field {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+.supplier-requirement-lookup select {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid #E8DCD5;
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: #3E102A;
+    font: inherit;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.supplier-requirement-lookup select:focus {
+    border-color: #FF9D28;
+    box-shadow: 0 0 0 3px rgba(255, 157, 40, 0.13);
+}
+
+.supplier-requirement-lookup select:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.supplier-no-requirements {
+    margin: 14px 0 0;
+    color: #806B74;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .supplier-requirement-lookup {
+        grid-template-columns: 1fr;
+    }
+
+    .supplier-requirement-lookup button {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   SUPPLIER PAGE
+========================================= */
+
+.supplier-requirement-lookup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+}
+
+.supplier-requirement-lookup .repair-field {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+.supplier-requirement-lookup select {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid #E8DCD5;
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: #3E102A;
+    font: inherit;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.supplier-requirement-lookup select:focus {
+    border-color: #FF9D28;
+    box-shadow: 0 0 0 3px rgba(255, 157, 40, 0.13);
+}
+
+.supplier-overview-grid,
+.supplier-selected-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.supplier-overview-grid .inventory-notice h2,
+.supplier-selected-grid .inventory-notice h2 {
+    margin: 6px 0 0;
+}
+
+.supplier-overview-code {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.supplier-specification {
+    margin-top: 18px;
+}
+
+.supplier-specification > p:last-child {
+    margin: 6px 0 0;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.supplier-action-card .repair-list-heading {
+    margin-bottom: 0;
+}
+
+.supplier-selection-hint {
+    margin: 14px 0 0;
+    color: #806B74;
+    font-size: 13px;
+}
+
+.supplier-ineligibility-list {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.supplier-selection-preview {
+    padding: 17px;
+    border: 1px solid #F0E7E1;
+    border-radius: 12px;
+    background: #FFF8F3;
+}
+
+.supplier-selection-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+}
+
+.supplier-selection-preview-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.supplier-selection-preview-grid small {
+    color: #806B74;
+    font-size: 12px;
+}
+
+.supplier-selection-preview-grid strong {
+    color: #3E102A;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.supplier-selection-reason {
+    margin-top: 20px;
+}
+
+.supplier-no-requirements {
+    margin: 14px 0 0;
+    color: #806B74;
+    font-size: 13px;
+}
+
+@media (max-width: 760px) {
+    .supplier-requirement-lookup {
+        grid-template-columns: 1fr;
+    }
+
+    .supplier-requirement-lookup button {
+        width: 100%;
+    }
+
+    .supplier-action-card .repair-list-heading {
+        align-items: flex-start;
+    }
+
+    .supplier-action-card .repair-list-heading > button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .supplier-selection-preview-grid {
+        grid-template-columns: 1fr;
+    }
 }

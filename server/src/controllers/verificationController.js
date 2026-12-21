@@ -1,10 +1,10 @@
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 
-const User = require("../../models/User");
-const generateSecureToken = require("../../utils/generateSecureToken");
+const User = require("../models/User");
+const generateSecureToken = require("../utils/generateSecureToken");
 
-const { sendVerificationEmail } = require("../../services/authEmailService");
+const { sendVerificationEmail } = require("../services/authEmailService");
 
 const isValidEmail = (email) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);

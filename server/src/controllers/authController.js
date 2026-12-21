@@ -1,12 +1,11 @@
 const bcrypt = require("bcryptjs");
-const crypto = require("crypto");
+const User = require("../models/User");
 
-const User = require("../../models/User");
-const sendEmail = require("../../services/emailService");
-const generateVerificationToken = require("../../utils/generateVerificationToken");
+const generateVerificationToken = require("../utils/generateVerificationToken");
+const { sendVerificationEmail, } = require("../services/authEmailService");
 
 const jwt = require("jsonwebtoken");
-const googleClient = require("../../utils/googleClient");
+const verifyGoogleAuthorizationCode = require("../utils/googleAuth");
 
 const isValidEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -18,256 +17,188 @@ const isValidPhone = (phone) => {
     return phoneRegex.test(phone);
 };
 
-const escapeHtml = (value) => {
-    return String(value).replace(/[&<>"']/g, (character) => {
-        const entities = {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-        };
-
-        return entities[character];
-    });
-};
-
 const registerCustomer = async (req, res, next) => {
-  try {
-    const { fullName, email, phone, password, confirmPassword, acceptedTerms, } = req.body;
-
-    if (!fullName || !email || !phone || !password || 
-        !confirmPassword || acceptedTerms === undefined) {
-        return res.status(400).json({
-            success: false,
-            message: "All fields are required.",
-        });
-    }
-
-    const normalizedName = fullName.trim();
-    const normalizedEmail = email.trim().toLowerCase();
-    const normalizedPhone = phone.trim();
-
-    if (normalizedName.length < 2 || normalizedName.length > 100) {
-        return res.status(400).json({
-            success: false,
-            message: "Full name must be between 2 and 100 characters.",
-        });
-    }
-
-    if (!isValidEmail(normalizedEmail)) {
-        return res.status(400).json({
-            success: false,
-            message: "Please provide a valid email address.",
-        });
-    }
-
-    if (!isValidPhone(normalizedPhone)) {
-        return res.status(400).json({
-            success: false,
-            message: "Please provide a valid phone number.",
-        });
-    }
-
-    if (password.length < 8) {
-        return res.status(400).json({
-            success: false,
-            message: "Password must contain at least 8 characters.",
-        });
-    }
-
-    if (!/[A-Z]/.test(password)) {
-        return res.status(400).json({
-            success: false,
-            message: "Password must contain at least one uppercase letter.",
-        });
-    }
-
-    if (!/[a-z]/.test(password)) {
-        return res.status(400).json({
-            success: false,
-            message: "Password must contain at least one lowercase letter.",
-        });
-    }
-
-    if (!/[0-9]/.test(password)) {
-        return res.status(400).json({
-            success: false,
-            message: "Password must contain at least one number.",
-        });
-    }
-
-    if (password !== confirmPassword) {
-        return res.status(400).json({
-            success: false,
-            message: "Passwords do not match.",
-        });
-    }
-
-    if (acceptedTerms !== true) {
-        return res.status(400).json({
-            success: false,
-            message: "You must accept the Terms and Conditions.",
-        });
-    }
-
-    const existingUser = await User.findOne({ email: normalizedEmail, });
-
-    if (existingUser) {
-        if (!existingUser.isEmailVerified) {
-            return res.status(409).json({
-            success: false,
-            message:
-                "An unverified account already exists with this email. Please request a new verification email.",
+    try {
+        const { fullName, email, phone, password, confirmPassword, acceptedTerms, } = req.body;
+        if (!fullName || !email || !phone || !password || !confirmPassword || 
+            acceptedTerms === undefined) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required.",
             });
         }
 
-        return res.status(409).json({
-            success: false,
-            message: "An account with this email already exists.",
-        });
-    }
+        const normalizedName = fullName.trim();
+        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedPhone = phone.trim();
 
-    const saltRounds = 12;
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
+        if (normalizedName.length < 2 || normalizedName.length > 100) {
+            return res.status(400).json({
+                success: false,
+                message: "Full name must be between 2 and 100 characters.",
+            });
+        }
 
-    const { verificationToken, hashedToken, } = generateVerificationToken();
+        if (!isValidEmail(normalizedEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid email address.",
+            });
+        }
 
-    const expiryHours = Number(process.env.EMAIL_VERIFICATION_EXPIRY_HOURS) || 24;
+        if (!isValidPhone(normalizedPhone)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid phone number.",
+            });
+        }
 
-    const emailVerificationExpires = new Date(Date.now() + expiryHours * 60 * 60 * 1000);
+        if (password.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must contain at least 8 characters.",
+            });
+        }
 
-    const newUser = new User({
-        fullName: normalizedName,
-        email: normalizedEmail,
-        phone: normalizedPhone,
-        password: hashedPassword,
+        if (!/[A-Z]/.test(password)) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must contain at least one uppercase letter.",
+            });
+        }
 
-        role: "Customer",
+        if (!/[a-z]/.test(password)) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must contain at least one lowercase letter.",
+            });
+        }
 
-        isEmailVerified: false,
+        if (!/[0-9]/.test(password)) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must contain at least one number.",
+            });
+        }
 
-        emailVerificationToken: hashedToken,
-        emailVerificationExpires,
+        if (password !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Passwords do not match.",
+            });
+        }
 
-        acceptedTerms: true,
-    });
+        if (acceptedTerms !== true) {
+            return res.status(400).json({
+                success: false,
+                message: "You must accept the Terms and Conditions.",
+            });
+        }
 
-    await newUser.save();
+        if (!process.env.CLIENT_URL) {
+            return res.status(500).json({
+                success: false,
+                message: "Application configuration error.",
+            });
+        }
 
-    const clientUrl = process.env.CLIENT_URL;
+        const existingUser = await User.findOne({ email: normalizedEmail, });
+        if (existingUser) {
+            if (!existingUser.isEmailVerified) {
+                return res.status(409).json({
+                    success: false,
+                    message:
+                        "An unverified account already exists with this email. Please request a new verification email.",
+                });
+            }
 
-    if (!clientUrl) {
-        throw new Error("CLIENT_URL is not configured.");
-    }
+            return res.status(409).json({
+                success: false,
+                message: "An account with this email already exists.",
+            });
+        }
 
-    const verificationLink = `${clientUrl}/verify-email?token=${
-        encodeURIComponent(verificationToken)
-    }`;
+        const saltRounds = 12;
+        const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-    const safeName = escapeHtml(normalizedName);
+        const { verificationToken, hashedToken, } = generateVerificationToken();
+        const expiryHours = Number(process.env.EMAIL_VERIFICATION_EXPIRY_HOURS) || 24;
 
-    const emailHtml = `
-        <!DOCTYPE html>
-        <html>
-            <body style="font-family: Arial, sans-serif; color: #3E102A;">
-            <h2>Welcome to RepairLoop, ${safeName}!</h2>
-
-            <p>
-                Thank you for creating your RepairLoop account.
-            </p>
-
-            <p>
-                Please verify your email address by clicking
-                the button below.
-            </p>
-
-            <p>
-                <a
-                href="${verificationLink}"
-                style="
-                    display: inline-block;
-                    padding: 12px 24px;
-                    background-color: #FF9D28;
-                    color: #3E102A;
-                    text-decoration: none;
-                    border-radius: 6px;
-                    font-weight: bold;
-                "
-                >
-                Verify My Email
-                </a>
-            </p>
-
-            <p>
-                This verification link expires in ${expiryHours} hours.
-            </p>
-
-            <p>
-                If you did not create this account, please ignore this email.
-            </p>
-
-            <p>Regards,<br />RepairLoop Team</p>
-            </body>
-        </html>
-        `;
-
-    try {
-        await sendEmail({
-            to: normalizedEmail,
-            subject: "Verify Your RepairLoop Account",
-            text: `
-            Welcome to RepairLoop, ${normalizedName}.
-
-            Verify your email using this link:
-            ${verificationLink}
-
-            This link expires in ${expiryHours} hours.
-            `,
-            html: emailHtml,
-        });
-    } catch (emailError) {
-        console.error(
-            "Registration email delivery failed:",
-            emailError.message
+        const emailVerificationExpires = new Date(
+            Date.now() + expiryHours * 60 * 60 * 1000
         );
 
-        return res.status(202).json({
+        const initialVerificationSentAt = new Date();
+
+        const newUser = new User({
+            fullName: normalizedName,
+            email: normalizedEmail,
+            phone: normalizedPhone,
+            password: hashedPassword,
+
+            role: "Customer",
+
+            isEmailVerified: false,
+
+            emailVerificationToken: hashedToken,
+            emailVerificationExpires,
+            emailVerificationLastSentAt: initialVerificationSentAt,
+
+            acceptedTerms: true,
+        });
+
+        await newUser.save();
+
+        try {
+            await sendVerificationEmail(
+                normalizedEmail,
+                normalizedName,
+                verificationToken,
+                expiryHours
+            );
+        } catch (emailError) {
+            console.error(
+                "Registration email delivery failed:",
+                emailError.message
+            );
+
+            return res.status(202).json({
+                success: true,
+                emailSent: false,
+                message:
+                    "Your account was created, but the verification email could not be sent. Please request a new verification email.",
+                user: {
+                    id: newUser._id,
+                    fullName: newUser.fullName,
+                    email: newUser.email,
+                    role: newUser.role,
+                    isEmailVerified: newUser.isEmailVerified,
+                    emailVerificationLastSentAt:
+                        newUser.emailVerificationLastSentAt,
+                },
+            });
+        }
+
+        return res.status(201).json({
             success: true,
-            emailSent: false,
+            emailSent: true,
             message:
-            "Your account was created, but the verification email could not be sent. Please request a new verification email.",
+                "Registration successful. Please check your email to verify your account.",
             user: {
-            id: newUser._id,
-            fullName: newUser.fullName,
-            email: newUser.email,
-            role: newUser.role,
-            isEmailVerified: newUser.isEmailVerified,
-            emailVerificationLastSentAt: new Date(),
+                id: newUser._id,
+                fullName: newUser.fullName,
+                email: newUser.email,
+                phone: newUser.phone,
+                role: newUser.role,
+                isEmailVerified: newUser.isEmailVerified,
             },
         });
-    }
-
-    return res.status(201).json({
-        success: true,
-        emailSent: true,
-        message:
-            "Registration successful. Please check your email to verify your account.",
-        user: {
-            id: newUser._id,
-            fullName: newUser.fullName,
-            email: newUser.email,
-            phone: newUser.phone,
-            role: newUser.role,
-            isEmailVerified: newUser.isEmailVerified,
-        },
-    });
     } catch (error) {
         if (error.code === 11000) {
-        return res.status(409).json({
-            success: false,
-            message: "An account with this email already exists.",
-        });
+            return res.status(409).json({
+                success: false,
+                message: "An account with this email already exists.",
+            });
         }
 
         console.error("Customer registration error:", error);
@@ -288,9 +219,7 @@ const registerWithGoogle = async (req, res, next) => {
         }
 
         // Validate Google's popup-flow CSRF protection header.
-        if (
-            req.get("X-Requested-With") !== "XmlHttpRequest"
-        ) {
+        if (req.get("X-Requested-With") !== "XmlHttpRequest") {
             return res.status(403).json({
                 success: false,
                 message: "Invalid Google authentication request.",
@@ -304,30 +233,16 @@ const registerWithGoogle = async (req, res, next) => {
             });
         }
 
-        // Exchange authorization code for Google tokens.
-        const { tokens } = await googleClient.getToken(code);
+        const payload = await verifyGoogleAuthorizationCode(code);
 
-        if (!tokens.id_token) {
+        if (!payload) {
             return res.status(401).json({
                 success: false,
                 message: "Google did not return a valid ID token.",
             });
         }
 
-        // Verify the Google ID token.
-        const ticket = await googleClient.verifyIdToken({
-            idToken: tokens.id_token,
-            audience: process.env.GOOGLE_CLIENT_ID,
-        });
-
-        const payload = ticket.getPayload();
-
-        if (
-            !payload ||
-            !payload.sub ||
-            !payload.email ||
-            payload.email_verified !== true
-        ) {
+        if (!payload.sub || !payload.email || payload.email_verified !== true) {
             return res.status(401).json({
                 success: false,
                 message: "Google account information could not be verified.",
@@ -337,7 +252,6 @@ const registerWithGoogle = async (req, res, next) => {
         const googleId = payload.sub;
         const email = payload.email.toLowerCase().trim();
         const fullName = payload.name?.trim();
-
         if (!fullName) {
             return res.status(400).json({
                 success: false,
@@ -346,10 +260,8 @@ const registerWithGoogle = async (req, res, next) => {
         }
 
         let user = await User.findOne({ googleId });
-
         if (!user) {
             const existingUser = await User.findOne({ email });
-
             if (existingUser) {
                 return res.status(409).json({
                     success: false,
@@ -380,7 +292,8 @@ const registerWithGoogle = async (req, res, next) => {
         if (user.isActive === false) {
             return res.status(403).json({
                 success: false,
-                message: "Your account has been deactivated. Please contact the administrator.",
+                message:
+                    "Your account has been deactivated. Please contact the administrator.",
             });
         }
 
@@ -409,7 +322,6 @@ const registerWithGoogle = async (req, res, next) => {
                 authProvider: user.authProvider,
             },
         });
-
     } catch (error) {
         console.error("Google registration error:", error);
 
@@ -454,7 +366,8 @@ const loginCustomer = async (req, res, next) => {
         if (user.isActive === false) {
             return res.status(403).json({
                 success: false,
-                message: "Your account has been deactivated. Please contact the administrator.",
+                message:
+                    "Your account has been deactivated. Please contact the administrator.",
             });
         }
 
@@ -491,7 +404,6 @@ const loginCustomer = async (req, res, next) => {
                 authProvider: user.authProvider,
             },
         });
-
     } catch (error) {
         console.error("Customer login error:", error);
         return next(error);
@@ -501,7 +413,6 @@ const loginCustomer = async (req, res, next) => {
 const loginWithGoogle = async (req, res, next) => {
     try {
         const { code } = req.body;
-
         if (!code) {
             return res.status(400).json({
                 success: false,
@@ -517,40 +428,22 @@ const loginWithGoogle = async (req, res, next) => {
             });
         }
 
-        // Exchange authorization code for Google tokens.
-        const { tokens } = await googleClient.getToken(code);
-
-        if (!tokens.id_token) {
+        const payload = await verifyGoogleAuthorizationCode(code);
+        if (!payload) {
             return res.status(401).json({
                 success: false,
                 message: "Google did not return a valid ID token.",
             });
         }
 
-        // Verify Google ID token.
-        const ticket = await googleClient.verifyIdToken({
-            idToken: tokens.id_token,
-            audience: process.env.GOOGLE_CLIENT_ID,
-        });
-
-        const payload = ticket.getPayload();
-
-        if (
-            !payload ||
-            !payload.sub ||
-            !payload.email ||
-            payload.email_verified !== true
-        ) {
+        if (!payload.sub || !payload.email || payload.email_verified !== true) {
             return res.status(401).json({
                 success: false,
                 message: "Google account information could not be verified.",
             });
         }
 
-        const user = await User.findOne({
-            googleId: payload.sub,
-        });
-
+        const user = await User.findOne({ googleId: payload.sub, });
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -575,7 +468,8 @@ const loginWithGoogle = async (req, res, next) => {
         if (user.isActive === false) {
             return res.status(403).json({
                 success: false,
-                message: "Your account has been deactivated. Please contact the administrator.",
+                message:
+                    "Your account has been deactivated. Please contact the administrator.",
             });
         }
 
@@ -604,11 +498,10 @@ const loginWithGoogle = async (req, res, next) => {
                 authProvider: user.authProvider,
             },
         });
-
     } catch (error) {
         console.error("Google login error:", error);
         return next(error);
     }
 };
 
-module.exports = { registerCustomer, registerWithGoogle, loginCustomer, loginWithGoogle };
+module.exports = { registerCustomer, registerWithGoogle, loginCustomer, loginWithGoogle, };

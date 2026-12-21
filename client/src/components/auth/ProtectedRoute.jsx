@@ -16,7 +16,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
         return <Navigate to="/login" replace />;
     }
 
-    const userRole = session.user.role;
+    const userRole = session?.user?.role;
     if (!VALID_ROLES.includes(userRole)) {
         return <Navigate to="/login" replace />;
     }

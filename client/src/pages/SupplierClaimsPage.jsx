@@ -119,10 +119,6 @@ export default function SupplierClaimsPage() {
         <section className="farah-intake admin-intake repair-page f4-workspace">
             <header className="intake-page-header repair-page-header">
                 <div>
-                    <span className="intake-eyebrow">
-                        INVENTORY MANAGEMENT
-                    </span>
-
                     <h1>Supplier Claims</h1>
 
                     <p>

@@ -57,7 +57,6 @@ export default function RequestAdjustmentDialog({ part, api, onClose, onRequeste
             <section className="inventory-modal" role="dialog" aria-modal="true" aria-labelledby="request-adjustment-title">
                 <header className="inventory-modal-header">
                     <div>
-                        <span className="repair-eyebrow">SPARE-PART INVENTORY</span>
                         <h2 id="request-adjustment-title">Request Stock Adjustment</h2>
                         <p>Submit a stock correction for manager review.</p>
                     </div>
@@ -99,7 +98,7 @@ export default function RequestAdjustmentDialog({ part, api, onClose, onRequeste
                     </div>
                     <footer className="inventory-modal-footer">
                         <button type="button" className="repair-secondary-btn" onClick={closeDialog} disabled={saving}>{needsCheck ? "Close" : "Cancel"}</button>
-                        <button type="submit" className="repair-primary-btn" disabled={saving || needsCheck}>{saving ? "Submitting…" : "Submit Request"}</button>
+                        <button type="submit" className="repair-primary-btn" disabled={saving || needsCheck}>{saving ? "Submitting…" : "Submit"}</button>
                     </footer>
                 </form>
             </section>

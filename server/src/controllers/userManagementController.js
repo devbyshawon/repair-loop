@@ -1,10 +1,10 @@
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 
-const User = require("../../models/User");
-const generateSecureToken = require("../../utils/generateSecureToken");
+const User = require("../models/User");
+const generateSecureToken = require("../utils/generateSecureToken");
 
-const { sendEmployeeInvitationEmail, } = require("../../services/authEmailService");
+const { sendEmployeeInvitationEmail, } = require("../services/authEmailService");
 
 const ALLOWED_EMPLOYEE_ROLES = [
     "Manager",
@@ -24,7 +24,9 @@ const isValidPhone = (phone) => {
 const createEmployee = async (req, res, next) => {
     try {
         const { fullName, email, phone, role } = req.body;
-        if (!fullName || !email || !phone || !role) {
+        if (typeof fullName !== "string" || typeof email !== "string" || 
+            typeof phone !== "string" || typeof role !== "string" || !fullName.trim() ||
+            !email.trim() || !phone.trim() || !role.trim()) {
             return res.status(400).json({
                 success: false,
                 message: "Full name, email, phone, and role are required.",

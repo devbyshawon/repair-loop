@@ -1,4 +1,3 @@
-
 const service = require("../services/appointmentService");
 
 const handle = (handler, successStatus = 200) => {

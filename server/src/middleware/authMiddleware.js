@@ -61,7 +61,7 @@ const authenticateUser = async (req, res, next) => {
             });
         }
 
-        // Use the current database user only not google client.
+        // Always use the current database user as the authentication source.
         req.user = user;
         next();
     } catch (error) {

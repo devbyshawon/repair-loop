@@ -1,12 +1,20 @@
 const express = require("express");
 const cors = require("cors");
 
+const errorMiddleware = require("./middleware/errorMiddleware");
+const app = express();
+
+// Authentication and administration
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 
+// F1: Repair Intake & Assessment
 const { createIntakeRouter } = require("./routes/intakeRoutes");
+
+// F2: Spare-Part Inventory
 const inventoryRoutes = require("./routes/inventoryRoutes");
-const purchaseOrderRoutes = require("./routes/purchaseOrderRoutes");
+
+// F3: Supplier Quotation Comparison
 const supplierRoutes = require("./routes/supplierRoutes");
 
 // F4: Temporary Device Lending
@@ -14,24 +22,31 @@ const loanDeviceRoutes = require("./routes/loanDeviceRoutes");
 const loanRequestRoutes = require("./routes/loanRequestRoutes");
 const loanAgreementRoutes = require("./routes/loanAgreementRoutes");
 
-// F8: Repair Cost Comparison
-const costComparisonRoutes = require("./routes/costComparisonRoutes");
+// F5: Repair Execution
+const executionRoutes = require("./modules/execution/routes");
 
-const supplierClaimRoutes = require("./routes/supplierClaimRoutes");
+// F6: Purchase Orders
+const purchaseOrderRoutes = require("./routes/purchaseOrderRoutes");
 
-// F15: Device Pickup, Delivery and Collection
-const transportRoutes = require("./routes/transportRoutes");
-
+// F7: Repair Invoicing and Payment
 const invoiceRoutes = require("./routes/invoiceRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const sslcommerzRoutes = require("./routes/sslcommerzRoutes");
 
+// F8: Repair Cost Comparison
+const costComparisonRoutes = require("./routes/costComparisonRoutes");
+
+// F9: Failed Test Rework
+const reworkRoutes = require("./modules/rework/routes");
+
+// F11: Supplier Claims Management
+const supplierClaimRoutes = require("./routes/supplierClaimRoutes");
+
 // F13: Service Appointment Booking and Management
 const appointmentRoutes = require("./routes/appointmentRoutes");
 
-const errorMiddleware = require("./middleware/errorMiddleware");
-
-const app = express();
+// F15: Device Pickup, Delivery and Collection
+const transportRoutes = require("./routes/transportRoutes");
 
 app.use(
     cors({
@@ -49,14 +64,9 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// F5: Repair Execution
-app.use("/api/execution", require("./modules/execution/routes")());
-app.use("/api/rework", require("./modules/rework/routes")());
-
 // Authentication and administration
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
-app.use("/api/appointments", appointmentRoutes);
 
 // F1: Repair Intake & Assessment
 app.use("/api/cases", createIntakeRouter());
@@ -64,19 +74,19 @@ app.use("/api/cases", createIntakeRouter());
 // F2: Spare-Part Inventory
 app.use("/api/inventory", inventoryRoutes);
 
+// F3: Supplier Quotation Comparison
+app.use("/api/suppliers", supplierRoutes);
+
 // F4: Temporary Device Lending
 app.use("/api/loan-devices", loanDeviceRoutes);
 app.use("/api/loan-requests", loanRequestRoutes);
 app.use("/api/loan-agreements", loanAgreementRoutes);
 
+// F5: Repair Execution
+app.use("/api/execution", executionRoutes());
+
 // F6: Purchase Orders
 app.use("/api/purchase-orders", purchaseOrderRoutes);
-
-// F11: Supplier Claims Management
-app.use("/api/supplier-claims", supplierClaimRoutes);
-
-// F3: Supplier Quotation Comparison
-app.use("/api/suppliers", supplierRoutes);
 
 // F7: Repair Invoicing and Payment
 app.use("/api/invoices", invoiceRoutes);
@@ -85,6 +95,15 @@ app.use("/api/payments", paymentRoutes);
 
 // F8: Repair Cost Comparison
 app.use("/api/cost-comparisons", costComparisonRoutes);
+
+// F9: Failed Test Rework
+app.use("/api/rework", reworkRoutes());
+
+// F11: Supplier Claims Management
+app.use("/api/supplier-claims", supplierClaimRoutes);
+
+// F13: Service Appointment Booking and Management
+app.use("/api/appointments", appointmentRoutes);
 
 // F15: Device Pickup, Delivery and Collection
 app.use("/api/transport", transportRoutes);

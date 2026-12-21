@@ -88,7 +88,6 @@
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 400;
-    line-height: 0;
     margin-top: 30px;
 }
 
@@ -351,7 +350,6 @@
 
 
 /* Verification icons */
-
 .verification-icon {
     width: 82px;
     height: 82px;
@@ -381,7 +379,6 @@
 }
 
 /* Email information */
-
 .verification-email-box {
     width: 100%;
 
@@ -415,7 +412,6 @@
 }
 
 /* Pending instructions */
-
 .verification-instructions {
     width: 100%;
 
@@ -431,12 +427,7 @@
     margin: 0 0 9px;
 }
 
-/* Primary button */
-
-
-
 /* Change email link */
-
 .verification-change-email {
     width: 100%;
 
@@ -471,7 +462,6 @@
 }
 
 /* Change email form */
-
 .verification-change-form {
     width: 100%;
 
@@ -519,12 +509,7 @@
     margin-top: 8px;
 }
 
-/* Feedback messages */
-
-
-
 /* Back to login */
-
 .verification-back-link {
     display: inline-block;
 
@@ -542,7 +527,6 @@
 }
 
 /* Success screen */
-
 .verification-success-message {
     width: 100%;
 
@@ -564,7 +548,6 @@
 }
 
 /* Expired screen */
-
 .verification-expired-form {
     width: 100%;
 
@@ -658,13 +641,11 @@
 }
 
 /* Link styled as a button */
-
 .verification-link-button {
     box-sizing: border-box;
 }
 
 /* Smaller screens */
-
 @media (max-width: 900px) {
     .verification-card {
         flex-basis:  min(680px, 94vw);

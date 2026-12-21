@@ -2,6 +2,7 @@ const express = require("express");
 
 const {
     createSupplierRequirement,
+    getSupplierRequirements,
     getSupplierRequirement,
 } = require("../controllers/supplierRequirementController");
 
@@ -39,9 +40,10 @@ const canSelect = authorizeRoles(
 
 router.use(authenticateUser);
 
+router.get("/", canView, getSupplierRequirements);
 router.post("/", canCreate, createSupplierRequirement);
-router.get("/:id", canView, getSupplierRequirement);
 
+router.get("/:id", canView, getSupplierRequirement);
 router.post("/:id/offers", canCreate, createSupplierOffer);
 router.get("/:id/offers", canView, getSupplierOffers);
 router.get("/:id/comparison", canView, compareSupplierOffers);

@@ -110,7 +110,6 @@ export default function InventoryAdjustmentsDialog({ api, onClose }) {
                 <section className="inventory-modal inventory-modal--wide" role="dialog" aria-modal="true" aria-labelledby="adjustments-title">
                     <header className="inventory-modal-header">
                         <div>
-                            <span className="repair-eyebrow">INVENTORY CONTROL</span>
                             <h2 id="adjustments-title">Stock Adjustment Requests</h2>
                             <p>Review submitted stock corrections and their current status.</p>
                         </div>
@@ -140,7 +139,6 @@ export default function InventoryAdjustmentsDialog({ api, onClose }) {
                             <>
                                 <div className="inventory-adjustment-meta">
                                     <strong>{total} matching requests</strong>
-                                    <span>Signed in as {session?.user?.fullName || "—"} · {session?.user?.role || "—"}</span>
                                     <small>Times shown in Bangladesh time.</small>
                                 </div>
                                 <div className="repair-table-wrapper inventory-adjustment-table-wrap">
@@ -154,7 +152,7 @@ export default function InventoryAdjustmentsDialog({ api, onClose }) {
                                                 const isOwnRequest = String(requesterId) === String(session?.user?._id);
                                                 return <tr key={adjustment._id}>
                                                     <td data-label="Date" className="inventory-date-cell">{formatDate(adjustment.createdAt)}</td>
-                                                    <td data-label="Part"><strong>{adjustment.part?.name || "Unavailable part"}</strong><small className="inventory-cell-subtext">{adjustment.part?.partCode || "—"}</small></td>
+                                                    <td data-label="Part">{adjustment.part?.name || "Unavailable part"}<small className="inventory-cell-subtext">{adjustment.part?.partCode || "—"}</small></td>
                                                     <td data-label="Direction">{adjustment.direction === "IN" ? "Increase" : "Decrease"}</td>
                                                     <td data-label="Quantity" className="inventory-number">{adjustment.quantity}</td>
                                                     <td data-label="Reason" className="inventory-adjustment-reason">{adjustment.reason}</td>

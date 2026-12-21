@@ -31,14 +31,22 @@ const SuppliersPage = () => {
     const canSubmitOffers = ["Inventory Officer", "Admin"].includes(role);
     const canSelect = ["Manager", "Admin"].includes(role);
 
+    const [requirements, setRequirements] = useState([]);
+    const [requirementsLoading, setRequirementsLoading] = useState(false);
+
     const [requirementId, setRequirementId] = useState(
         searchParams.get("id") || ""
     );
+
     const [requirement, setRequirement] = useState(null);
     const [offers, setOffers] = useState([]);
     const [selection, setSelection] = useState(null);
 
     const [offer, setOffer] = useState({ ...emptyOffer });
+    const [newRequirement, setNewRequirement] = useState({
+        ...emptyRequirement,
+    });
+
     const [selectedOfferId, setSelectedOfferId] = useState("");
     const [selectionReason, setSelectionReason] = useState("");
 
@@ -47,9 +55,8 @@ const SuppliersPage = () => {
     const [error, setError] = useState("");
 
     const [requirementModalOpen, setRequirementModalOpen] = useState(false);
-    const [newRequirement, setNewRequirement] = useState({
-        ...emptyRequirement,
-    });
+    const [offerModalOpen, setOfferModalOpen] = useState(false);
+    const [selectionModalOpen, setSelectionModalOpen] = useState(false);
 
     const request = async (action) => {
         setLoading(true);
@@ -61,10 +68,30 @@ const SuppliersPage = () => {
         } catch (err) {
             setError(
                 err.response?.data?.message ||
+                err.message ||
                 "The request could not be completed. Please try again."
             );
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchRequirements = async () => {
+        setRequirementsLoading(true);
+
+        try {
+            const response = await supplierAPI.getRequirements();
+
+            setRequirements(
+                response.data.data.requirements || []
+            );
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Could not load supplier requirements."
+            );
+        } finally {
+            setRequirementsLoading(false);
         }
     };
 
@@ -103,7 +130,7 @@ const SuppliersPage = () => {
         const cleanId = id.trim();
 
         if (!cleanId) {
-            setError("Enter a supplier requirement ID first.");
+            setError("Select a supplier requirement first.");
             return;
         }
 
@@ -114,6 +141,8 @@ const SuppliersPage = () => {
     };
 
     useEffect(() => {
+        fetchRequirements();
+
         const id = searchParams.get("id");
 
         if (id) {
@@ -146,6 +175,21 @@ const SuppliersPage = () => {
         setNewRequirement({ ...emptyRequirement });
     };
 
+    const closeOfferModal = () => {
+        if (loading) return;
+
+        setOfferModalOpen(false);
+        setOffer({ ...emptyOffer });
+    };
+
+    const closeSelectionModal = () => {
+        if (loading) return;
+
+        setSelectionModalOpen(false);
+        setSelectionReason("");
+        setSelectedOfferId("");
+    };
+
     const createRequirement = async (event) => {
         event.preventDefault();
 
@@ -171,8 +215,8 @@ const SuppliersPage = () => {
 
             setRequirementModalOpen(false);
             setNewRequirement({ ...emptyRequirement });
-            setRequirementId(id);
 
+            await fetchRequirements();
             await fetchRequirementData(id);
 
             setMessage(
@@ -189,12 +233,18 @@ const SuppliersPage = () => {
         await request(async () => {
             await supplierAPI.createOffer(requirementId, {
                 ...offer,
+                supplierName: offer.supplierName.trim(),
+                offeredSpecification: offer.offeredSpecification.trim(),
+                specificationCode: offer.specificationCode.trim(),
                 offeredQuantity: Number(offer.offeredQuantity),
                 unitPrice: Number(offer.unitPrice),
                 deliveryCharge: Number(offer.deliveryCharge),
+                warrantyTerms: offer.warrantyTerms.trim(),
             });
 
+            setOfferModalOpen(false);
             setOffer({ ...emptyOffer });
+
             await fetchRequirementData(requirementId);
 
             setMessage("Supplier offer submitted successfully.");
@@ -209,6 +259,7 @@ const SuppliersPage = () => {
 
             setOffers(response.data.data.offers || []);
             setSelectedOfferId("");
+
             setMessage("Supplier quotation comparison refreshed.");
         });
     };
@@ -242,21 +293,14 @@ const SuppliersPage = () => {
                     : previous
             );
 
+            setSelectionModalOpen(false);
             setSelectionReason("");
+            setSelectedOfferId("");
+
+            await fetchRequirements();
+
             setMessage("Supplier offer selected successfully.");
         });
-    };
-
-    const clearRequirement = () => {
-        setRequirement(null);
-        setOffers([]);
-        setSelection(null);
-        setRequirementId("");
-        setSelectedOfferId("");
-        setSelectionReason("");
-        setOffer({ ...emptyOffer });
-        setError("");
-        setMessage("");
     };
 
     const money = (value) =>
@@ -267,6 +311,10 @@ const SuppliersPage = () => {
             maximumFractionDigits: 2,
         });
 
+    const selectedOffer = offers.find(
+        (item) => (item._id || item.id) === selectedOfferId
+    );
+
     return (
         <main className="inventory-page repair-page">
             <div className="inventory-content">
@@ -274,10 +322,6 @@ const SuppliersPage = () => {
                 {/* PAGE HEADER */}
                 <header className="repair-page-header inventory-header">
                     <div className="inventory-header-info">
-                        <p className="repair-eyebrow">
-                            PROCUREMENT & SUPPLIER MANAGEMENT
-                        </p>
-
                         <h1>Supplier Quotation Comparison</h1>
 
                         <p>
@@ -292,17 +336,8 @@ const SuppliersPage = () => {
                         )}
                     </div>
 
-                    <div className="inventory-header-actions">
-                        <button
-                            type="button"
-                            className="repair-secondary-btn"
-                            onClick={clearRequirement}
-                            disabled={loading || !requirement}
-                        >
-                            Clear View
-                        </button>
-
-                        {canSubmitOffers && (
+                    {canSubmitOffers && (
+                        <div className="inventory-header-actions">
                             <button
                                 type="button"
                                 className="repair-primary-btn"
@@ -313,10 +348,10 @@ const SuppliersPage = () => {
                                 }}
                                 disabled={loading}
                             >
-                                + New Requirement
+                                New Requirement
                             </button>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </header>
 
                 {/* NOTIFICATIONS */}
@@ -341,16 +376,22 @@ const SuppliersPage = () => {
                 )}
 
                 {/* REQUIREMENT LOOKUP */}
-                <section className="repair-list-card" style={{ marginBottom: 22 }}>
+                <section
+                    className="repair-list-card supplier-lookup-card"
+                    style={{ marginBottom: 22 }}
+                >
                     <div className="repair-list-heading">
                         <div>
-                            <p className="repair-eyebrow">REQUIREMENT MANAGEMENT</p>
                             <h2>Find a Supplier Requirement</h2>
                             <p>
-                                Load an existing requirement to review and manage
-                                its supplier quotations.
+                                Select an existing requirement to review and
+                                manage its supplier quotations.
                             </p>
                         </div>
+
+                        <span className="inventory-total-pill">
+                            {requirements.length} requirements
+                        </span>
                     </div>
 
                     <form
@@ -358,33 +399,61 @@ const SuppliersPage = () => {
                             event.preventDefault();
                             loadRequirement();
                         }}
-                        style={{
-                            display: "grid",
-                            gridTemplateColumns: "minmax(0, 1fr) auto",
-                            gap: 14,
-                            alignItems: "end",
-                        }}
+                        className="supplier-requirement-lookup"
                     >
                         <label className="repair-field">
-                            <span>Requirement ID <i>*</i></span>
-                            <input
+                            <span>Select requirement <i>*</i></span>
+
+                            <select
                                 value={requirementId}
-                                onChange={(event) =>
-                                    setRequirementId(event.target.value)
-                                }
-                                placeholder="Enter or paste requirement ID"
+                                onChange={(event) => {
+                                    setRequirementId(event.target.value);
+                                    setError("");
+                                    setMessage("");
+                                }}
                                 required
-                            />
+                                disabled={loading || requirementsLoading}
+                            >
+                                <option value="">
+                                    {requirementsLoading
+                                        ? "Loading requirements..."
+                                        : "Choose a supplier requirement"}
+                                </option>
+
+                                {requirements.map((item) => (
+                                    <option key={item._id} value={item._id}>
+                                        {item.partName} — {item.deviceModel}
+                                        {" | Qty: "}
+                                        {item.requiredQuantity}
+                                        {" | "}
+                                        {item.status}
+                                    </option>
+                                ))}
+                            </select>
                         </label>
 
                         <button
                             type="submit"
                             className="repair-primary-btn"
-                            disabled={loading}
+                            disabled={
+                                loading ||
+                                requirementsLoading ||
+                                !requirementId
+                            }
                         >
-                            {loading ? "Loading…" : "Load Requirement"}
+                            {loading ? "Loading…" : "Load"}
                         </button>
                     </form>
+
+                    {!requirementsLoading && requirements.length === 0 && (
+                        <div className="inventory-empty-state">
+                            <strong>No supplier requirements yet</strong>
+                            <span>
+                                Create a new requirement to begin managing
+                                supplier quotations.
+                            </span>
+                        </div>
+                    )}
                 </section>
 
                 {/* LOADING */}
@@ -404,8 +473,8 @@ const SuppliersPage = () => {
                         <div className="inventory-empty-state">
                             <strong>No requirement selected</strong>
                             <span>
-                                Load an existing requirement or create a new one
-                                to begin managing supplier quotations.
+                                Select a requirement above and click Load
+                                Requirement to view its supplier quotations.
                             </span>
 
                             {canSubmitOffers && (
@@ -413,9 +482,13 @@ const SuppliersPage = () => {
                                     type="button"
                                     className="repair-primary-btn"
                                     style={{ marginTop: 16 }}
-                                    onClick={() => setRequirementModalOpen(true)}
+                                    onClick={() => {
+                                        setError("");
+                                        setMessage("");
+                                        setRequirementModalOpen(true);
+                                    }}
                                 >
-                                    + Create New Requirement
+                                    Create New Requirement
                                 </button>
                             )}
                         </div>
@@ -449,57 +522,41 @@ const SuppliersPage = () => {
                                 </span>
                             </div>
 
-                            <div
-                                style={{
-                                    display: "grid",
-                                    gridTemplateColumns:
-                                        "repeat(auto-fit, minmax(180px, 1fr))",
-                                    gap: 14,
-                                    marginTop: 18,
-                                }}
-                            >
+                            <div className="supplier-overview-grid">
                                 <div className="inventory-notice inventory-notice--info">
                                     <small>Required quantity</small>
-                                    <h2 style={{ margin: "6px 0 0" }}>
+                                    <h2>
                                         {requirement.requiredQuantity}
                                     </h2>
                                 </div>
 
                                 <div className="inventory-notice inventory-notice--info">
                                     <small>Specification code</small>
-                                    <h2
-                                        style={{
-                                            margin: "6px 0 0",
-                                            fontSize: 17,
-                                            overflowWrap: "anywhere",
-                                        }}
-                                    >
+                                    <h2 className="supplier-overview-code">
                                         {requirement.specificationCode}
                                     </h2>
                                 </div>
 
                                 <div className="inventory-notice inventory-notice--info">
                                     <small>Supplier offers</small>
-                                    <h2 style={{ margin: "6px 0 0" }}>
-                                        {offers.length}
-                                    </h2>
+                                    <h2>{offers.length}</h2>
                                 </div>
                             </div>
 
-                            <div style={{ marginTop: 18 }}>
+                            <div className="supplier-specification">
                                 <p className="repair-eyebrow">
                                     REQUIRED SPECIFICATION
                                 </p>
-                                <p style={{ margin: "6px 0 0", lineHeight: 1.7 }}>
+                                <p>
                                     {requirement.requiredSpecification}
                                 </p>
                             </div>
                         </section>
 
-                        {/* SUBMIT SUPPLIER OFFER */}
+                        {/* SUPPLIER RESPONSE ACTION */}
                         {canSubmitOffers && requirement.status === "open" && (
                             <section
-                                className="repair-list-card"
+                                className="repair-list-card supplier-action-card"
                                 style={{ marginBottom: 22 }}
                             >
                                 <div className="repair-list-heading">
@@ -509,95 +566,25 @@ const SuppliersPage = () => {
                                         </p>
                                         <h2>Submit Supplier Offer</h2>
                                         <p>
-                                            Record the supplier's quotation
-                                            against this requirement.
+                                            Add a supplier quotation against
+                                            this requirement.
                                         </p>
                                     </div>
+
+                                    <button
+                                        type="button"
+                                        className="repair-primary-btn"
+                                        onClick={() => {
+                                            setError("");
+                                            setMessage("");
+                                            setOffer({ ...emptyOffer });
+                                            setOfferModalOpen(true);
+                                        }}
+                                        disabled={loading}
+                                    >
+                                        Submit Supplier Offer
+                                    </button>
                                 </div>
-
-                                <form onSubmit={submitOffer}>
-                                    <div
-                                        style={{
-                                            display: "grid",
-                                            gridTemplateColumns:
-                                                "repeat(auto-fit, minmax(230px, 1fr))",
-                                            gap: "18px 20px",
-                                        }}
-                                    >
-                                        {[
-                                            ["supplierName", "Supplier name", "text"],
-                                            [
-                                                "offeredSpecification",
-                                                "Offered specification",
-                                                "text",
-                                            ],
-                                            [
-                                                "specificationCode",
-                                                "Specification code",
-                                                "text",
-                                            ],
-                                            [
-                                                "offeredQuantity",
-                                                "Offered quantity",
-                                                "number",
-                                            ],
-                                            ["unitPrice", "Unit price (BDT)", "number"],
-                                            [
-                                                "deliveryCharge",
-                                                "Delivery charge (BDT)",
-                                                "number",
-                                            ],
-                                            [
-                                                "expectedDeliveryDate",
-                                                "Expected delivery date",
-                                                "date",
-                                            ],
-                                            ["warrantyTerms", "Warranty terms", "text"],
-                                        ].map(([name, label, type]) => (
-                                            <label className="repair-field" key={name}>
-                                                <span>{label} <i>*</i></span>
-                                                <input
-                                                    type={type}
-                                                    name={name}
-                                                    value={offer[name]}
-                                                    onChange={updateOffer}
-                                                    min={
-                                                        type === "number"
-                                                            ? name === "offeredQuantity"
-                                                                ? "1"
-                                                                : "0"
-                                                            : undefined
-                                                    }
-                                                    step={
-                                                        type === "number" &&
-                                                        name !== "offeredQuantity"
-                                                            ? "0.01"
-                                                            : undefined
-                                                    }
-                                                    required
-                                                />
-                                            </label>
-                                        ))}
-                                    </div>
-
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            justifyContent: "flex-end",
-                                            marginTop: 22,
-                                        }}
-                                    >
-                                        <button
-                                            type="submit"
-                                            className="repair-primary-btn"
-                                            disabled={loading}
-                                        >
-                                            {loading
-                                                ? "Submitting…"
-                                                : "Submit Supplier Offer"}
-                                        </button>
-                                    </div>
-                                </form>
                             </section>
                         )}
 
@@ -613,8 +600,8 @@ const SuppliersPage = () => {
                                     </p>
                                     <h2>Supplier Offers</h2>
                                     <p>
-                                        Compare specifications, offered quantities,
-                                        prices and eligibility.
+                                        Compare specifications, offered
+                                        quantities, prices and eligibility.
                                     </p>
                                 </div>
 
@@ -724,12 +711,7 @@ const SuppliersPage = () => {
                                                             </span>
 
                                                             {evaluation.ineligibilityReasons?.length > 0 && (
-                                                                <ul
-                                                                    style={{
-                                                                        margin: "8px 0 0",
-                                                                        paddingLeft: 18,
-                                                                    }}
-                                                                >
+                                                                <ul className="supplier-ineligibility-list">
                                                                     {evaluation.ineligibilityReasons.map(
                                                                         (reason, index) => (
                                                                             <li key={index}>
@@ -770,12 +752,15 @@ const SuppliersPage = () => {
                             )}
                         </section>
 
-                        {/* MANAGER SELECTION */}
+                        {/* MANAGER SELECTION ACTION */}
                         {canSelect &&
                             requirement.status === "open" &&
-                            offers.length > 0 && (
+                            offers.some(
+                                (item) =>
+                                    (item.evaluation || item).isEligible === true
+                            ) && (
                                 <section
-                                    className="repair-list-card"
+                                    className="repair-list-card supplier-action-card"
                                     style={{ marginBottom: 22 }}
                                 >
                                     <div className="repair-list-heading">
@@ -783,58 +768,41 @@ const SuppliersPage = () => {
                                             <p className="repair-eyebrow">
                                                 MANAGER REVIEW
                                             </p>
-                                            <h2>Record Supplier Selection</h2>
+                                            <h2>Supplier Selection</h2>
                                             <p>
-                                                Select an eligible offer and
-                                                document the reason for your decision.
+                                                Choose an eligible offer from
+                                                the comparison table and record
+                                                your procurement decision.
                                             </p>
                                         </div>
+
+                                        <button
+                                            type="button"
+                                            className="repair-primary-btn"
+                                            onClick={() => {
+                                                setError("");
+                                                setMessage("");
+                                                setSelectionModalOpen(true);
+                                            }}
+                                            disabled={
+                                                loading ||
+                                                !selectedOfferId
+                                            }
+                                        >
+                                            Record Supplier Selection
+                                        </button>
                                     </div>
 
-                                    <form onSubmit={selectOffer}>
-                                        <label className="repair-field">
-                                            <span>Selection reason <i>*</i></span>
-                                            <textarea
-                                                rows={4}
-                                                value={selectionReason}
-                                                onChange={(event) =>
-                                                    setSelectionReason(event.target.value)
-                                                }
-                                                minLength={10}
-                                                maxLength={1000}
-                                                placeholder="Explain why this supplier was selected."
-                                                required
-                                            />
-                                            <small>
-                                                {selectionReason.trim().length} characters.
-                                                Minimum 10 characters.
-                                            </small>
-                                        </label>
-
-                                        <div
-                                            style={{
-                                                display: "flex",
-                                                justifyContent: "flex-end",
-                                                marginTop: 18,
-                                            }}
-                                        >
-                                            <button
-                                                type="submit"
-                                                className="repair-primary-btn"
-                                                disabled={
-                                                    loading ||
-                                                    !selectedOfferId ||
-                                                    selectionReason.trim().length < 10
-                                                }
-                                            >
-                                                Confirm Supplier Selection
-                                            </button>
-                                        </div>
-                                    </form>
+                                    {!selectedOfferId && (
+                                        <p className="supplier-selection-hint">
+                                            Select an eligible offer from the
+                                            comparison table to continue.
+                                        </p>
+                                    )}
                                 </section>
                             )}
 
-                        {/* SELECTED SUPPLIER */}
+                        {/* SELECTED SUPPLIER SUMMARY */}
                         {selection && (
                             <section className="repair-list-card">
                                 <div className="repair-list-heading">
@@ -844,55 +812,37 @@ const SuppliersPage = () => {
                                         </p>
                                         <h2>Selected Supplier</h2>
                                         <p>
-                                            The supplier selection recorded
-                                            for this requirement.
+                                            The supplier selected for this
+                                            requirement.
                                         </p>
                                     </div>
 
                                     <span className="inventory-status inventory-status--in">
-                                        {selection.status}
+                                        {selection.status || "selected"}
                                     </span>
                                 </div>
 
-                                <div
-                                    style={{
-                                        display: "grid",
-                                        gridTemplateColumns:
-                                            "repeat(auto-fit, minmax(190px, 1fr))",
-                                        gap: 14,
-                                        marginTop: 16,
-                                    }}
-                                >
+                                <div className="supplier-selected-grid">
                                     <div className="inventory-notice inventory-notice--info">
                                         <small>Selected supplier</small>
-                                        <h2
-                                            style={{
-                                                margin: "6px 0 0",
-                                                fontSize: 18,
-                                            }}
-                                        >
+                                        <h2>
                                             {selection.supplierName}
                                         </h2>
                                     </div>
 
                                     <div className="inventory-notice inventory-notice--info">
                                         <small>Selected total cost</small>
-                                        <h2
-                                            style={{
-                                                margin: "6px 0 0",
-                                                fontSize: 18,
-                                            }}
-                                        >
+                                        <h2>
                                             {money(selection.totalCost)}
                                         </h2>
                                     </div>
                                 </div>
 
-                                <div style={{ marginTop: 18 }}>
+                                <div className="supplier-specification">
                                     <p className="repair-eyebrow">
                                         SELECTION REASON
                                     </p>
-                                    <p style={{ margin: "6px 0 0", lineHeight: 1.7 }}>
+                                    <p>
                                         {selection.selectionReason}
                                     </p>
                                 </div>
@@ -921,9 +871,6 @@ const SuppliersPage = () => {
                         <form onSubmit={createRequirement}>
                             <header className="inventory-modal-header">
                                 <div>
-                                    <p className="repair-eyebrow">
-                                        PROCUREMENT MANAGEMENT
-                                    </p>
                                     <h2 id="requirement-modal-title">
                                         New Supplier Requirement
                                     </h2>
@@ -946,10 +893,15 @@ const SuppliersPage = () => {
 
                             <div className="inventory-modal-content">
                                 {error && (
-                                    <div className="repair-alert" role="alert" style={{ marginBottom: 16 }}>
+                                    <div
+                                        className="repair-alert"
+                                        role="alert"
+                                        style={{ marginBottom: 16 }}
+                                    >
                                         {error}
                                     </div>
                                 )}
+
                                 <div className="inventory-form-grid">
                                     <label className="repair-field">
                                         <span>Part name <i>*</i></span>
@@ -1048,7 +1000,350 @@ const SuppliersPage = () => {
                                     className="repair-primary-btn"
                                     disabled={loading}
                                 >
-                                    {loading ? "Creating…" : "Create Requirement"}
+                                    {loading ? "Creating…" : "Create"}
+                                </button>
+                            </footer>
+                        </form>
+                    </section>
+                </div>
+            )}
+
+            {/* SUBMIT SUPPLIER OFFER MODAL */}
+            {offerModalOpen && (
+                <div
+                    className="inventory-modal-backdrop"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) {
+                            closeOfferModal();
+                        }
+                    }}
+                >
+                    <section
+                        className="inventory-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="offer-modal-title"
+                    >
+                        <form onSubmit={submitOffer}>
+                            <header className="inventory-modal-header">
+                                <div>
+                                    <h2 id="offer-modal-title">
+                                        Submit Supplier Offer
+                                    </h2>
+                                    <p>
+                                        Enter the supplier's quotation for{" "}
+                                        <strong>{requirement.partName}</strong>.
+                                    </p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="repair-modal-close"
+                                    onClick={closeOfferModal}
+                                    disabled={loading}
+                                    aria-label="Close dialog"
+                                >
+                                    ×
+                                </button>
+                            </header>
+
+                            <div className="inventory-modal-content">
+                                {error && (
+                                    <div
+                                        className="repair-alert"
+                                        role="alert"
+                                        style={{ marginBottom: 16 }}
+                                    >
+                                        {error}
+                                    </div>
+                                )}
+
+                                <div className="inventory-form-grid">
+                                    <label className="repair-field">
+                                        <span>Supplier name <i>*</i></span>
+                                        <input
+                                            autoFocus
+                                            name="supplierName"
+                                            value={offer.supplierName}
+                                            onChange={updateOffer}
+                                            placeholder="Enter supplier name"
+                                            maxLength={150}
+                                            required
+                                            disabled={loading}
+                                        />
+                                    </label>
+
+                                    <label className="repair-field">
+                                        <span>Offered specification <i>*</i></span>
+                                        <input
+                                            name="offeredSpecification"
+                                            value={offer.offeredSpecification}
+                                            onChange={updateOffer}
+                                            placeholder="Enter offered specification"
+                                            required
+                                            disabled={loading}
+                                        />
+                                    </label>
+
+                                    <label className="repair-field">
+                                        <span>Specification code <i>*</i></span>
+                                        <input
+                                            name="specificationCode"
+                                            value={offer.specificationCode}
+                                            onChange={updateOffer}
+                                            placeholder="Enter specification code"
+                                            required
+                                            disabled={loading}
+                                        />
+                                    </label>
+
+                                    <label className="repair-field">
+                                        <span>Offered quantity <i>*</i></span>
+                                        <input
+                                            type="number"
+                                            name="offeredQuantity"
+                                            min="1"
+                                            step="1"
+                                            value={offer.offeredQuantity}
+                                            onChange={updateOffer}
+                                            required
+                                            disabled={loading}
+                                        />
+                                    </label>
+
+                                    <label className="repair-field">
+                                        <span>Unit price (BDT) <i>*</i></span>
+                                        <input
+                                            type="number"
+                                            name="unitPrice"
+                                            min="0"
+                                            step="0.01"
+                                            value={offer.unitPrice}
+                                            onChange={updateOffer}
+                                            required
+                                            disabled={loading}
+                                        />
+                                    </label>
+
+                                    <label className="repair-field">
+                                        <span>Delivery charge (BDT) <i>*</i></span>
+                                        <input
+                                            type="number"
+                                            name="deliveryCharge"
+                                            min="0"
+                                            step="0.01"
+                                            value={offer.deliveryCharge}
+                                            onChange={updateOffer}
+                                            required
+                                            disabled={loading}
+                                        />
+                                    </label>
+
+                                    <label className="repair-field">
+                                        <span>Expected delivery date <i>*</i></span>
+                                        <input
+                                            type="date"
+                                            name="expectedDeliveryDate"
+                                            value={offer.expectedDeliveryDate}
+                                            onChange={updateOffer}
+                                            required
+                                            disabled={loading}
+                                        />
+                                    </label>
+
+                                    <label className="repair-field">
+                                        <span>Warranty terms <i>*</i></span>
+                                        <input
+                                            name="warrantyTerms"
+                                            value={offer.warrantyTerms}
+                                            onChange={updateOffer}
+                                            placeholder="Enter warranty terms"
+                                            required
+                                            disabled={loading}
+                                        />
+                                    </label>
+                                </div>
+
+                                <div
+                                    className="inventory-notice inventory-notice--info"
+                                    style={{ marginTop: 20 }}
+                                >
+                                    <strong>Quotation reminder</strong>
+                                    <p style={{ margin: "6px 0 0", lineHeight: 1.6 }}>
+                                        Check the offered specification and quantity
+                                        carefully. The system evaluates the offer
+                                        against the original requirement.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <footer className="inventory-modal-footer">
+                                <button
+                                    type="button"
+                                    className="repair-secondary-btn"
+                                    onClick={closeOfferModal}
+                                    disabled={loading}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="repair-primary-btn"
+                                    disabled={loading}
+                                >
+                                    {loading ? "Submitting…" : "Submit"}
+                                </button>
+                            </footer>
+                        </form>
+                    </section>
+                </div>
+            )}
+
+            {/* RECORD SUPPLIER SELECTION MODAL */}
+            {selectionModalOpen && (
+                <div
+                    className="inventory-modal-backdrop"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) {
+                            closeSelectionModal();
+                        }
+                    }}
+                >
+                    <section
+                        className="inventory-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="selection-modal-title"
+                    >
+                        <form onSubmit={selectOffer}>
+                            <header className="inventory-modal-header">
+                                <div>
+                                    <p className="repair-eyebrow">
+                                        MANAGER REVIEW
+                                    </p>
+                                    <h2 id="selection-modal-title">
+                                        Record Supplier Selection
+                                    </h2>
+                                    <p>
+                                        Confirm the selected supplier and
+                                        document the reason for your decision.
+                                    </p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="repair-modal-close"
+                                    onClick={closeSelectionModal}
+                                    disabled={loading}
+                                    aria-label="Close dialog"
+                                >
+                                    ×
+                                </button>
+                            </header>
+
+                            <div className="inventory-modal-content">
+                                {error && (
+                                    <div
+                                        className="repair-alert"
+                                        role="alert"
+                                        style={{ marginBottom: 16 }}
+                                    >
+                                        {error}
+                                    </div>
+                                )}
+
+                                {selectedOffer ? (
+                                    <div className="supplier-selection-preview">
+                                        <p className="repair-eyebrow">
+                                            SELECTED QUOTATION
+                                        </p>
+
+                                        <div className="supplier-selection-preview-grid">
+                                            <div>
+                                                <small>Supplier</small>
+                                                <strong>
+                                                    {selectedOffer.supplierName}
+                                                </strong>
+                                            </div>
+
+                                            <div>
+                                                <small>Total cost</small>
+                                                <strong>
+                                                    {money(
+                                                        (selectedOffer.evaluation || selectedOffer).totalCost
+                                                    )}
+                                                </strong>
+                                            </div>
+
+                                            <div>
+                                                <small>Offered quantity</small>
+                                                <strong>
+                                                    {selectedOffer.offeredQuantity}
+                                                </strong>
+                                            </div>
+
+                                            <div>
+                                                <small>Specification code</small>
+                                                <strong>
+                                                    {selectedOffer.specificationCode}
+                                                </strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="repair-alert" role="alert">
+                                        Please select an eligible supplier offer
+                                        from the comparison table first.
+                                    </div>
+                                )}
+
+                                <label className="repair-field supplier-selection-reason">
+                                    <span>Selection reason <i>*</i></span>
+
+                                    <textarea
+                                        rows={5}
+                                        value={selectionReason}
+                                        onChange={(event) =>
+                                            setSelectionReason(event.target.value)
+                                        }
+                                        minLength={10}
+                                        maxLength={1000}
+                                        placeholder="Explain why this supplier was selected."
+                                        required
+                                        disabled={loading}
+                                    />
+
+                                    <small>
+                                        {selectionReason.trim().length} characters.
+                                        Minimum 10 characters.
+                                    </small>
+                                </label>
+                            </div>
+
+                            <footer className="inventory-modal-footer">
+                                <button
+                                    type="button"
+                                    className="repair-secondary-btn"
+                                    onClick={closeSelectionModal}
+                                    disabled={loading}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="repair-primary-btn"
+                                    disabled={
+                                        loading ||
+                                        !selectedOfferId ||
+                                        !selectedOffer ||
+                                        selectionReason.trim().length < 10
+                                    }
+                                >
+                                    {loading
+                                        ? "Confirming…"
+                                        : "Confirm Supplier Selection"}
                                 </button>
                             </footer>
                         </form>

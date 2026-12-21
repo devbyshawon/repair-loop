@@ -151,7 +151,6 @@ export default function PurchaseOrdersPage() {
             <div className="repair-page purchase-page">
                 <div className="purchase-page-header">
                     <div>
-                        <div className="purchase-eyebrow">Inventory management</div>
                         <h1>Purchase Orders</h1>
                         <p className="purchase-subtitle">
                             Please log in to view purchase orders.
@@ -169,20 +168,24 @@ export default function PurchaseOrdersPage() {
         <div className="repair-page purchase-page">
             <div className="purchase-page-header">
                 <div>
-                    <div className="purchase-eyebrow">Inventory management</div>
                     <h1>Purchase Orders</h1>
                     <p className="purchase-subtitle">
                         Create and review orders, track email sending, and reconcile deliveries.
                     </p>
-
-                    {session && (
-                        <p className="purchase-muted" style={{ marginTop: 10 }}>
-                            Signed in as {session.user.fullName}
-                            {" · "}
-                            {session.user.role}
-                        </p>
-                    )}
                 </div>
+
+                {permissions.canManageOrders && (
+                    <div className="purchase-header-actions">
+                        <button
+                            type="button"
+                            className="purchase-primary-btn"
+                            disabled={loading}
+                            onClick={() => openDialog("create")}
+                        >
+                            Create Order
+                        </button>
+                    </div>
+                )}
             </div>
 
             {success && (
@@ -193,8 +196,8 @@ export default function PurchaseOrdersPage() {
 
             {error && <Notice type="error">{error}</Notice>}
 
-            <div className="purchase-toolbar">
-                <div className="purchase-field">
+            <div className="purchase-toolbar purchase-filter-toolbar">
+                <div className="purchase-field purchase-filter-field">
                     <label htmlFor="purchase-approval-filter">
                         Approval status
                     </label>
@@ -217,23 +220,12 @@ export default function PurchaseOrdersPage() {
 
                 <button
                     type="button"
-                    className="purchase-secondary-btn"
+                    className="repair-secondary-btn"
                     onClick={refreshOrders}
                     disabled={loading}
                 >
                     {loading ? "Refreshing..." : "Refresh"}
                 </button>
-
-                {permissions.canManageOrders && (
-                    <button
-                        type="button"
-                        className="purchase-primary-btn"
-                        disabled={loading}
-                        onClick={() => openDialog("create")}
-                    >
-                        + Create Order
-                    </button>
-                )}
             </div>
 
             {loading ? (
@@ -241,43 +233,48 @@ export default function PurchaseOrdersPage() {
                     <div className="purchase-loading">Loading purchase orders...</div>
                 </div>
             ) : (
+                
                 <>
-                    <div className="purchase-list-heading repair-list-heading">
-                        <div>
-                            <h2>Purchase order list</h2>
-                            <p className="purchase-muted">
-                                {total} matching orders. Times shown in Bangladesh time.
-                            </p>
-                        </div>
+                    <div className="inventory-results purchase-results">
+                        <strong>{total} matching orders</strong>
+                        <span>
+                            Showing page {page} of {Math.max(pages, 1)}
+                        </span>
                     </div>
 
-                    <div className="purchase-table-card">
-                        <div className="purchase-table-wrapper">
-                            <table className="purchase-table">
+                    <section className="repair-list-card purchase-table-card">
+                        <div className="repair-list-heading">
+                            <div>
+                                <h2>Purchase Order List</h2>
+                                <p>
+                                    Review purchase orders, supplier details and fulfillment status.
+                                </p>
+                            </div>
+
+                            <span className="inventory-total-pill">
+                                {total} orders
+                            </span>
+                        </div>
+
+                        <div className="repair-table-wrapper purchase-table-wrapper">
+                            <table
+                                className="repair-table purchase-table"
+                                aria-label="Purchase orders"
+                            >
                                 <thead>
                                     <tr>
-                                        <th>Order / Date</th>
-                                        <th>Part / Supplier</th>
-                                        <th>Quantity</th>
-                                        <th>Total</th>
-                                        <th>Approval</th>
-                                        <th>Email</th>
-                                        <th>Fulfillment</th>
-                                        <th>Actions</th>
+                                        <th scope="col">Order / Date</th>
+                                        <th scope="col">Part / Supplier</th>
+                                        <th scope="col">Quantity</th>
+                                        <th scope="col">Total</th>
+                                        <th scope="col">Approval</th>
+                                        <th scope="col">Email</th>
+                                        <th scope="col">Fulfillment</th>
+                                        <th scope="col">Actions</th>
                                     </tr>
                                 </thead>
 
                                 <tbody>
-                                    {orders.length === 0 && (
-                                        <tr>
-                                            <td colSpan={8}>
-                                                <div className="purchase-empty">
-                                                    No purchase orders match this filter.
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    )}
-
                                     {orders.map((order) => {
                                         const creatorId =
                                             order.createdBy?._id || order.createdBy;
@@ -322,16 +319,16 @@ export default function PurchaseOrdersPage() {
 
                                         return (
                                             <tr key={order._id}>
-                                                <td>
-                                                    <div className="purchase-order-number">
+                                                <td data-label="Order / Date">
+                                                    <strong className="purchase-order-number">
                                                         {order.orderNumber}
-                                                    </div>
+                                                    </strong>
                                                     <div className="purchase-muted">
                                                         {formatPurchaseDate(order.createdAt)}
                                                     </div>
                                                 </td>
 
-                                                <td>
+                                                <td data-label="Part / Supplier">
                                                     <strong>
                                                         {order.part?.name || "Unavailable part"}
                                                     </strong>
@@ -345,7 +342,7 @@ export default function PurchaseOrdersPage() {
                                                     )}
                                                 </td>
 
-                                                <td>
+                                                <td data-label="Quantity">
                                                     <div>Ordered: {order.orderedQuantity}</div>
                                                     <div>Accepted: {order.acceptedQuantity}</div>
                                                     <div>Cancelled: {order.cancelledQuantity}</div>
@@ -354,17 +351,17 @@ export default function PurchaseOrdersPage() {
                                                     </strong>
                                                 </td>
 
-                                                <td>
+                                                <td data-label="Total">
                                                     <strong>
                                                         {formatPurchaseMoney(order.totalMinor)}
                                                     </strong>
                                                 </td>
 
-                                                <td>
+                                                <td data-label="Approval">
                                                     <StatusBadge value={order.approvalStatus} />
                                                 </td>
 
-                                                <td>
+                                                <td data-label="Email">
                                                     <StatusBadge value={order.emailStatus} />
                                                     {emailUnresolved && (
                                                         <div className="purchase-muted">
@@ -373,11 +370,11 @@ export default function PurchaseOrdersPage() {
                                                     )}
                                                 </td>
 
-                                                <td>
+                                                <td data-label="Fulfillment">
                                                     <StatusBadge value={order.fulfillmentStatus} />
                                                 </td>
 
-                                                <td>
+                                                <td data-label="Actions">
                                                     <div className="purchase-action-group">
                                                         <button
                                                             type="button"
@@ -441,35 +438,50 @@ export default function PurchaseOrdersPage() {
                                             </tr>
                                         );
                                     })}
+
+                                    {orders.length === 0 && (
+                                        <tr>
+                                            <td colSpan={8} className="inventory-empty-state">
+                                                <strong>No purchase orders found</strong>
+                                                <span>
+                                                    No orders match your current approval filter.
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    )}
                                 </tbody>
                             </table>
                         </div>
-                    </div>
+                    </section>
 
                     {pages > 1 && (
-                        <div className="purchase-pagination">
+                        <nav className="inventory-pagination" aria-label="Purchase order pages">
                             <button
                                 type="button"
-                                disabled={page <= 1}
+                                className="repair-secondary-btn"
+                                disabled={page <= 1 || loading}
                                 onClick={() => {
-                                    setPage((current) => current - 1);
                                     setLoading(true);
+                                    setPage((current) => current - 1);
                                 }}
                             >
                                 Previous
                             </button>
+
                             <span>Page {page} of {pages}</span>
+
                             <button
                                 type="button"
-                                disabled={page >= pages}
+                                className="repair-secondary-btn"
+                                disabled={page >= pages || loading}
                                 onClick={() => {
-                                    setPage((current) => current + 1);
                                     setLoading(true);
+                                    setPage((current) => current + 1);
                                 }}
                             >
                                 Next
                             </button>
-                        </div>
+                        </nav>
                     )}
                 </>
             )}

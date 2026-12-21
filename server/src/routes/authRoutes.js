@@ -1,21 +1,26 @@
 const express = require("express");
 
-const { registerCustomer, registerWithGoogle, loginCustomer, loginWithGoogle } = require("../controllers/auth/authController");
-const { verifyEmail, resendVerificationEmail, changeVerificationEmail, } = require("../controllers/auth/verificationController");
-const { forgotPassword, resendPasswordResetLink, validateResetToken, resetPassword, } = require("../controllers/auth/passwordRecoveryController");
+const { registerCustomer, registerWithGoogle, loginCustomer, 
+    loginWithGoogle } = require("../controllers/authController");
+const { verifyEmail, resendVerificationEmail, 
+    changeVerificationEmail, } = require("../controllers/verificationController");
+const { forgotPassword, resendPasswordResetLink, validateResetToken, 
+    resetPassword, } = require("../controllers/passwordRecoveryController");
+const { loginLimiter, registrationLimiter, recoveryLimiter, 
+    verificationLimiter, } = require("../middleware/authRateLimit");
 
 const router = express.Router();
 
-router.post("/register", registerCustomer);
-router.post("/google", registerWithGoogle);
-router.post("/login", loginCustomer);
-router.post("/google-login", loginWithGoogle);
-router.post("/verify-email", verifyEmail);
-router.post("/resend-verification", resendVerificationEmail);
-router.post("/change-verification-email", changeVerificationEmail);
-router.post("/forgot-password", forgotPassword);
-router.post("/resend-reset-link", resendPasswordResetLink);
-router.post("/validate-reset-token", validateResetToken);
-router.post("/reset-password", resetPassword);
+router.post("/register", registrationLimiter, registerCustomer);
+router.post("/google", registrationLimiter, registerWithGoogle);
+router.post("/login", loginLimiter, loginCustomer);
+router.post("/google-login", loginLimiter, loginWithGoogle);
+router.post("/verify-email", verificationLimiter, verifyEmail);
+router.post("/resend-verification", verificationLimiter, resendVerificationEmail);
+router.post("/change-verification-email", verificationLimiter, changeVerificationEmail);
+router.post("/forgot-password", recoveryLimiter, forgotPassword);
+router.post("/resend-reset-link", recoveryLimiter, resendPasswordResetLink);
+router.post("/validate-reset-token", recoveryLimiter, validateResetToken);
+router.post("/reset-password", recoveryLimiter, resetPassword);
 
 module.exports = router;

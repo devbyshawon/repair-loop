@@ -38,7 +38,7 @@
 
 .purchase-subtitle {
     margin: 0;
-    color: #777;
+    color: #777777;
     font-size: 14px;
     line-height: 1.6;
 }
@@ -66,9 +66,21 @@
 }
 
 .purchase-toolbar .purchase-field {
-    min-width: 190px;
-    max-width: 280px;
+    width: min(100%, 420px);
+    min-width: 260px;
+    max-width: 420px;
+    flex: 1;
     margin: 0;
+}
+
+.purchase-toolbar .purchase-field select {
+    width: 100%;
+    min-height: 42px;
+}
+
+.purchase-toolbar > .purchase-secondary-btn {
+    min-height: 42px;
+    flex-shrink: 0;
 }
 
 .purchase-primary-btn,
@@ -133,14 +145,29 @@
     cursor: not-allowed;
 }
 
+/* Purchase Orders: reuse Inventory results and table layout */
+
+.purchase-results {
+    margin-bottom: 14px;
+}
+
 .purchase-table-card {
     width: 100%;
     min-width: 0;
     overflow: hidden;
-    background: #fff;
-    border: 1px solid #F0E7E1;
-    border-radius: 14px;
-    box-shadow: 0 3px 14px rgba(62, 16, 42, 0.035);
+}
+
+.purchase-table-card .repair-list-heading {
+    margin: 0;
+}
+
+.purchase-table-card .purchase-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.purchase-table-card .purchase-table {
+    width: 100%;
 }
 
 .purchase-table-wrapper {
@@ -240,7 +267,7 @@
     max-width: 100%;
     padding: 5px 9px;
     border-radius: 20px;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 800;
     letter-spacing: .3px;
     line-height: 1.3;
@@ -674,5 +701,217 @@
 
     .purchase-table {
         min-width: 1050px;
+    }
+
+    .purchase-header-actions {
+    width: 100%;
+}
+
+.purchase-header-actions button {
+    width: 100%;
+}
+
+.purchase-toolbar .purchase-field {
+    width: 100%;
+    min-width: 100%;
+}
+}
+
+.purchase-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+/* Inventory-style filter toolbar */
+
+.purchase-filter-toolbar {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 18px;
+    margin-bottom: 20px;
+    background: #fff;
+    border: 1px solid #F0E7E1;
+    border-radius: 14px;
+}
+
+.purchase-filter-field {
+    width: min(100%, 360px);
+    min-width: 260px;
+    margin: 0;
+    flex: 1;
+}
+
+.purchase-filter-field select {
+    width: 100%;
+    min-height: 43px;
+}
+
+.purchase-filter-toolbar > button {
+    min-height: 43px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .purchase-filter-toolbar {
+        align-items: stretch;
+    }
+
+    .purchase-filter-field {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    .purchase-filter-toolbar > button {
+        width: 100%;
+    }
+}
+
+/* Responsive Purchase Orders table */
+
+@media (max-width: 760px) {
+    .purchase-table-wrapper {
+        overflow-x: visible;
+    }
+
+    .purchase-table {
+        min-width: 0;
+        display: block;
+        width: 100%;
+    }
+
+    .purchase-table thead {
+        display: none;
+    }
+
+    .purchase-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .purchase-table tbody tr {
+        display: block;
+        padding: 12px 15px;
+        border-bottom: 1px solid #F0E7E1;
+    }
+
+    .purchase-table tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .purchase-table tbody tr:hover {
+        background: #fff;
+    }
+
+    .purchase-table tbody td {
+        display: grid;
+        grid-template-columns: minmax(105px, 36%) minmax(0, 1fr);
+        gap: 12px;
+        width: 100%;
+        padding: 10px 0;
+        border-bottom: 1px solid #F5EFEB;
+        text-align: left;
+    }
+
+    .purchase-table tbody td:last-child {
+        border-bottom: 0;
+    }
+
+    .purchase-table tbody td::before {
+        content: attr(data-label);
+        color: #777;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .purchase-table tbody td[colspan] {
+        display: block;
+        text-align: center;
+    }
+
+    .purchase-table tbody td[colspan]::before {
+        content: none;
+    }
+
+    .purchase-actions-cell {
+        align-items: start;
+    }
+
+    .purchase-action-group {
+        gap: 10px;
+    }
+}
+
+/* Inventory-style Purchase Order List card */
+
+.purchase-list-card {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #F0E7E1;
+    border-radius: 14px;
+    box-shadow: 0 3px 14px rgba(62, 16, 42, 0.035);
+}
+
+.purchase-list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 22px;
+    margin: 0;
+    border-bottom: 1px solid #F0E7E1;
+}
+
+.purchase-list-heading h2 {
+    margin: 0 0 6px;
+    color: #3E102A;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.purchase-list-heading p {
+    margin: 0;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.purchase-total-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 7px 13px;
+    border-radius: 20px;
+    background: #FFF0E3;
+    color: #8A3C15;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.purchase-list-card .purchase-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.purchase-list-card .purchase-table {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .purchase-list-heading {
+        align-items: flex-start;
+        padding: 16px;
+    }
+
+    .purchase-total-pill {
+        font-size: 11px;
+        padding: 6px 9px;
     }
 }

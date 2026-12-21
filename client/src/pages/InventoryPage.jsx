@@ -466,14 +466,8 @@ export default function InventoryPage() {
             <div className="inventory-content">
                 <header className="repair-page-header inventory-header">
                     <div className="inventory-header-info">
-                        <p className="repair-eyebrow">PARTS & STOCK CONTROL</p>
                         <h1>Spare-Part Inventory</h1>
                         <p>Manage compatible parts and monitor available stock.</p>
-                        {session && (
-                            <span className="inventory-user-info">
-                                Signed in as {session.user.fullName} · {session.user.role}
-                            </span>
-                        )}
                     </div>
 
                     {session && (
@@ -483,7 +477,7 @@ export default function InventoryPage() {
                                 className="repair-secondary-btn"
                                 onClick={() => setAdjustmentsOpen(true)}
                             >
-                                Adjustment Requests
+                                Requests Adjustment
                             </button>
                             {canManageStock && (
                                 <button
@@ -744,7 +738,6 @@ export default function InventoryPage() {
                         <form onSubmit={savePart}>
                             <header className="inventory-modal-header">
                                 <div>
-                                    <p className="repair-eyebrow">INVENTORY MANAGEMENT</p>
                                     <h2 id="part-form-title">{isEditing ? "Edit Part" : "Add Part"}</h2>
                                     <p>{isEditing ? "Update the part details below." : "Add a spare part to the inventory."}</p>
                                 </div>
@@ -848,7 +841,7 @@ export default function InventoryPage() {
                             <footer className="inventory-modal-footer">
                                 <button type="button" className="repair-secondary-btn" onClick={closeForm} disabled={saving}>Cancel</button>
                                 <button type="submit" className="repair-primary-btn" disabled={saving}>
-                                    {saving ? "Saving…" : isEditing ? "Save Changes" : "Save Part"}
+                                    {saving ? "Saving…" : isEditing ? "Save Changes" : "Save"}
                                 </button>
                             </footer>
                         </form>
@@ -869,7 +862,6 @@ export default function InventoryPage() {
                     >
                         <header className="inventory-modal-header">
                             <div>
-                                <p className="repair-eyebrow">INVENTORY RECORD</p>
                                 <h2 id="stock-history-title">Stock History</h2>
                                 <p>{historyPart.name} · {historyPart.partCode}</p>
                             </div>
@@ -987,7 +979,6 @@ export default function InventoryPage() {
                         <form onSubmit={saveDamage}>
                             <header className="inventory-modal-header">
                                 <div>
-                                    <p className="repair-eyebrow">STOCK CONTROL</p>
                                     <h2 id="damage-title">Record Damaged Stock</h2>
                                     <p>{damagePart.name}</p>
                                 </div>
