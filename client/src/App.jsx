@@ -8,6 +8,7 @@ import F1WorkspaceRouter from "./pages/F1WorkspaceRouter.jsx";
 import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
+import ReplenishmentPlansPage from "./pages/ReplenishmentPlansPage";
 
 import {
     VerifyEmailPage,
@@ -440,6 +441,23 @@ function App() {
                             <FeaturePlaceholder title="F15 - Coming Soon" />
                         }
                     />
+
+                    {/* F12: Stock Replenishment Planning */}
+                    <Route
+                        path="/replenishment-plans"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Inventory Officer",
+                                    "Manager",
+                                    "Admin",
+                                ]}
+                            >
+                                <ReplenishmentPlansPage />
+                            </ProtectedRoute>
+                        }
+                    />
+
                 </Route>
 
                 {/* DEFAULT ROUTES */}

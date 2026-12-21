@@ -536,6 +536,15 @@ const DashboardPage = () => {
 
             <LoanDashboardLinks role={role} />
 
+            {["Inventory Officer", "Manager", "Admin"].includes(role) && (
+                <p>
+                    <Link to="/replenishment-plans">
+                        Stock Replenishment Planning
+                    </Link>
+                </p>
+            )}
+
+
             {role === "Customer" && (
                 <p>
                     <Link to="/cost-comparison">
