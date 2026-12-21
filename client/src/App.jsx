@@ -53,6 +53,10 @@ import SupplierClaimsPage from "./pages/SupplierClaimsPage";
 
 import AppointmentPage from "./pages/AppointmentPage";
 
+import ComplaintListPage from "./pages/complaints/ComplaintListPage";
+import ComplaintCreatePage from "./pages/complaints/ComplaintCreatePage";
+import ComplaintDetailsPage from "./pages/complaints/ComplaintDetailsPage";
+
 // F15: Device Pickup, Delivery and Collection Management
 import DeviceTransportPage from "./pages/transport/DeviceTransportPage";
 
@@ -129,23 +133,6 @@ function App() {
                     <Route
                         path="/dashboard"
                         element={<DashboardPage />}
-                    />
-
-                    {/* F13: Service Appointment Booking and Management */}
-                    <Route
-                        path="/appointments"
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={[
-                                    "Customer",
-                                    "Manager",
-                                    "Technician",
-                                    "Admin",
-                                ]}
-                            >
-                                <AppointmentPage />
-                            </ProtectedRoute>
-                        }
                     />
 
                     {/* F1: Repair Intake & Assessment */}
@@ -361,6 +348,50 @@ function App() {
                                 ]}
                             >
                                 <SupplierClaimsPage />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* F13: Service Appointment Booking and Management */}
+                    <Route
+                        path="/appointments"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Technician",
+                                    "Admin",
+                                ]}
+                            >
+                                <AppointmentPage />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/complaints"
+                        element={
+                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                                <ComplaintListPage />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/complaints/new"
+                        element={
+                            <ProtectedRoute allowedRoles={["Customer"]}>
+                                <ComplaintCreatePage />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/complaints/:id"
+                        element={
+                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                                <ComplaintDetailsPage />
                             </ProtectedRoute>
                         }
                     />
