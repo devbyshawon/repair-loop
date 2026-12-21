@@ -45,11 +45,8 @@ const selectedOfferSchema = new mongoose.Schema(
             maxlength: 1000,
         },
         offeredQuantity: wholeNumber(1),
-
-        // Money is stored in paisa: 100 paisa = 1 BDT.
         unitCostMinor: wholeNumber(0),
         deliveryChargeMinor: wholeNumber(0),
-
         expectedDeliveryDate: {
             type: Date,
             required: true,
@@ -79,20 +76,34 @@ const purchaseOrderSchema = new mongoose.Schema(
             required: true,
             immutable: true,
         },
-
-        // Preserve the offer terms used when preparing this order.
         selectedOffer: {
             type: selectedOfferSchema,
             required: true,
             immutable: true,
         },
-
         orderedQuantity: {
             ...wholeNumber(1),
             immutable: true,
         },
         acceptedQuantity: wholeNumber(0, 0),
         cancelledQuantity: wholeNumber(0, 0),
+
+        // Optional F12 links. Ordinary F6 orders need no plan.
+        replenishmentPlan: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "ReplenishmentPlan",
+            immutable: true,
+        },
+        replenishmentItem: {
+            type: mongoose.Schema.Types.ObjectId,
+            immutable: true,
+        },
+        replenishmentOperationKey: {
+            type: String,
+            trim: true,
+            maxlength: 100,
+            immutable: true,
+        },
 
         approvalStatus: {
             type: String,
@@ -121,7 +132,6 @@ const purchaseOrderSchema = new mongoose.Schema(
             maxlength: 1000,
             default: "",
         },
-
         emailStatus: {
             type: String,
             enum: [
@@ -138,8 +148,6 @@ const purchaseOrderSchema = new mongoose.Schema(
             type: Date,
             default: null,
         },
-
-        // Updated by order operations to coordinate concurrent changes.
         operationVersion: wholeNumber(0, 0),
     },
     {
@@ -171,10 +179,46 @@ purchaseOrderSchema.pre("validate", function () {
             "Accepted and cancelled quantities cannot exceed the order quantity."
         );
     }
+
+    const hasAnyPlanLink = Boolean(
+        this.replenishmentPlan ||
+        this.replenishmentItem ||
+        this.replenishmentOperationKey
+    );
+
+    if (
+        hasAnyPlanLink &&
+        (
+            !this.replenishmentPlan ||
+            !this.replenishmentItem ||
+            !this.replenishmentOperationKey?.trim()
+        )
+    ) {
+        this.invalidate(
+            "replenishmentPlan",
+            "A plan-linked order requires a plan, item, and operation key."
+        );
+    }
 });
 
 purchaseOrderSchema.index({ approvalStatus: 1, createdAt: -1 });
 purchaseOrderSchema.index({ part: 1, createdAt: -1 });
+
+purchaseOrderSchema.index({
+    replenishmentPlan: 1,
+    replenishmentItem: 1,
+    approvalStatus: 1,
+});
+
+purchaseOrderSchema.index(
+    { replenishmentOperationKey: 1 },
+    {
+        unique: true,
+        partialFilterExpression: {
+            replenishmentOperationKey: { $type: "string" },
+        },
+    }
+);
 
 module.exports = mongoose.model(
     "PurchaseOrder",

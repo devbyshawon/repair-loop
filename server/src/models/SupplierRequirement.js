@@ -10,6 +10,15 @@ const supplierRequirementSchema = new mongoose.Schema(
             validate: {validator: Number.isInteger, message: "Required quantity must be an integer"}},
         status: {type: String, enum: ["open", "selected"], default: "open"},
         offerRevision: {type: Number, default: 0, min: 0},
+        purchaseOrderRevision: {
+            type: Number,
+            default: 0,
+            min: 0,
+            validate: {
+                validator: Number.isSafeInteger,
+                message: "Purchase order revision must be a safe integer.",
+            },
+        },
         selectedOfferId: {type: mongoose.Schema.Types.ObjectId, ref: "SupplierOffer", default: null},
         selectedBy: {type: mongoose.Schema.Types.ObjectId, ref: "User", default: null},
         selectionReason: {type: String, trim: true, default: null},
