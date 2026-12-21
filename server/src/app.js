@@ -16,7 +16,6 @@ const inventoryRoutes = require("./routes/inventoryRoutes");
 
 // F3: Supplier Quotation Comparison
 const supplierRoutes = require("./routes/supplierRoutes");
-
 // F4: Temporary Device Lending
 const loanDeviceRoutes = require("./routes/loanDeviceRoutes");
 const loanRequestRoutes = require("./routes/loanRequestRoutes");
@@ -43,6 +42,9 @@ const createReportsRouter = require("./modules/reports/routes");
 
 // F11: Supplier Claims Management
 const supplierClaimRoutes = require("./routes/supplierClaimRoutes");
+
+// F12: Stock Replenishment Planning
+const replenishmentRoutes = require("./routes/replenishmentRoutes");
 
 // F13: Service Appointment Booking and Management
 const appointmentRoutes = require("./routes/appointmentRoutes");
@@ -109,6 +111,9 @@ app.use("/api/reports", createReportsRouter());
 
 // F11: Supplier Claims Management
 app.use("/api/supplier-claims", supplierClaimRoutes);
+
+// F12: Stock Replenishment Planning
+app.use("/api/replenishment-plans", replenishmentRoutes);
 
 // F13: Service Appointment Booking and Management
 app.use("/api/appointments", appointmentRoutes);
