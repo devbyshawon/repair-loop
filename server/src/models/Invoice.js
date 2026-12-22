@@ -62,6 +62,11 @@ const invoiceAdjustmentSchema = new mongoose.Schema(
             required: true,
         },
         approvedAt: { type: Date, required: true },
+        complaint: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "ServiceComplaint",
+            default: null,
+        },
     },
     { _id: false }
 );

@@ -21,9 +21,10 @@ export async function caseRequest(path, options = {}) {
             data:
                 options.body instanceof FormData
                     ? options.body
-                    : options.body
+                    : typeof options.body === "string"
                       ? JSON.parse(options.body)
-                      : undefined,
+                      : options.body,
+            responseType: options.responseType,
             headers:
                 options.body instanceof FormData
                     ? { "Content-Type": undefined }

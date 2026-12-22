@@ -45,6 +45,9 @@ const supplierClaimRoutes = require("./routes/supplierClaimRoutes");
 // F13: Service Appointment Booking and Management
 const appointmentRoutes = require("./routes/appointmentRoutes");
 
+// F14: Service Complaints and Charge Dispute Resolution
+const complaintRoutes = require("./routes/complaintRoutes");
+
 // F15: Device Pickup, Delivery and Collection
 const transportRoutes = require("./routes/transportRoutes");
 
@@ -104,6 +107,9 @@ app.use("/api/supplier-claims", supplierClaimRoutes);
 
 // F13: Service Appointment Booking and Management
 app.use("/api/appointments", appointmentRoutes);
+
+// F14: Service Complaints and Charge Dispute Resolution
+app.use("/api/complaints", complaintRoutes);
 
 // F15: Device Pickup, Delivery and Collection
 app.use("/api/transport", transportRoutes);
