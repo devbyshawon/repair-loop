@@ -37,7 +37,7 @@ const createInvoice = async (req, res, next) => {
             });
         }
 
-        if (quotationVersion !== undefined && 
+        if (quotationVersion !== undefined &&
             (!Number.isInteger(Number(quotationVersion)) || Number(quotationVersion) < 1)) {
             return res.status(400).json({
                 success: false,
@@ -313,5 +313,5 @@ const addInvoiceAdjustment = async (req, res, next) => {
     }
 };
 
-module.exports = { createInvoice, getInvoices, 
+module.exports = { createInvoice, getInvoices,
     getInvoiceById, addInvoiceAdjustment, };

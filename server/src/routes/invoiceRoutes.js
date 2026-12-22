@@ -3,7 +3,7 @@ const express = require("express");
 const authenticateUser = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/authorizeRoles");
 
-const { createInvoice, getInvoices, getInvoiceById, 
+const { createInvoice, getInvoices, getInvoiceById,
     addInvoiceAdjustment, } = require("../controllers/invoiceController");
 
 const router = express.Router();

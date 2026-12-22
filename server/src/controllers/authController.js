@@ -20,7 +20,7 @@ const isValidPhone = (phone) => {
 const registerCustomer = async (req, res, next) => {
     try {
         const { fullName, email, phone, password, confirmPassword, acceptedTerms, } = req.body;
-        if (!fullName || !email || !phone || !password || !confirmPassword || 
+        if (!fullName || !email || !phone || !password || !confirmPassword ||
             acceptedTerms === undefined) {
             return res.status(400).json({
                 success: false,

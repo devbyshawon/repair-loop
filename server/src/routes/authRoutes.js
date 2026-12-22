@@ -1,12 +1,12 @@
 const express = require("express");
 
-const { registerCustomer, registerWithGoogle, loginCustomer, 
+const { registerCustomer, registerWithGoogle, loginCustomer,
     loginWithGoogle } = require("../controllers/authController");
-const { verifyEmail, resendVerificationEmail, 
+const { verifyEmail, resendVerificationEmail,
     changeVerificationEmail, } = require("../controllers/verificationController");
-const { forgotPassword, resendPasswordResetLink, validateResetToken, 
+const { forgotPassword, resendPasswordResetLink, validateResetToken,
     resetPassword, } = require("../controllers/passwordRecoveryController");
-const { loginLimiter, registrationLimiter, recoveryLimiter, 
+const { loginLimiter, registrationLimiter, recoveryLimiter,
     verificationLimiter, } = require("../middleware/authRateLimit");
 
 const router = express.Router();

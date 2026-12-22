@@ -7,7 +7,7 @@ const Payment = require("../models/Payment");
 
 const { bdtToPaisa, } = require("../utils/invoiceUtils");
 
-const { initiateSSLCommerzSession, validateSSLCommerzTransaction, 
+const { initiateSSLCommerzSession, validateSSLCommerzTransaction,
     querySSLCommerzTransactions, } = require("../services/sslcommerzService");
 
 const initiatePayment = async (req, res, next) => {
@@ -315,7 +315,7 @@ const reconcileVerifiedPayment = async (validation) => {
 };
 
 
-const respondToGatewayCallback = (req, res, 
+const respondToGatewayCallback = (req, res,
     {statusCode = 200, success = true, status, message, paymentId, } = {}) => {
     const isIPN = req.originalUrl
         ?.split("?")[0]
@@ -931,6 +931,6 @@ const approveHeldPayment = async (req, res, next) => {
     }
 };
 
-module.exports = { initiatePayment, handleSuccessfulGatewayCallback, handleUnsuccessfulGatewayCallback, 
+module.exports = { initiatePayment, handleSuccessfulGatewayCallback, handleUnsuccessfulGatewayCallback,
     handleSSLCommerzIPN, getPayments, getPaymentById, recordManualPayment, approveHeldPayment,
 };

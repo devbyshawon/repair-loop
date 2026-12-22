@@ -8,7 +8,7 @@ const calculateInvoiceAmounts = ({ items, adjustments = [] }) => {
     }
 
     const subtotalPaisa = items.reduce((sum, item) => {
-        if (!Number.isSafeInteger(item.quantity) || item.quantity < 1 || 
+        if (!Number.isSafeInteger(item.quantity) || item.quantity < 1 ||
         !Number.isSafeInteger(item.unitPricePaisa) || item.unitPricePaisa < 0) {
             throw new Error("Invalid invoice item amount.");
         }
@@ -78,7 +78,7 @@ const calculateInvoiceAmounts = ({ items, adjustments = [] }) => {
         throw new Error("Invoice total cannot be negative.");
     }
 
-    return { subtotalPaisa, totalAmountPaisa, paidAmountPaisa: 0, 
+    return { subtotalPaisa, totalAmountPaisa, paidAmountPaisa: 0,
         outstandingAmountPaisa: totalAmountPaisa,
     };
 };

@@ -30,7 +30,7 @@ const authenticateUser = async (req, res, next) => {
         try {
             decoded = jwt.verify(token, process.env.JWT_SECRET);
         } catch (error) {
-            if (error.name === "TokenExpiredError" || 
+            if (error.name === "TokenExpiredError" ||
                 error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
                 return res.status(401).json({
                     success: false,

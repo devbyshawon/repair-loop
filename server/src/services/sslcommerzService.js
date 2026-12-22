@@ -72,7 +72,7 @@ const initiateSSLCommerzSession = async ({transactionId, amount, customer}) => {
         throw new Error("Unexpected SSLCOMMERZ gateway URL.");
     }
 
-    return { gatewayPageURL: data.GatewayPageURL, 
+    return { gatewayPageURL: data.GatewayPageURL,
         sessionKey: data.sessionkey,
     };
 };

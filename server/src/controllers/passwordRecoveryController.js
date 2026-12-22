@@ -65,7 +65,7 @@ const forgotPassword = async (req, res, next) => {
 
         const cooldown = 60 * 1000;
 
-        if (user.passwordResetLastSentAt && 
+        if (user.passwordResetLastSentAt &&
             Date.now() - user.passwordResetLastSentAt.getTime() < cooldown) {
             return res.status(200).json(genericResponse);
         }

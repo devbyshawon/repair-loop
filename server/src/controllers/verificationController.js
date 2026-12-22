@@ -120,7 +120,7 @@ const resendVerificationEmail = async (req, res, next) => {
         // resend cooldown
         const cooldown = 60 * 1000;
 
-        if (user.emailVerificationLastSentAt && 
+        if (user.emailVerificationLastSentAt &&
             Date.now() - user.emailVerificationLastSentAt.getTime() < cooldown) {
                 return res.status(200).json(genericResponse);
         }

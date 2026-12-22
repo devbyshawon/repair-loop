@@ -1,6 +1,6 @@
 const express = require("express");
 
-const { handleSuccessfulGatewayCallback, handleUnsuccessfulGatewayCallback, 
+const { handleSuccessfulGatewayCallback, handleUnsuccessfulGatewayCallback,
     handleSSLCommerzIPN, } = require("../controllers/paymentController");
 
 const router = express.Router();

@@ -24,7 +24,7 @@ const isValidPhone = (phone) => {
 const createEmployee = async (req, res, next) => {
     try {
         const { fullName, email, phone, role } = req.body;
-        if (typeof fullName !== "string" || typeof email !== "string" || 
+        if (typeof fullName !== "string" || typeof email !== "string" ||
             typeof phone !== "string" || typeof role !== "string" || !fullName.trim() ||
             !email.trim() || !phone.trim() || !role.trim()) {
             return res.status(400).json({
