@@ -20,6 +20,7 @@ const quotationItem = new mongoose.Schema({
 }, { _id: false });
 const quotationSchema = new mongoose.Schema({
   version: Number, items: [quotationItem], total: Number, scope: String, warrantyTerms: String,
+  warrantyDurationDays: { type: Number, min: 0, max: 1095, default: null },
   validUntil: Date, createdAt: { type: Date, default: Date.now }, supersededAt: Date,
   status: { type: String, enum: ['Pending', 'Accepted', 'Rejected', 'Superseded'], default: 'Pending' },
   basedOnCaseVersion: Number, basedOnAssessmentAt: Date,
@@ -52,6 +53,7 @@ const caseSchema = new mongoose.Schema({
     assessedAt: Date, unrepairable: { type: Boolean, default: false }, unrepairableReason: String,
   },
   status: { type: String, default: 'Submitted' },
+  warrantyFollowup: { type: mongoose.Schema.Types.Mixed, default: undefined },
   quotations: { type: [quotationSchema], default: undefined },
 }, { timestamps: true, optimisticConcurrency: true, collection: 'repaircases' });
 

@@ -62,6 +62,7 @@ import ComplaintDetailsPage from "./pages/complaints/ComplaintDetailsPage";
 
 // F15: Device Pickup, Delivery and Collection Management
 import DeviceTransportPage from "./pages/transport/DeviceTransportPage";
+import RepairWarrantyPage from "./pages/warranty/RepairWarrantyPage";
 
 // Temporary page for features that have not been integrated yet.
 const FeaturePlaceholder = ({ title }) => {
@@ -160,6 +161,23 @@ function App() {
                                 ]}
                             >
                                 <F1WorkspaceRouter />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    {/* F16: Repair Warranty Claims */}
+                    <Route
+                        path="/repair-warranty"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Admin",
+                                    "Technician",
+                                ]}
+                            >
+                                <RepairWarrantyPage />
                             </ProtectedRoute>
                         }
                     />

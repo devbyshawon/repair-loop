@@ -35,7 +35,9 @@ async function lockSource(type, source, session, completed, taskId, at, actor) {
       "transport.returnTask": taskId, "transport.returnDeliveredBy": actor,
       "transport.deliveredOutcome": record.execution?.outcome || (record.status === "Quotation rejected" ? "QuotationRejected" : "Unrepairable"),
       "transport.quotationVersion": record.quotations?.at(-1)?.version ?? null,
-      "transport.warrantyTerms": record.execution?.outcome === "Repaired" ? record.quotations?.at(-1)?.warrantyTerms || "" : "" });
+      "transport.warrantyTerms": record.execution?.outcome === "Repaired" ? record.quotations?.at(-1)?.warrantyTerms || "" : "",
+      "transport.warrantyDurationDays": record.execution?.outcome === "Repaired" ? record.quotations?.at(-1)?.warrantyDurationDays ?? null : null,
+      "transport.repairScope": record.quotations?.at(-1)?.scope || "" });
     const result = await collection("repaircases").updateOne({ _id: record._id, __v: record.__v ?? { $exists: false } },
       { $set: updates, $inc: { __v: 1 } }, { session });
     if (result.matchedCount !== 1) fail("Repair case changed. Refresh before continuing.", 409);

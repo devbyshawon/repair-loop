@@ -124,12 +124,13 @@ function QuotationEditor({ data, busy, issue, cancel }) {
   ]);
   const [scope, setScope] = useState(latest?.scope || data.diagnosis?.recommendedWork || '');
   const [warranty, setWarranty] = useState(latest?.warrantyTerms || '90 days warranty on completed repair work.');
+  const [warrantyDurationDays, setWarrantyDurationDays] = useState(latest ? (latest.warrantyDurationDays ?? '') : 90);
   const [validUntil, setValidUntil] = useState(() => { const date = new Date(Date.now() + 7 * 86400000); return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10); });
   const updateItem = (index, key, value) => setItems(previous => previous.map((item, i) => i === index ? { ...item, [key]: value } : item));
   const total = items.reduce((sum, item) => sum + Math.round(Number(item.unitPrice || 0) * 100) * Number(item.quantity || 0), 0) / 100;
   const submit = async event => {
     event.preventDefault();
-    await issue({ scope, warrantyTerms: warranty, validUntil: new Date(`${validUntil}T23:59:59.999`).toISOString(), items: items.map(item => ({ ...item, quantity: Number(item.quantity), unitPrice: Number(item.unitPrice) })) });
+    await issue({ scope, warrantyTerms: warranty, warrantyDurationDays: warrantyDurationDays === '' ? null : Number(warrantyDurationDays), validUntil: new Date(`${validUntil}T23:59:59.999`).toISOString(), items: items.map(item => ({ ...item, quantity: Number(item.quantity), unitPrice: Number(item.unitPrice) })) });
   };
   return <form onSubmit={submit} className="form-card compact" style={{ marginTop: 20 }}><fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
     <h3>{latest ? `Propose version ${latest.version + 1}` : 'Prepare quotation'}</h3>
@@ -142,7 +143,8 @@ function QuotationEditor({ data, busy, issue, cancel }) {
     </div>)}
     <button type="button" className="secondary" disabled={items.length >= 50} style={{ marginTop: 16 }} onClick={() => setItems(previous => [...previous, { description: '', type: 'Part', quantity: 1, unitPrice: 0 }])}>+ Add item</button>
     <Field label="Valid through" type="date" value={validUntil} onChange={setValidUntil} required/>
-    <Field label="Warranty duration and coverage terms" area value={warranty} onChange={setWarranty} required maxLength={4000}/>
+    <Field label="Warranty duration (days; 0 = no warranty)" type="number" min="0" max="1095" step="1" value={warrantyDurationDays} onChange={setWarrantyDurationDays}/>
+    <Field label="Warranty coverage terms" area value={warranty} onChange={setWarranty} required maxLength={4000}/>
     <h3>Total: {money(total)}</h3><div className="form-actions">{cancel && <button type="button" className="secondary" onClick={cancel}>Cancel revision</button>}<button type="submit" className="primary">{busy ? 'Issuing…' : latest ? 'Issue revised quotation' : 'Send for approval'}</button></div>
   </fieldset></form>;
 }

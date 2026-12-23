@@ -1,4 +1,5 @@
 const { fail, requireText, keys, checkVersion } = require('./intakeValidation');
+const { days, validateCoveredQuotation } = require('../services/warrantyRules');
 
 const QUOTATION_STATES = ['Submitted', 'Received', 'Assessing', 'Awaiting approval', 'Quotation rejected', 'Approved'];
 const latestQuote = record => record.quotations?.[record.quotations.length - 1];
@@ -19,12 +20,14 @@ function quotationInput(body, now = new Date()) {
   });
   const validUntil = new Date(body.validUntil);
   if (typeof body.validUntil !== 'string' || !Number.isFinite(validUntil.getTime()) || validUntil <= now) fail('Choose a quotation validity date in the future.');
-  return { items, total: cents / 100, validUntil,
+  const warrantyDurationDays = body.warrantyDurationDays === undefined || body.warrantyDurationDays === null
+    ? null : days(body.warrantyDurationDays);
+  return { items, total: cents / 100, validUntil, warrantyDurationDays,
     scope: requireText(body.scope, 'Repair scope'), warrantyTerms: requireText(body.warrantyTerms, 'Warranty terms') };
 }
 
 function issueQuotation(record, body, actor, now = new Date()) {
-  keys(body, ['expectedVersion', 'items', 'scope', 'warrantyTerms', 'validUntil'], 'quotation');
+  keys(body, ['expectedVersion', 'items', 'scope', 'warrantyTerms', 'warrantyDurationDays', 'validUntil'], 'quotation');
   checkVersion(record, body.expectedVersion);
   if (!canQuote(record)) fail('Quotation changes are unavailable for this case status.', 409);
   const received = new Date(record.intake?.receivedAt);
@@ -33,6 +36,7 @@ function issueQuotation(record, body, actor, now = new Date()) {
   requireText(record.diagnosis?.findings, 'Diagnostic findings');
   if (record.aiSuggestions?.some(item => !item.reviewed || !['Accepted', 'Rejected'].includes(item.decision))) fail('Review all saved Gemini observations before issuing a quotation.');
   const input = quotationInput(body, now);
+  validateCoveredQuotation(record, input);
   const current = latestQuote(record);
   if (current && (!Number.isInteger(current.version) || current.version < 1)) fail('The existing quotation version is invalid. Ask the manager to inspect this record.', 409);
   if (current?.status === 'Pending') current.status = 'Superseded';

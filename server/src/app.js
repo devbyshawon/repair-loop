@@ -54,6 +54,7 @@ const complaintRoutes = require("./routes/complaintRoutes");
 
 // F15: Device Pickup, Delivery and Collection
 const transportRoutes = require("./routes/transportRoutes");
+const { createWarrantyRouter } = require("./routes/warrantyRoutes");
 
 app.use(
     cors({
@@ -123,6 +124,7 @@ app.use("/api/complaints", complaintRoutes);
 
 // F15: Device Pickup, Delivery and Collection
 app.use("/api/transport", transportRoutes);
+app.use("/api/warranty-claims", createWarrantyRouter());
 
 // Not found
 app.use((req, res) => {

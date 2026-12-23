@@ -12,7 +12,7 @@ function caseScope(user) {
 function caseJson(record, user) {
   const data = record.toJSON();
   const result = {};
-  for (const key of ['_id', 'caseNumber', 'customer', 'customerUser', 'assignedTechnician', 'device', 'intake', 'conditionPhotos', 'diagnosis', 'status', 'createdAt', 'updatedAt', '__v']) {
+  for (const key of ['_id', 'caseNumber', 'customer', 'customerUser', 'assignedTechnician', 'device', 'intake', 'conditionPhotos', 'diagnosis', 'warrantyFollowup', 'status', 'createdAt', 'updatedAt', '__v']) {
     if (data[key] !== undefined) result[key] = data[key];
   }
   result.canEditAssessment = ['Manager', 'Admin', 'Technician'].includes(user.role) && editable(record);

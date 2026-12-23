@@ -503,6 +503,10 @@ function CustomerDashboard({ session }) {
                                 <span>⚙</span>
                                 Repair Execution
                             </Link>
+                            <Link to="/repair-warranty">
+                                <span>⌁</span>
+                                Warranty Support
+                            </Link>
                         </div>
                     </section>
                 </aside>
@@ -526,9 +530,14 @@ const DashboardPage = () => {
             <h1>Welcome to RepairLoop!</h1>
 
             {["Customer", "Manager", "Technician", "Admin"].includes(role) && (
-                <p>
-                    <Link to="/repairs/execution">Repair execution</Link>
-                </p>
+                <>
+                    <p>
+                        <Link to="/repairs/execution">Repair execution</Link>
+                    </p>
+                    <p>
+                        <Link to="/repair-warranty">Warranty claims and follow-up</Link>
+                    </p>
+                </>
             )}
 
             <h2>{dashboardTitles[role] || "Dashboard"}</h2>
