@@ -872,3 +872,432 @@
         grid-template-columns: 1fr;
     }
 }
+
+.role-dashboard-card {
+    text-decoration: none;
+    color: #3E102A;
+}
+
+.role-dashboard-card-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff0e6;
+    border-radius: 12px;
+    margin-bottom: 14px;
+}
+
+.role-dashboard-icon {
+    width: 25px;
+    height: 25px;
+    color: #4B102D;
+    flex-shrink: 0;
+}
+
+.role-dashboard-card-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.role-dashboard-card span {
+    font-weight: 600;
+}
+
+.role-dashboard-card-action {
+    display: block;
+    margin-top: 12px;
+    color: #B65C16;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Customer quick action SVG icons */
+
+.role-dashboard-quick-icon {
+    width: 20px;
+    height: 20px;
+    color: #4B102D;
+    flex-shrink: 0;
+}
+
+/* Keep SVG icons aligned in quick links */
+
+.customer-quick-links a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* =========================================
+   CUSTOMER STAT CARDS
+========================================= */
+
+.customer-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.customer-stat-card.role-dashboard-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 20px 18px;
+    text-decoration: none;
+    color: #3E102A;
+    background: #ffffff;
+    border: 1px solid #F0E7E1;
+    border-radius: 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.customer-stat-card.role-dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(75, 16, 45, 0.07);
+}
+
+.customer-stat-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+.customer-stat-heading .role-dashboard-card-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    margin: 0;
+}
+
+.customer-stat-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #3E102A;
+}
+
+.customer-stat-value {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 34px;
+    line-height: 1.2;
+    font-weight: 750;
+    color: #4B102D;
+}
+
+.customer-stat-description {
+    display: block;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #858080;
+}
+
+/* =========================================
+   RECENT REPAIR TABLE
+========================================= */
+
+.customer-repairs-table-wrap {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.customer-repairs-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.customer-repairs-table .repair-col-case {
+    width: 27%;
+}
+
+.customer-repairs-table .repair-col-device {
+    width: 29%;
+}
+
+.customer-repairs-table .repair-col-status {
+    width: 23%;
+}
+
+.customer-repairs-table .repair-col-date {
+    width: 21%;
+}
+
+.customer-repairs-table th {
+    padding: 15px 12px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    color: #817B78;
+    background: #FFF8F0;
+}
+
+.customer-repairs-table td {
+    padding: 19px 12px;
+    vertical-align: middle;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #514A4C;
+    border-bottom: 1px solid #F0E7E1;
+    overflow-wrap: anywhere;
+}
+
+.customer-repairs-table th:first-child,
+.customer-repairs-table td:first-child {
+    padding-left: 16px;
+}
+
+.customer-repairs-table th:last-child,
+.customer-repairs-table td:last-child {
+    padding-right: 12px;
+}
+
+.repair-case-number {
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.repair-device-cell {
+    overflow-wrap: anywhere;
+}
+
+.repair-date-cell {
+    font-size: 12px !important;
+    color: #777174 !important;
+}
+
+/* =========================================
+   REPAIR STATUS PILLS
+========================================= */
+
+.customer-repairs-table .repair-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    padding: 5px 5px;
+    border-radius: 30px;
+    font-size: 10px;
+    line-height: 1.35;
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    border: 1px solid transparent;
+}
+
+.repair-status-submitted {
+    color: #7252A0;
+    background: #F2ECFA;
+    border-color: #E3D8F3;
+}
+
+.repair-status-under-diagnosis,
+.repair-status-quality-check {
+    color: #94651A;
+    background: #FFF5D9;
+    border-color: #F3E6B9;
+}
+
+.repair-status-ready-for-return,
+.repair-status-completed,
+.repair-status-delivered {
+    color: #24764A;
+    background: #E8F6ED;
+    border-color: #CDEBD8;
+}
+
+.repair-status-pending {
+    color: #98611B;
+    background: #FFF3DF;
+    border-color: #F2E0BD;
+}
+
+.repair-status-cancelled,
+.repair-status-rejected {
+    color: #A33E43;
+    background: #FCEBEC;
+    border-color: #F4D4D6;
+}
+
+/* =========================================
+   PANEL HEADING ALIGNMENT
+========================================= */
+
+.customer-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.customer-panel-heading > div {
+    min-width: 0;
+}
+
+.customer-panel-heading .customer-text-action {
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+/* =========================================
+   UPCOMING APPOINTMENTS - COMPACT
+========================================= */
+
+.appointment-panel {
+    padding: 24px 26px;
+}
+
+.appointment-panel-heading {
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.appointment-panel-heading h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.appointment-panel .customer-upcoming-item {
+    padding: 13px 0;
+    border-bottom: 1px solid #F0E7E1;
+}
+
+.appointment-panel .customer-upcoming-item:last-child {
+    border-bottom: none;
+}
+
+.appointment-panel .customer-upcoming-item strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.appointment-panel .customer-upcoming-item p {
+    margin: 0 0 5px;
+    font-size: 13px;
+    color: #858080;
+}
+
+.appointment-panel .customer-upcoming-item small {
+    font-size: 12px;
+    font-weight: 700;
+    color: #A9682A;
+}
+
+/* =========================================
+   RESPONSIVE DASHBOARD
+========================================= */
+
+@media (max-width: 1200px) {
+    .customer-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .customer-dashboard-content {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .customer-dashboard-right-column {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .customer-stats-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .customer-stat-card.role-dashboard-card {
+        padding: 20px;
+    }
+
+    .customer-repairs-table th,
+    .customer-repairs-table td {
+        padding: 12px 6px;
+        font-size: 11px;
+    }
+
+    .customer-repairs-table .repair-col-case {
+        width: 27%;
+    }
+
+    .customer-repairs-table .repair-col-device {
+        width: 28%;
+    }
+
+    .customer-repairs-table .repair-col-status {
+        width: 24%;
+    }
+
+    .customer-repairs-table .repair-col-date {
+        width: 21%;
+    }
+
+    .appointment-panel {
+        padding: 20px;
+    }
+}
+
+.customer-repairs-table thead th {
+    background: #FFF8F0;
+    border: none;
+    overflow: hidden;
+}
+
+.customer-repairs-table thead th:first-child {
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+}
+
+.customer-repairs-table thead th:last-child {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+
+.customer-repairs-table td.repair-device-cell {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.5;
+    min-width: 0;
+}
+
+.role-dashboard-workspaces {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 28px;
+}
+
+.role-dashboard-group {
+    min-width: 0;
+}
+
+.role-dashboard-group .customer-quick-links {
+    margin-top: 18px;
+}
+
+.role-dashboard-quick-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: #4B102D;
+}
+
+@media (max-width: 900px) {
+    .role-dashboard-workspaces {
+        grid-template-columns: 1fr;
+    }
+}

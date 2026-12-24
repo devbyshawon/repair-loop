@@ -6,12 +6,21 @@ const generateSecureToken = require("../utils/generateSecureToken");
 
 const { sendEmployeeInvitationEmail, } = require("../services/authEmailService");
 
-const ALLOWED_EMPLOYEE_ROLES = [
-    "Manager",
-    "Technician",
-    "Inventory Officer",
-    "Delivery Staff",
-];
+const ALLOWED_EMPLOYEE_ROLES = ["Manager", "Technician", "Inventory Officer", "Delivery Staff"];
+
+const MANAGER_MANAGEABLE_ROLES = ["Technician", "Inventory Officer", "Delivery Staff"];
+
+const getManageableRoles = (user) => {
+    if (user?.role === "Admin") {
+        return ALLOWED_EMPLOYEE_ROLES;
+    }
+
+    if (user?.role === "Manager") {
+        return MANAGER_MANAGEABLE_ROLES;
+    }
+
+    return [];
+};
 
 const isValidEmail = (email) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -62,6 +71,14 @@ const createEmployee = async (req, res, next) => {
             return res.status(400).json({
                 success: false,
                 message: "Invalid employee role.",
+            });
+        }
+
+        const manageableRoles = getManageableRoles(req.user);
+        if (!manageableRoles.includes(role)) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to create an employee with this role.",
             });
         }
 
@@ -148,9 +165,11 @@ const createEmployee = async (req, res, next) => {
 const getEmployees = async (req, res, next) => {
     try {
         const { role } = req.query;
-        const filter = { role: { $in: ALLOWED_EMPLOYEE_ROLES } };
+        const manageableRoles = getManageableRoles(req.user);
+        const filter = { role: { $in: manageableRoles } };
+
         if (role) {
-            if (!ALLOWED_EMPLOYEE_ROLES.includes(role)) {
+            if (!manageableRoles.includes(role)) {
                 return res.status(400).json({
                     success: false,
                     message: "Invalid employee role filter.",
@@ -159,11 +178,7 @@ const getEmployees = async (req, res, next) => {
             filter.role = role;
         }
 
-        const employees = await User.find(filter)
-            .select(
-                "fullName email phone role isActive isEmailVerified createdAt"
-            )
-            .sort({ createdAt: -1 });
+        const employees = await User.find(filter).sort({ createdAt: -1 });
 
         return res.status(200).json({
             success: true,
@@ -196,9 +211,11 @@ const updateEmployee = async (req, res, next) => {
             });
         }
 
+        const manageableRoles = getManageableRoles(req.user);
+
         const employee = await User.findOne({
             _id: id,
-            role: { $in: ALLOWED_EMPLOYEE_ROLES },
+            role: { $in: manageableRoles },
         });
         if (!employee) {
             return res.status(404).json({
@@ -236,7 +253,7 @@ const updateEmployee = async (req, res, next) => {
         }
 
         if (role !== undefined) {
-            if (!ALLOWED_EMPLOYEE_ROLES.includes(role)) {
+            if (!manageableRoles.includes(role)) {
                 return res.status(400).json({
                     success: false,
                     message: "Invalid employee role.",
@@ -285,9 +302,11 @@ const updateEmployeeStatus = async (req, res, next) => {
             });
         }
 
+        const manageableRoles = getManageableRoles(req.user);
+
         const employee = await User.findOne({
             _id: id,
-            role: { $in: ALLOWED_EMPLOYEE_ROLES },
+            role: { $in: manageableRoles },
         });
         if (!employee) {
             return res.status(404).json({

@@ -1,4 +1,3 @@
-
 const icons = {
     dashboard: (
         <>
@@ -164,13 +163,214 @@ const icons = {
         </>
     ),
 
+    managerOverview: (
+        <>
+        <rect x="3" y="3" width="8" height="8" rx="1.5" />
+        <rect x="13" y="3" width="8" height="5" rx="1.5" />
+        <rect x="13" y="10" width="8" height="11" rx="1.5" />
+        <rect x="3" y="13" width="8" height="8" rx="1.5" />
+        </>
+    ),
+
+    supplierReview: (
+        <>
+        <path d="M3 21V8l9-5 9 5v13" />
+        <path d="M7 21v-7h10v7M8 9h.01M12 9h.01M16 9h.01" />
+        <path d="m9 17 2 2 4-4" />
+        </>
+    ),
+
+    invoiceManagement: (
+        <>
+        <path d="M6 2.5h9l4 4V21l-4-2-3 2-3-2-3 2z" />
+        <path d="M15 2.5V7h4M9 11h6M9 15h6" />
+        </>
+    ),
+
+    paymentTracking: (
+        <>
+        <rect x="2.5" y="5" width="19" height="14" rx="2" />
+        <path d="M2.5 10h19M7 15h4" />
+        <circle cx="17" cy="15" r="1.5" />
+        </>
+    ),
+
+    technicianWorkspace: (
+        <>
+        <path d="M14 6a5 5 0 0 0-6.7 6.7L3 17v4h4l4.3-4.3A5 5 0 0 0 18 10" />
+        <path d="m15 3 6 6M17 3h4v4" />
+        </>
+    ),
+
+    repairInspection: (
+        <>
+        <path d="M3 4h18v16H3z" />
+        <path d="M7 8h6M7 12h4M7 16h3" />
+        <circle cx="16.5" cy="14.5" r="3" />
+        <path d="m19 17 2 2" />
+        </>
+    ),
+
+    assignedRepair: (
+        <>
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M8 8h8M8 12h4M8 16h3" />
+        <path d="m15 15 2 2 4-4" />
+        </>
+    ),
+
+    stockMonitoring: (
+        <>
+        <path d="m3 7 9-4 9 4-9 4z" />
+        <path d="M3 7v10l9 4 9-4V7M12 11v10" />
+        <path d="m7 5 9 4" />
+        </>
+    ),
+
+    partsAvailability: (
+        <>
+        <path d="M4 7h16v14H4z" />
+        <path d="M8 7V4h8v3M8 12h8M8 16h5" />
+        <path d="m16 15 2 2 3-4" />
+        </>
+    ),
+
+    purchaseManagement: (
+        <>
+        <path d="M4 4h2l2.2 11h10.5l2-8H7" />
+        <circle cx="10" cy="19" r="1.5" />
+        <circle cx="17" cy="19" r="1.5" />
+        <path d="M11 9h6M14 6v6" />
+        </>
+    ),
+
+    deliveryQueue: (
+        <>
+        <path d="M2 6h12v12H2zM14 10h5l3 4v4h-8z" />
+        <circle cx="7" cy="19" r="2" />
+        <circle cx="18" cy="19" r="2" />
+        <path d="M16 10v4h6" />
+        </>
+    ),
+
+    dispatchTracking: (
+        <>
+        <circle cx="6" cy="18" r="2" />
+        <circle cx="18" cy="6" r="2" />
+        <path d="M8 18h4a4 4 0 0 0 4-4V8" />
+        <path d="m13 11 3-3 3 3" />
+        </>
+    ),
+
+    adminOverview: (
+        <>
+        <path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z" />
+        </>
+    ),
+
+    userManagement: (
+        <>
+        <circle cx="9" cy="8" r="3" />
+        <path d="M3 20v-2a6 6 0 0 1 12 0v2z" />
+        <path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2" />
+        </>
+    ),
+
+    rolePermissions: (
+        <>
+        <path d="M12 2 20 5v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z" />
+        <path d="m9 12 2 2 4-4" />
+        </>
+    ),
+
+    operationsReports: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 19V5" />
+            <path d="M4 19h17" />
+            <rect x="7" y="11" width="3" height="5" rx=".5" />
+            <rect x="13" y="7" width="3" height="9" rx=".5" />
+            <rect x="19" y="3" width="2" height="13" rx=".5" />
+        </svg>
+    ),
+
+    systemSettings: (
+        <>
+        <circle cx="12" cy="12" r="3" />
+        <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2z" />
+        </>
+    ),
+
+    complaintResolution: (
+        <>
+        <path d="M4 4h16v13H9l-5 4z" />
+        <path d="M8 9h8M8 13h5" />
+        <path d="m15 16 2 2 4-4" />
+        </>
+    ),
+
+    warrantyManagement: (
+        <>
+        <path d="M12 2 20 5v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z" />
+        <path d="M12 7v5l3 2" />
+        </>
+    ),
+
+    appointmentManagement: (
+        <>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+        <path d="m9 15 2 2 4-4" />
+        </>
+    ),
+
+    warrantyClaims: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+            <path d="m9 12 2 2 4-4" />
+            <path d="M9 3.1V2" />
+        </svg>
+    ),
+
+    reworkManagement: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 7v5h-5" />
+            <path d="M4 17v-5h5" />
+            <path d="M5.6 9A7 7 0 0 1 18 6l2 6" />
+            <path d="M18.4 15A7 7 0 0 1 6 18l-2-6" />
+        </svg>
+    ),
+
+    supplierClaims: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 7 12 3l9 4-9 4-9-4Z" />
+            <path d="M3 7v10l9 4 9-4V7" />
+            <path d="M12 11v10" />
+            <path d="M8 14H5l-2 2" />
+            <path d="m3 16 2 2" />
+        </svg>
+    ),
+
+    assignedRework: (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="4" y="4" width="13" height="17" rx="2" />
+            <path d="M8 8h5" />
+            <path d="M8 12h3" />
+            <path d="M14 16h6" />
+            <path d="m17 13 3 3-3 3" />
+        </svg>
+    ),
+
 };
 
-export default function SidebarIcon({ name, className = "" }) {
+function SidebarIcon({ name, className = "" }) {
     return (
         <svg
             className={className}
-            xmlns="http://www.w3.org/2000/svg"
             width="22"
             height="22"
             viewBox="0 0 24 24"
@@ -184,4 +384,6 @@ export default function SidebarIcon({ name, className = "" }) {
             {icons[name] || icons.dashboard}
         </svg>
     );
-}
+};
+
+export default SidebarIcon;

@@ -4,12 +4,12 @@ const router = express.Router();
 const authenticateUser = require("../middleware/authMiddleware");
 const authorizeRoles = require("../middleware/authorizeRoles");
 
-const { createEmployee, getEmployees, updateEmployee, updateEmployeeStatus, } = require("../controllers/userManagementController");
+const { createEmployee, getEmployees, updateEmployee, 
+    updateEmployeeStatus, } = require("../controllers/userManagementController");
 
-// Admin-only employee management.
-router.post("/employees", authenticateUser, authorizeRoles("Admin"), createEmployee);
-router.get("/employees", authenticateUser, authorizeRoles("Admin"), getEmployees);
-router.patch("/employees/:id", authenticateUser, authorizeRoles("Admin"), updateEmployee);
-router.patch("/employees/:id/status", authenticateUser, authorizeRoles("Admin"), updateEmployeeStatus);
+router.post("/employees", authenticateUser, authorizeRoles("Admin", "Manager"), createEmployee);
+router.get("/employees", authenticateUser, authorizeRoles("Admin", "Manager"), getEmployees);
+router.patch("/employees/:id", authenticateUser, authorizeRoles("Admin", "Manager"), updateEmployee);
+router.patch("/employees/:id/status", authenticateUser, authorizeRoles("Admin", "Manager"), updateEmployeeStatus);
 
 module.exports = router;

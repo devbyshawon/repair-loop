@@ -1,12 +1,12 @@
 const express = require("express");
 const cors = require("cors");
-
 const errorMiddleware = require("./middleware/errorMiddleware");
 const app = express();
 
 // Authentication and administration
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const settingsRoutes = require("./routes/settingsRoutes");
 
 // F1: Repair Intake & Assessment
 const { createIntakeRouter } = require("./routes/intakeRoutes");
@@ -16,6 +16,7 @@ const inventoryRoutes = require("./routes/inventoryRoutes");
 
 // F3: Supplier Quotation Comparison
 const supplierRoutes = require("./routes/supplierRoutes");
+
 // F4: Temporary Device Lending
 const loanDeviceRoutes = require("./routes/loanDeviceRoutes");
 const loanRequestRoutes = require("./routes/loanRequestRoutes");
@@ -38,6 +39,7 @@ const costComparisonRoutes = require("./routes/costComparisonRoutes");
 // F9: Failed Test Rework
 const reworkRoutes = require("./modules/rework/routes");
 
+// F10: Repair Operations & Reports
 const createReportsRouter = require("./modules/reports/routes");
 
 // F11: Supplier Claims Management
@@ -54,6 +56,8 @@ const complaintRoutes = require("./routes/complaintRoutes");
 
 // F15: Device Pickup, Delivery and Collection
 const transportRoutes = require("./routes/transportRoutes");
+
+// F16: Warranty Claims
 const { createWarrantyRouter } = require("./routes/warrantyRoutes");
 
 app.use(
@@ -75,6 +79,7 @@ app.get("/api/health", (req, res) => {
 // Authentication and administration
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/settings", settingsRoutes);
 
 // F1: Repair Intake & Assessment
 app.use("/api/cases", createIntakeRouter());
@@ -124,6 +129,8 @@ app.use("/api/complaints", complaintRoutes);
 
 // F15: Device Pickup, Delivery and Collection
 app.use("/api/transport", transportRoutes);
+
+// F16: Repair Warranty Claims and Follow-Up Resolution
 app.use("/api/warranty-claims", createWarrantyRouter());
 
 // Not found

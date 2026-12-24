@@ -3,42 +3,38 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import DashboardLayout from "./components/auth/dashboard/DashboardLayout";
 
-import F1WorkspaceRouter from "./pages/F1WorkspaceRouter.jsx";
-
+// AUTH
 import RegisterPage from "./pages/auth/RegisterPage";
 import LoginPage from "./pages/auth/LoginPage";
+import { VerifyEmailPage, VerificationPendingPage, VerificationExpiredPage, 
+    VerificationSuccessPage } from "./pages/auth/VerifyEmailPage.jsx";
+import { ForgotPasswordPage, ResetEmailSentPage, ResetPasswordPage, PasswordResetSuccessPage, 
+    ResetPasswordExpiredPage } from "./pages/auth/PasswordResetPages.jsx";
+
+// DASHBOARD
 import DashboardPage from "./pages/DashboardPage";
-import ReplenishmentPlansPage from "./pages/ReplenishmentPlansPage";
+import SettingsPage from "./pages/SettingsPage";
 
-import {
-    VerifyEmailPage,
-    VerificationPendingPage,
-    VerificationExpiredPage,
-    VerificationSuccessPage,
-} from "./pages/auth/VerifyEmailPage.jsx";
+// F1: Device Assessment and Repair Quotation Approval
+import F1WorkspaceRouter from "./pages/F1WorkspaceRouter.jsx";
 
-import {
-    ForgotPasswordPage,
-    ResetEmailSentPage,
-    ResetPasswordPage,
-    PasswordResetSuccessPage,
-    ResetPasswordExpiredPage,
-} from "./pages/auth/PasswordResetPages.jsx";
-
+// F2: Spare-Part Inventory and Compatibility Control
 import InventoryPage from "./pages/InventoryPage";
-import PurchaseOrdersPage from "./pages/PurchaseOrdersPage";
 
-// F4: Temporary Device Lending
+// F3: Supplier Quotation Comparison and Selection
+import SuppliersPage from "./pages/suppliers/SuppliersPage";
+
+// F4: Temporary Replacement-Device Lending and Return
 import LoanDevicesPage from "./pages/loans/LoanDevicesPage";
 import LoanAdministrationPage from "./pages/loans/LoanAdministrationPage";
 
-// F8: Repair Cost Comparison
-import CostComparisonPage from "./pages/comparisons/CostComparisonPage";
-
+// F5: Repair Execution and Quality Verification
 import ExecutionWorkspace from "./modules/execution/ExecutionWorkspace";
 
-import SuppliersPage from "./pages/suppliers/SuppliersPage";
+// F6: Purchase Orders and Supplier Delivery Reconciliation
+import PurchaseOrdersPage from "./pages/PurchaseOrdersPage";
 
+// F7: Repair Invoicing and Online Payment Reconciliation
 import InvoiceListPage from "./pages/InvoiceListPage";
 import InvoiceCreatePage from "./pages/InvoiceCreatePage";
 import InvoiceDetailsPage from "./pages/InvoiceDetailsPage";
@@ -47,58 +43,56 @@ import PaymentHistoryPage from "./pages/PaymentHistoryPage";
 import PaymentDetailsPage from "./pages/PaymentDetailsPage";
 import PaymentResultPage from "./pages/PaymentResultPage";
 
-// F9: Failed-Test Rework Management
-import OperationsReport from "./modules/reports/OperationsReport";
+//F8: Repair-or-Replacement Cost Comparison
+import CostComparisonPage from "./pages/comparisons/CostComparisonPage";
 
+// F9: Failed-Test Rework Management
 import ReworkWorkspace from "./modules/rework/ReworkWorkspace";
 
+// F10: Repair Operations and Cost Reporting
+import OperationsReport from "./modules/reports/OperationsReport";
+
+// F11: Defective-Part Returns and Supplier Claims
 import SupplierClaimsPage from "./pages/SupplierClaimsPage";
 
+// F12: Stock Replenishment Planning
+import ReplenishmentPlansPage from "./pages/ReplenishmentPlansPage";
+
+// F13: Service Appointment Booking and Rescheduling
 import AppointmentPage from "./pages/AppointmentPage";
 
+// F14: Service Complaints and Charge Dispute Resolution
 import ComplaintListPage from "./pages/complaints/ComplaintListPage";
 import ComplaintCreatePage from "./pages/complaints/ComplaintCreatePage";
 import ComplaintDetailsPage from "./pages/complaints/ComplaintDetailsPage";
 
 // F15: Device Pickup, Delivery and Collection Management
 import DeviceTransportPage from "./pages/transport/DeviceTransportPage";
+
+// F16: Repair Warranty Claims and Follow-Up Resolution
 import RepairWarrantyPage from "./pages/warranty/RepairWarrantyPage";
-
-// Temporary page for features that have not been integrated yet.
-const FeaturePlaceholder = ({ title }) => {
-    return (
-        <section className="feature-placeholder">
-            <h1>{title}</h1>
-            <p>
-                This feature is not integrated yet. Its workspace will appear
-                here when the feature is implemented.
-            </p>
-        </section>
-    );
-};
-
 
 function App() {
     return (
         <BrowserRouter>
             <Routes>
                 {/* AUTH-01: Registration */}
-                <Route path="/register" element={<RegisterPage />} />
+                <Route
+                    path="/register"
+                    element={<RegisterPage />}
+                />
 
                 {/* AUTH-02: Login */}
-                <Route path="/login" element={<LoginPage />} />
-
                 <Route
-                    path="/dashboard"
-                    element={
-                        <ProtectedRoute>
-                            <DashboardPage />
-                        </ProtectedRoute>
-                    }
+                    path="/login"
+                    element={<LoginPage />}
                 />
 
                 {/* AUTH-03: Email Verification */}
-                <Route path="/verify-email" element={<VerifyEmailPage />} />
+                <Route
+                    path="/verify-email"
+                    element={<VerifyEmailPage />}
+                />
                 <Route
                     path="/verification-pending"
                     element={<VerificationPendingPage />}
@@ -134,7 +128,7 @@ function App() {
                     element={<ResetPasswordExpiredPage />}
                 />
 
-                {/* SHARED PROTECTED DASHBOARD LAYOUT */}
+                {/* Dashboard */}
                 <Route
                     element={
                         <ProtectedRoute>
@@ -142,7 +136,7 @@ function App() {
                         </ProtectedRoute>
                     }
                 >
-                    {/* DASHBOARD */}
+                    {/* All six roles */}
                     <Route
                         path="/dashboard"
                         element={<DashboardPage />}
@@ -161,23 +155,6 @@ function App() {
                                 ]}
                             >
                                 <F1WorkspaceRouter />
-                            </ProtectedRoute>
-                        }
-                    />
-
-                    {/* F16: Repair Warranty Claims */}
-                    <Route
-                        path="/repair-warranty"
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={[
-                                    "Customer",
-                                    "Manager",
-                                    "Admin",
-                                    "Technician",
-                                ]}
-                            >
-                                <RepairWarrantyPage />
                             </ProtectedRoute>
                         }
                     />
@@ -218,7 +195,9 @@ function App() {
                     <Route
                         path="/loan-devices"
                         element={
-                            <ProtectedRoute allowedRoles={["Customer"]}>
+                            <ProtectedRoute
+                                allowedRoles={["Customer"]}
+                            >
                                 <LoanDevicesPage />
                             </ProtectedRoute>
                         }
@@ -274,7 +253,11 @@ function App() {
                         path="/invoices"
                         element={
                             <ProtectedRoute
-                                allowedRoles={["Customer", "Manager", "Admin"]}
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Admin",
+                                ]}
                             >
                                 <InvoiceListPage />
                             </ProtectedRoute>
@@ -294,7 +277,11 @@ function App() {
                         path="/invoices/:id"
                         element={
                             <ProtectedRoute
-                                allowedRoles={["Customer", "Manager", "Admin"]}
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Admin",
+                                ]}
                             >
                                 <InvoiceDetailsPage />
                             </ProtectedRoute>
@@ -314,7 +301,11 @@ function App() {
                         path="/payments"
                         element={
                             <ProtectedRoute
-                                allowedRoles={["Customer", "Manager", "Admin"]}
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Admin",
+                                ]}
                             >
                                 <PaymentHistoryPage />
                             </ProtectedRoute>
@@ -324,7 +315,11 @@ function App() {
                         path="/payments/:id"
                         element={
                             <ProtectedRoute
-                                allowedRoles={["Customer", "Manager", "Admin"]}
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Admin",
+                                ]}
                             >
                                 <PaymentDetailsPage />
                             </ProtectedRoute>
@@ -333,7 +328,9 @@ function App() {
                     <Route
                         path="/payment/result"
                         element={
-                            <ProtectedRoute allowedRoles={["Customer"]}>
+                            <ProtectedRoute
+                                allowedRoles={["Customer"]}
+                            >
                                 <PaymentResultPage />
                             </ProtectedRoute>
                         }
@@ -343,7 +340,9 @@ function App() {
                     <Route
                         path="/cost-comparison"
                         element={
-                            <ProtectedRoute allowedRoles={["Customer"]}>
+                            <ProtectedRoute
+                                allowedRoles={["Customer"]}
+                            >
                                 <CostComparisonPage />
                             </ProtectedRoute>
                         }
@@ -366,10 +365,13 @@ function App() {
                         }
                     />
 
+                    {/* F10: Operations Reports */}
                     <Route
                         path="/reports/operations"
                         element={
-                            <ProtectedRoute allowedRoles={["Manager", "Admin"]}>
+                            <ProtectedRoute
+                                allowedRoles={["Manager", "Admin"]}
+                            >
                                 <OperationsReport />
                             </ProtectedRoute>
                         }
@@ -391,6 +393,22 @@ function App() {
                         }
                     />
 
+                    {/* F12: Stock Replenishment Planning */}
+                    <Route
+                        path="/replenishment-plans"
+                        element={
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Inventory Officer",
+                                    "Manager",
+                                    "Admin",
+                                ]}
+                            >
+                                <ReplenishmentPlansPage />
+                            </ProtectedRoute>
+                        }
+                    />
+
                     {/* F13: Service Appointment Booking and Management */}
                     <Route
                         path="/appointments"
@@ -408,28 +426,41 @@ function App() {
                         }
                     />
 
+                    {/* F14: Complaints & Disputes */}
                     <Route
                         path="/complaints"
                         element={
-                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Admin",
+                                ]}
+                            >
                                 <ComplaintListPage />
                             </ProtectedRoute>
                         }
                     />
-
                     <Route
                         path="/complaints/new"
                         element={
-                            <ProtectedRoute allowedRoles={["Customer"]}>
+                            <ProtectedRoute
+                                allowedRoles={["Customer"]}
+                            >
                                 <ComplaintCreatePage />
                             </ProtectedRoute>
                         }
                     />
-
                     <Route
                         path="/complaints/:id"
                         element={
-                            <ProtectedRoute allowedRoles={["Customer", "Manager", "Admin"]}>
+                            <ProtectedRoute
+                                allowedRoles={[
+                                    "Customer",
+                                    "Manager",
+                                    "Admin",
+                                ]}
+                            >
                                 <ComplaintDetailsPage />
                             </ProtectedRoute>
                         }
@@ -452,41 +483,48 @@ function App() {
                         }
                     />
 
-                    {/* Placeholder for other features not yet integrated */}
+                    {/* F16: Repair Warranty Claims */}
                     <Route
-                        path="/f15-placeholder"
-                        element={
-                            <FeaturePlaceholder title="F15 - Coming Soon" />
-                        }
-                    />
-
-                    {/* F12: Stock Replenishment Planning */}
-                    <Route
-                        path="/replenishment-plans"
+                        path="/repair-warranty"
                         element={
                             <ProtectedRoute
                                 allowedRoles={[
-                                    "Inventory Officer",
+                                    "Customer",
                                     "Manager",
                                     "Admin",
+                                    "Technician",
                                 ]}
                             >
-                                <ReplenishmentPlansPage />
+                                <RepairWarrantyPage />
                             </ProtectedRoute>
                         }
                     />
 
+                    {/* Account Settings: All six roles */}
+                    <Route
+                        path="/settings"
+                        element={<SettingsPage />}
+                    />                
                 </Route>
 
                 {/* DEFAULT ROUTES */}
                 <Route
                     path="/"
-                    element={<Navigate to="/login" replace />}
+                    element={
+                        <Navigate
+                            to="/login"
+                            replace
+                        />
+                    }
                 />
-
                 <Route
                     path="*"
-                    element={<Navigate to="/login" replace />}
+                    element={
+                        <Navigate
+                            to="/login"
+                            replace
+                        />
+                    }
                 />
             </Routes>
         </BrowserRouter>
