@@ -1,24 +1,50 @@
+
 import { useEffect, useRef, useState } from "react";
-import {
-    Alert,
-    Button,
-    CircularProgress,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    MenuItem,
-    Stack,
-    TextField,
-    Typography,
-} from "@mui/material";
 
 import {
     parseReplenishmentQuantity,
-    replenishmentButtonStyle,
     replenishmentError,
     replenishmentOutcomeUncertain,
 } from "../utils/replenishmentUtils";
+
+function AlertMessage({ type = "info", children }) {
+    return (
+        <div className={`replenishment-alert replenishment-alert-${type}`} role="status">
+            <span>{children}</span>
+        </div>
+    );
+}
+
+function LoadingIndicator() {
+    return (
+        <div className="replenishment-loading">
+            <span className="replenishment-spinner replenishment-spinner-small" />
+        </div>
+    );
+}
+
+function FormField({
+    id,
+    label,
+    required = false,
+    hint,
+    children,
+}) {
+    return (
+        <div className="replenishment-field">
+            <label htmlFor={id}>
+                {label}
+                {required && <span aria-hidden="true"> *</span>}
+            </label>
+            {children}
+            {hint && (
+                <span className="replenishment-field-hint">
+                    {hint}
+                </span>
+            )}
+        </div>
+    );
+}
 
 export default function ReplenishmentActionDialog({
     api,
@@ -194,259 +220,315 @@ export default function ReplenishmentActionDialog({
     };
 
     return (
-        <Dialog
-            open
-            fullWidth
-            maxWidth="sm"
-            onClose={() => {
-                if (!saving) onClose();
+        <div
+            className="replenishment-action-backdrop"
+            onMouseDown={(event) => {
+                if (
+                    event.target === event.currentTarget &&
+                    !saving
+                ) {
+                    onClose();
+                }
             }}
         >
-            <DialogTitle>
-                {isReview
-                    ? "Review Restocking Plan"
-                    : "Prepare Purchase Order"}
-            </DialogTitle>
+            <section
+                className="replenishment-action-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="replenishment-action-title"
+            >
+                <header className="replenishment-modal-header">
+                    <div>
+                        <p className="replenishment-modal-eyebrow">
+                            Replenishment Management
+                        </p>
+                        <h2 id="replenishment-action-title">
+                            {isReview
+                                ? "Review Restocking Plan"
+                                : "Prepare Purchase Order"}
+                        </h2>
+                    </div>
 
-            <DialogContent dividers>
-                <Stack spacing={2}>
-                    {loading && <CircularProgress size={24} />}
+                    <button
+                        type="button"
+                        className="replenishment-modal-close"
+                        aria-label="Close dialog"
+                        disabled={saving}
+                        onClick={onClose}
+                    >
+                        ×
+                    </button>
+                </header>
 
-                    {error && <Alert severity="error">{error}</Alert>}
+                <div className="replenishment-modal-body">
+                    {loading && <LoadingIndicator />}
+
+                    {error && (
+                        <AlertMessage type="error">
+                            {error}
+                        </AlertMessage>
+                    )}
 
                     {locked && (
-                        <Alert severity="warning">
+                        <AlertMessage type="warning">
                             Close this form and refresh the plan details.
                             Check the recorded decision or linked orders
                             before trying again.
-                        </Alert>
+                        </AlertMessage>
                     )}
 
                     {plan && (
                         <>
-                            <Typography sx={{ overflowWrap: "anywhere" }}>
-                                {plan.planNumber}
-                            </Typography>
-
-                            <Typography>{plan.title}</Typography>
+                            <div className="replenishment-action-summary">
+                                <strong>{plan.planNumber}</strong>
+                                <p>{plan.title}</p>
+                            </div>
 
                             {isReview ? (
                                 <>
-                                    <Alert
-                                        severity={
-                                            canReview ? "info" : "warning"
-                                        }
-                                    >
+                                    <AlertMessage type={canReview ? "info" : "warning"}>
                                         {canReview
                                             ? "Review the plan quantities before recording your decision. Approval does not place an order or change stock."
                                             : "You cannot review this plan. It must be pending and created by another user."}
-                                    </Alert>
+                                    </AlertMessage>
 
-                                    <TextField
-                                        select
-                                        label="Decision"
-                                        value={decision}
-                                        disabled={disabled || !canReview}
-                                        onChange={(event) =>
-                                            setDecision(event.target.value)
-                                        }
-                                    >
-                                        <MenuItem value="APPROVED">
-                                            Approve
-                                        </MenuItem>
-                                        <MenuItem value="REJECTED">
-                                            Reject
-                                        </MenuItem>
-                                    </TextField>
+                                    <section className="replenishment-form-section">
+                                        <h3>Review Decision</h3>
 
-                                    <TextField
-                                        label="Review reason"
-                                        required
-                                        multiline
-                                        minRows={3}
-                                        value={reviewReason}
-                                        disabled={disabled || !canReview}
-                                        onChange={(event) =>
-                                            setReviewReason(
-                                                event.target.value
-                                            )
-                                        }
-                                        slotProps={{
-                                            htmlInput: { maxLength: 1000 },
-                                        }}
-                                    />
+                                        <FormField
+                                            id="replenishment-review-decision"
+                                            label="Decision"
+                                            required
+                                        >
+                                            <select
+                                                id="replenishment-review-decision"
+                                                value={decision}
+                                                disabled={disabled || !canReview}
+                                                onChange={(event) =>
+                                                    setDecision(event.target.value)
+                                                }
+                                            >
+                                                <option value="APPROVED">
+                                                    Approve
+                                                </option>
+                                                <option value="REJECTED">
+                                                    Reject
+                                                </option>
+                                            </select>
+                                        </FormField>
+
+                                        <FormField
+                                            id="replenishment-review-reason"
+                                            label="Review Reason"
+                                            required
+                                            hint={`${reviewReason.length}/1000 characters`}
+                                        >
+                                            <textarea
+                                                id="replenishment-review-reason"
+                                                rows={4}
+                                                maxLength={1000}
+                                                value={reviewReason}
+                                                disabled={disabled || !canReview}
+                                                onChange={(event) =>
+                                                    setReviewReason(event.target.value)
+                                                }
+                                                placeholder="Enter the reason for your decision..."
+                                            />
+                                        </FormField>
+                                    </section>
                                 </>
                             ) : (
                                 <>
-                                    <Alert
-                                        severity={
-                                            canOrder ? "info" : "warning"
-                                        }
-                                    >
+                                    <AlertMessage type={canOrder ? "info" : "warning"}>
                                         {canOrder
                                             ? "Prepare one order using a selected supplier offer. The order will still require F6 Manager approval. No email is sent here."
                                             : "Only an approved plan can be used to prepare orders by authorised staff."}
-                                    </Alert>
+                                    </AlertMessage>
 
-                                    {canOrder &&
-                                        availableItems.length === 0 && (
-                                            <Alert severity="info">
-                                                All planned quantities are
-                                                already allocated to orders.
-                                            </Alert>
+                                    {canOrder && availableItems.length === 0 && (
+                                        <AlertMessage type="info">
+                                            All planned quantities are already
+                                            allocated to orders.
+                                        </AlertMessage>
+                                    )}
+
+                                    <section className="replenishment-form-section">
+                                        <h3>Purchase Order Information</h3>
+
+                                        <FormField
+                                            id="replenishment-plan-item"
+                                            label="Plan Item"
+                                            required
+                                        >
+                                            <select
+                                                id="replenishment-plan-item"
+                                                value={itemId}
+                                                disabled={disabled || !canOrder}
+                                                onChange={(event) => {
+                                                    setItemId(event.target.value);
+                                                    setOfferReference("");
+                                                    setQuantityText("1");
+                                                }}
+                                            >
+                                                <option value="">
+                                                    Select a part
+                                                </option>
+
+                                                {availableItems.map((item) => (
+                                                    <option
+                                                        key={item.itemId}
+                                                        value={item.itemId}
+                                                    >
+                                                        {item.partName}
+                                                        {" — remaining: "}
+                                                        {item.remainingQuantity}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </FormField>
+
+                                        <FormField
+                                            id="replenishment-supplier-offer"
+                                            label="Selected Supplier Offer"
+                                            required
+                                        >
+                                            <select
+                                                id="replenishment-supplier-offer"
+                                                value={offerReference}
+                                                disabled={
+                                                    disabled ||
+                                                    !canOrder ||
+                                                    !selectedItem
+                                                }
+                                                onChange={(event) =>
+                                                    setOfferReference(event.target.value)
+                                                }
+                                            >
+                                                <option value="">
+                                                    Select an offer
+                                                </option>
+
+                                                {matchingOffers.map((offer) => (
+                                                    <option
+                                                        key={offer.reference}
+                                                        value={offer.reference}
+                                                    >
+                                                        {offer.supplierName}
+                                                        {" — "}
+                                                        {offer.reference}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </FormField>
+
+                                        {selectedItem && matchingOffers.length === 0 && (
+                                            <AlertMessage type="warning">
+                                                No selected supplier offer is
+                                                available for this part. Complete
+                                                supplier comparison and selection first.
+                                            </AlertMessage>
                                         )}
 
-                                    <TextField
-                                        select
-                                        label="Plan item"
-                                        value={itemId}
-                                        disabled={disabled || !canOrder}
-                                        onChange={(event) => {
-                                            setItemId(event.target.value);
-                                            setOfferReference("");
-                                            setQuantityText("1");
-                                        }}
-                                    >
-                                        <MenuItem value="">
-                                            Select a part
-                                        </MenuItem>
-
-                                        {availableItems.map((item) => (
-                                            <MenuItem
-                                                key={item.itemId}
-                                                value={item.itemId}
-                                            >
-                                                {item.partName}
-                                                {" — remaining: "}
-                                                {item.remainingQuantity}
-                                            </MenuItem>
-                                        ))}
-                                    </TextField>
-
-                                    <TextField
-                                        select
-                                        label="Selected supplier offer"
-                                        value={offerReference}
-                                        disabled={
-                                            disabled ||
-                                            !canOrder ||
-                                            !selectedItem
-                                        }
-                                        onChange={(event) =>
-                                            setOfferReference(
-                                                event.target.value
-                                            )
-                                        }
-                                    >
-                                        <MenuItem value="">
-                                            Select an offer
-                                        </MenuItem>
-
-                                        {matchingOffers.map((offer) => (
-                                            <MenuItem
-                                                key={offer.reference}
-                                                value={offer.reference}
-                                            >
-                                                {offer.supplierName}
-                                                {" — "}
-                                                {offer.reference}
-                                            </MenuItem>
-                                        ))}
-                                    </TextField>
-
-                                    {selectedItem &&
-                                        matchingOffers.length === 0 && (
-                                            <Alert severity="warning">
-                                                No selected supplier offer
-                                                is available for this part.
-                                                Complete supplier comparison
-                                                and selection first.
-                                            </Alert>
-                                        )}
-
-                                    <TextField
-                                        label="Order quantity"
-                                        required
-                                        value={quantityText}
-                                        disabled={
-                                            disabled ||
-                                            !canOrder ||
-                                            !selectedOffer
-                                        }
-                                        onChange={(event) =>
-                                            setQuantityText(
-                                                event.target.value
-                                            )
-                                        }
-                                        slotProps={{
-                                            htmlInput: {
-                                                inputMode: "numeric",
-                                            },
-                                        }}
-                                        helperText={
-                                            selectedItem
-                                                ? `Plan allowance: ${selectedItem.remainingQuantity}`
-                                                : "Select a plan item."
-                                        }
-                                    />
+                                        <FormField
+                                            id="replenishment-order-quantity"
+                                            label="Order Quantity"
+                                            required
+                                            hint={
+                                                selectedItem
+                                                    ? `Plan allowance: ${selectedItem.remainingQuantity}`
+                                                    : "Select a plan item."
+                                            }
+                                        >
+                                            <input
+                                                id="replenishment-order-quantity"
+                                                type="text"
+                                                inputMode="numeric"
+                                                value={quantityText}
+                                                disabled={
+                                                    disabled ||
+                                                    !canOrder ||
+                                                    !selectedOffer
+                                                }
+                                                onChange={(event) =>
+                                                    setQuantityText(event.target.value)
+                                                }
+                                            />
+                                        </FormField>
+                                    </section>
 
                                     {selectedOffer && (
-                                        <>
-                                            <Typography variant="body2">
-                                                Supplier warranty:{" "}
-                                                {selectedOffer.warrantyTerms}
-                                            </Typography>
+                                        <section className="replenishment-form-section">
+                                            <h3>Supplier Offer Summary</h3>
 
-                                            {Number.isSafeInteger(
-                                                totalMinor
-                                            ) && totalMinor >= 0 && (
-                                                <Typography>
-                                                    Order total:{" "}
-                                                    {new Intl.NumberFormat(
-                                                        "en-BD",
-                                                        {
-                                                            style: "currency",
-                                                            currency: "BDT",
-                                                        }
-                                                    ).format(
-                                                        totalMinor / 100
-                                                    )}
-                                                </Typography>
-                                            )}
+                                            <div>
+                                                <span className="replenishment-detail-label">
+                                                    Supplier Warranty
+                                                </span>
+                                                <span className="replenishment-detail-value">
+                                                    {selectedOffer.warrantyTerms}
+                                                </span>
+                                            </div>
 
-                                            <Typography variant="body2">
-                                                Supplier requirement and
-                                                offer limits are checked
-                                                again when saving.
-                                            </Typography>
-                                        </>
+                                            {Number.isSafeInteger(totalMinor) &&
+                                                totalMinor >= 0 && (
+                                                    <div className="replenishment-offer-total">
+                                                        <span className="replenishment-detail-label">
+                                                            Order Total
+                                                        </span>
+                                                        <strong>
+                                                            {new Intl.NumberFormat(
+                                                                "en-BD",
+                                                                {
+                                                                    style: "currency",
+                                                                    currency: "BDT",
+                                                                }
+                                                            ).format(totalMinor / 100)}
+                                                        </strong>
+                                                    </div>
+                                                )}
+
+                                            <p className="replenishment-section-description">
+                                                Supplier requirement and offer
+                                                limits are checked again when saving.
+                                            </p>
+                                        </section>
                                     )}
                                 </>
                             )}
                         </>
                     )}
 
-                    {saving && <CircularProgress size={24} />}
-                </Stack>
-            </DialogContent>
+                    {saving && <LoadingIndicator />}
+                </div>
 
-            <DialogActions>
-                <Button disabled={saving} onClick={onClose}>
-                    Close
-                </Button>
+                <footer className="replenishment-modal-footer">
+                    <button
+                        type="button"
+                        className="replenishment-secondary-btn"
+                        disabled={saving}
+                        onClick={onClose}
+                    >
+                        Close
+                    </button>
 
-                <Button
-                    variant="contained"
-                    sx={replenishmentButtonStyle}
-                    disabled={
-                        disabled ||
-                        !(isReview ? validReview : validOrder)
-                    }
-                    onClick={submit}
-                >
-                    {isReview ? "Save Decision" : "Prepare Order"}
-                </Button>
-            </DialogActions>
-        </Dialog>
+                    <button
+                        type="button"
+                        className="replenishment-primary-btn"
+                        disabled={
+                            disabled ||
+                            !(isReview ? validReview : validOrder)
+                        }
+                        onClick={submit}
+                    >
+                        {saving
+                            ? "Processing..."
+                            : isReview
+                                ? "Save Decision"
+                                : "Prepare Order"}
+                    </button>
+                </footer>
+            </section>
+        </div>
     );
 }
+

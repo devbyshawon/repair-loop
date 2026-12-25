@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { caseRequest as api, casePhoto, } from "../../services/intakeService";
+import { caseRequest as api, casePhoto } from "../../services/intakeService";
 import { getSession } from "../../utils/authSession";
 import "../../styles/repairs.css";
-
 
 const STEPS = [
     "Customer Details",
@@ -363,8 +362,9 @@ function RepairRequestModal({ user, onClose, onCreated }) {
     );
 }
 
-function FormField({ label, value, onChange, as = "input", options = [], ...props}) {
+function FormField({ label, value, onChange, as = "input", options = [], ...props }) {
     const Component = as;
+
     return (
         <label className="repair-field">
             <span>{label}</span>
@@ -633,9 +633,7 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                         Submitted On
                                     </span>
                                     <strong>
-                                        {formatRepairDate(
-                                            repairCase.createdAt
-                                        )}
+                                        {formatRepairDate(repairCase.createdAt)}
                                     </strong>
                                 </div>
 
@@ -644,9 +642,7 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                         Last Updated
                                     </span>
                                     <strong>
-                                        {formatRepairDate(
-                                            repairCase.updatedAt
-                                        )}
+                                        {formatRepairDate(repairCase.updatedAt)}
                                     </strong>
                                 </div>
                             </section>
@@ -701,11 +697,8 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                     <DetailRow
                                         label="Accessories"
                                         value={
-                                            repairCase.device?.accessories
-                                                ?.length
-                                                ? repairCase.device.accessories.join(
-                                                      ", "
-                                                  )
+                                            repairCase.device?.accessories?.length
+                                                ? repairCase.device.accessories.join(", ")
                                                 : "No accessories listed"
                                         }
                                     />
@@ -724,9 +717,7 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
 
                                     <DetailRow
                                         label="Physical Condition"
-                                        value={
-                                            repairCase.intake?.physicalCondition
-                                        }
+                                        value={repairCase.intake?.physicalCondition}
                                     />
                                 </section>
 
@@ -756,8 +747,7 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                                 className="repair-details-photo"
                                                 key={photo._id}
                                             >
-                                                {photo.url &&
-                                                !photo.loadError ? (
+                                                {photo.url && !photo.loadError ? (
                                                     <img
                                                         src={photo.url}
                                                         alt={
@@ -765,18 +755,15 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                                             "Repair condition"
                                                         }
                                                         onError={() => {
-                                                            setPhotos(
-                                                                (previous) =>
-                                                                    previous.map(
-                                                                        (item) =>
-                                                                            item._id ===
-                                                                            photo._id
-                                                                                ? {
-                                                                                      ...item,
-                                                                                      loadError: true,
-                                                                                  }
-                                                                                : item
-                                                                    )
+                                                            setPhotos((previous) =>
+                                                                previous.map((item) =>
+                                                                    item._id === photo._id
+                                                                        ? {
+                                                                              ...item,
+                                                                              loadError: true,
+                                                                          }
+                                                                        : item
+                                                                )
                                                             );
                                                         }}
                                                     />
@@ -787,8 +774,7 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                                 )}
 
                                                 <span>
-                                                    {photo.filename ||
-                                                        "Condition photo"}
+                                                    {photo.filename || "Condition photo"}
                                                 </span>
                                             </div>
                                         ))}
@@ -807,15 +793,13 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                     <div className="repair-quotation-list">
                                         {quotations.map((quote) => {
                                             const isLatest =
-                                                quote.version ===
-                                                latestQuote?.version;
+                                                quote.version === latestQuote?.version;
 
                                             const expired =
                                                 quote.status === "Pending" &&
                                                 Boolean(quote.validUntil) &&
-                                                new Date(
-                                                    quote.validUntil
-                                                ).getTime() <= Date.now();
+                                                new Date(quote.validUntil).getTime() <=
+                                                    Date.now();
 
                                             return (
                                                 <article
@@ -825,8 +809,7 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                                     <div className="repair-quotation-heading">
                                                         <div>
                                                             <h4>
-                                                                Quotation
-                                                                Version{" "}
+                                                                Quotation Version{" "}
                                                                 {quote.version}
                                                             </h4>
 
@@ -842,44 +825,31 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                                             className={`repair-status ${repairStatusClass(
                                                                 expired
                                                                     ? "Expired"
-                                                                    : quote.status ||
-                                                                          "Pending"
+                                                                    : quote.status || "Pending"
                                                             )}`}
                                                         >
                                                             {expired
                                                                 ? "Expired"
-                                                                : quote.status ||
-                                                                  "Pending"}
+                                                                : quote.status || "Pending"}
                                                         </span>
                                                     </div>
 
-                                                    {quote.items?.length >
-                                                        0 && (
+                                                    {quote.items?.length > 0 && (
                                                         <div className="repair-quotation-items">
                                                             {quote.items.map(
-                                                                (
-                                                                    item,
-                                                                    index
-                                                                ) => (
+                                                                (item, index) => (
                                                                     <div
                                                                         className="repair-quotation-item"
                                                                         key={`${quote.version}-${index}`}
                                                                     >
                                                                         <div>
                                                                             <strong>
-                                                                                {
-                                                                                    item.description
-                                                                                }
+                                                                                {item.description}
                                                                             </strong>
 
                                                                             <span>
-                                                                                {item.type ||
-                                                                                    "Item"}{" "}
-                                                                                ·
-                                                                                Qty:{" "}
-                                                                                {
-                                                                                    item.quantity
-                                                                                }
+                                                                                {item.type || "Item"}{" "}
+                                                                                · Qty: {item.quantity}
                                                                             </span>
                                                                         </div>
 
@@ -895,36 +865,24 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                                     )}
 
                                                     <div className="repair-quotation-total">
-                                                        <span>
-                                                            Quotation Total
-                                                        </span>
+                                                        <span>Quotation Total</span>
 
                                                         <strong>
-                                                            {formatRepairMoney(
-                                                                quote.total
-                                                            )}
+                                                            {formatRepairMoney(quote.total)}
                                                         </strong>
                                                     </div>
 
                                                     {quote.scope && (
                                                         <div className="repair-quotation-extra">
-                                                            <strong>
-                                                                Scope of Work
-                                                            </strong>
+                                                            <strong>Scope of Work</strong>
                                                             <p>{quote.scope}</p>
                                                         </div>
                                                     )}
 
                                                     {quote.warrantyTerms && (
                                                         <div className="repair-quotation-extra">
-                                                            <strong>
-                                                                Warranty Terms
-                                                            </strong>
-                                                            <p>
-                                                                {
-                                                                    quote.warrantyTerms
-                                                                }
-                                                            </p>
+                                                            <strong>Warranty Terms</strong>
+                                                            <p>{quote.warrantyTerms}</p>
                                                         </div>
                                                     )}
 
@@ -939,14 +897,8 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
 
                                                     {quote.decisionNote && (
                                                         <div className="repair-quotation-extra">
-                                                            <strong>
-                                                                Decision Note
-                                                            </strong>
-                                                            <p>
-                                                                {
-                                                                    quote.decisionNote
-                                                                }
-                                                            </p>
+                                                            <strong>Decision Note</strong>
+                                                            <p>{quote.decisionNote}</p>
                                                         </div>
                                                     )}
 
@@ -959,145 +911,107 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                                         </p>
                                                     )}
 
-                                                    {isLatest &&
-                                                        canRespond && (
-                                                            <div className="repair-customer-decision">
-                                                                <h4>
-                                                                    Your
-                                                                    Decision
-                                                                </h4>
+                                                    {isLatest && canRespond && (
+                                                        <div className="repair-customer-decision">
+                                                            <h4>Your Decision</h4>
 
-                                                                <p>
-                                                                    Please
-                                                                    review the
-                                                                    quotation
-                                                                    and its
-                                                                    terms
-                                                                    before
-                                                                    accepting or
-                                                                    rejecting
-                                                                    the repair
-                                                                    proposal.
-                                                                </p>
+                                                            <p>
+                                                                Please review the quotation
+                                                                and its terms before accepting
+                                                                or rejecting the repair
+                                                                proposal.
+                                                            </p>
 
-                                                                {expired && (
-                                                                    <div className="repair-alert">
-                                                                        This
-                                                                        quotation
-                                                                        has
-                                                                        expired.
-                                                                        You
-                                                                        cannot
-                                                                        accept
-                                                                        it. A
-                                                                        revised
-                                                                        quotation
-                                                                        is
-                                                                        required.
-                                                                    </div>
-                                                                )}
-
-                                                                <label className="repair-decision-note">
-                                                                    <span>
-                                                                        Decision
-                                                                        Note
-                                                                        (Optional)
-                                                                    </span>
-
-                                                                    <textarea
-                                                                        value={
-                                                                            decisionNote
-                                                                        }
-                                                                        onChange={(
-                                                                            event
-                                                                        ) =>
-                                                                            setDecisionNote(
-                                                                                event
-                                                                                    .target
-                                                                                    .value
-                                                                            )
-                                                                        }
-                                                                        maxLength={
-                                                                            2000
-                                                                        }
-                                                                        rows={
-                                                                            3
-                                                                        }
-                                                                        placeholder="Add a note about your decision..."
-                                                                        disabled={
-                                                                            decisionBusy
-                                                                        }
-                                                                    />
-                                                                </label>
-
-                                                                {decisionError && (
-                                                                    <div
-                                                                        className="repair-alert"
-                                                                        role="alert"
-                                                                    >
-                                                                        {
-                                                                            decisionError
-                                                                        }
-                                                                    </div>
-                                                                )}
-
-                                                                <div className="repair-decision-actions">
-                                                                    <button
-                                                                        type="button"
-                                                                        className="repair-reject-btn"
-                                                                        disabled={
-                                                                            decisionBusy
-                                                                        }
-                                                                        onClick={() =>
-                                                                            submitQuotationDecision(
-                                                                                "Rejected"
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        {decisionBusy
-                                                                            ? "Processing..."
-                                                                            : "Reject Quotation"}
-                                                                    </button>
-
-                                                                    <button
-                                                                        type="button"
-                                                                        className="repair-accept-btn"
-                                                                        disabled={
-                                                                            decisionBusy ||
-                                                                            isLatestQuoteExpired
-                                                                        }
-                                                                        onClick={() =>
-                                                                            submitQuotationDecision(
-                                                                                "Accepted"
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        {decisionBusy
-                                                                            ? "Processing..."
-                                                                            : "Accept Quotation"}
-                                                                    </button>
+                                                            {expired && (
+                                                                <div className="repair-alert">
+                                                                    This quotation has
+                                                                    expired. You cannot
+                                                                    accept it. A revised
+                                                                    quotation is required.
                                                                 </div>
-                                                            </div>
-                                                        )}
+                                                            )}
 
-                                                    {isLatest &&
-                                                        decisionSuccess && (
-                                                            <div
-                                                                className="repair-success"
-                                                                role="status"
-                                                            >
-                                                                {
-                                                                    decisionSuccess
-                                                                }
+                                                            <label className="repair-decision-note">
+                                                                <span>
+                                                                    Decision Note (Optional)
+                                                                </span>
+
+                                                                <textarea
+                                                                    value={decisionNote}
+                                                                    onChange={(event) =>
+                                                                        setDecisionNote(
+                                                                            event.target.value
+                                                                        )
+                                                                    }
+                                                                    maxLength={2000}
+                                                                    rows={3}
+                                                                    placeholder="Add a note about your decision..."
+                                                                    disabled={decisionBusy}
+                                                                />
+                                                            </label>
+
+                                                            {decisionError && (
+                                                                <div
+                                                                    className="repair-alert"
+                                                                    role="alert"
+                                                                >
+                                                                    {decisionError}
+                                                                </div>
+                                                            )}
+
+                                                            <div className="repair-decision-actions">
+                                                                <button
+                                                                    type="button"
+                                                                    className="repair-reject-btn"
+                                                                    disabled={decisionBusy}
+                                                                    onClick={() =>
+                                                                        submitQuotationDecision(
+                                                                            "Rejected"
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {decisionBusy
+                                                                        ? "Processing..."
+                                                                        : "Reject Quotation"}
+                                                                </button>
+
+                                                                <button
+                                                                    type="button"
+                                                                    className="repair-accept-btn"
+                                                                    disabled={
+                                                                        decisionBusy ||
+                                                                        isLatestQuoteExpired
+                                                                    }
+                                                                    onClick={() =>
+                                                                        submitQuotationDecision(
+                                                                            "Accepted"
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {decisionBusy
+                                                                        ? "Processing..."
+                                                                        : "Accept Quotation"}
+                                                                </button>
                                                             </div>
-                                                        )}
+                                                        </div>
+                                                    )}
+
+                                                    {isLatest && decisionSuccess && (
+                                                        <div
+                                                            className="repair-success"
+                                                            role="status"
+                                                        >
+                                                            {decisionSuccess}
+                                                        </div>
+                                                    )}
 
                                                     {isLatest &&
                                                         !canRespond &&
                                                         quote.status === "Accepted" &&
                                                         !decisionSuccess && (
                                                             <div className="repair-success">
-                                                                You accepted this quotation. Your decision has been recorded.
+                                                                You accepted this quotation.
+                                                                Your decision has been recorded.
                                                             </div>
                                                         )}
 
@@ -1106,8 +1020,9 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                                         quote.status === "Rejected" &&
                                                         !decisionSuccess && (
                                                             <div className="repair-alert">
-                                                                You rejected this quotation. A revised quotation may be issued
-                                                                by the repair team.
+                                                                You rejected this quotation.
+                                                                A revised quotation may be
+                                                                issued by the repair team.
                                                             </div>
                                                         )}
                                                 </article>
@@ -1142,7 +1057,6 @@ function DetailRow({ label, value }) {
         </div>
     );
 }
-
 
 export default function MyRepairRequests() {
     const user = getSession().user;
@@ -1251,14 +1165,22 @@ export default function MyRepairRequests() {
                         </button>
                     </div>
                 ) : (
-                    <div className="repair-table-wrapper">
-                        <table className="repair-table">
+                    <div className="customer-repairs-table-wrap repair-table-wrapper">
+                        <table className="customer-repairs-table repair-table">
+                            <colgroup>
+                                <col className="repair-col-case" />
+                                <col className="repair-col-device" />
+                                <col className="repair-col-status" />
+                                <col className="repair-col-date" />
+                                <col className="repair-col-action" />
+                            </colgroup>
+
                             <thead>
                                 <tr>
-                                    <th>Case Number</th>
+                                    <th>Case</th>
                                     <th>Device</th>
                                     <th>Status</th>
-                                    <th>Submitted On</th>
+                                    <th>Submitted</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -1266,28 +1188,33 @@ export default function MyRepairRequests() {
                             <tbody>
                                 {cases.map((item) => (
                                     <tr key={item._id}>
-                                        <td>{item.caseNumber || "—"}</td>
-
                                         <td>
+                                            <strong className="repair-case-number">
+                                                {item.caseNumber || "Repair request"}
+                                            </strong>
+                                        </td>
+
+                                        <td className="repair-device-cell">
                                             {[
                                                 item.device?.brand,
                                                 item.device?.model,
+                                                item.device?.category,
                                             ]
                                                 .filter(Boolean)
-                                                .join(" ") || "—"}
+                                                .join(" ") || "Repair request"}
                                         </td>
 
                                         <td>
                                             <span
                                                 className={`repair-status ${repairStatusClass(
-                                                    item.status || "Submitted"
+                                                    item.status || "Pending"
                                                 )}`}
                                             >
-                                                {item.status || "Submitted"}
+                                                {item.status || "Pending"}
                                             </span>
                                         </td>
 
-                                        <td>
+                                        <td className="repair-date-cell">
                                             {item.createdAt
                                                 ? new Date(
                                                       item.createdAt

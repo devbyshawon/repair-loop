@@ -6,404 +6,407 @@ import { clearSession, getSession } from "../../utils/authSession";
 
 import TransportRequestForm from "../../features/transport/TransportRequestForm";
 import TransportTaskCard from "../../features/transport/TransportTaskCard";
+import "../../styles/repair-warranty.css";
+import "../../features/transport/transport.css";
 
 const errorText = (error) =>
-  error.response?.data?.message ||
-  "Cannot reach the server. Check the backend connection and retry.";
+    error.response?.data?.message ||
+    "Cannot reach the server. Check the backend connection and retry.";
 
 const emptyData = {
-  tasks: [],
-  options: [],
-  staff: [],
-  total: 0,
+    tasks: [],
+    options: [],
+    staff: [],
+    total: 0,
 };
 
+const PAGE_SIZE = 10;
+
 export default function DeviceTransportPage() {
-  const navigate = useNavigate();
-  const session = getSession();
+    const navigate = useNavigate();
+    const session = getSession();
 
-  const role = session?.user?.role;
-  const userId = session?.user?.id;
+    const role = session?.user?.role;
+    const manager = ["Manager", "Admin"].includes(role);
 
-  const manager = ["Manager", "Admin"].includes(role);
+    const [page, setPage] = useState(1);
+    const [status, setStatus] = useState("All");
+    const [reload, setReload] = useState(0);
 
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState("All");
-  const [reload, setReload] = useState(0);
+    const [data, setData] = useState({
+        ...emptyData,
+        key: "",
+        error: "",
+    });
 
-  const [data, setData] = useState({
-    ...emptyData,
-    key: "",
-    error: "",
-  });
+    const [busy, setBusy] = useState(false);
+    const [notice, setNotice] = useState(null);
 
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState(null);
+    const key = `${session?.user?.id}:${role}:${page}:${status}:${reload}`;
+    const loading = data.key !== key;
 
-  const key = `${userId}:${role}:${page}:${status}:${reload}`;
-  const loading = data.key !== key;
+    const onAuthError = useCallback(
+        (error) => {
+            if (error.response?.status === 401) {
+                clearSession();
+                navigate("/login", { replace: true });
+            } else if (error.response?.status === 403) {
+                setNotice({
+                    severity: "error",
+                    text: errorText(error),
+                });
+            }
+        },
+        [navigate]
+    );
 
-  const onAuthError = useCallback(
-    (error) => {
-      if (error.response?.status === 401) {
-        clearSession();
-        navigate("/login", { replace: true });
-      } else if (error.response?.status === 403) {
-        setData({
-          ...emptyData,
-          key,
-          error: errorText(error),
-        });
+    useEffect(() => {
+        const controller = new AbortController();
 
-        setNotice({
-          severity: "error",
-          text: errorText(error),
-        });
-      }
-    },
-    [key, navigate]
-  );
+        async function load() {
+            try {
+                const config = { signal: controller.signal };
 
-  useEffect(() => {
-    const controller = new AbortController();
+                const [history, options, directory] = await Promise.all([
+                    API.get("/transport", {
+                        ...config,
+                        params: {
+                            page,
+                            limit: PAGE_SIZE,
+                            status,
+                        },
+                    }),
 
-    async function load() {
-      try {
-        const config = {
-          signal: controller.signal,
-        };
+                    role === "Customer"
+                        ? API.get("/transport/options", config)
+                        : Promise.resolve({ data: { options: [] } }),
 
-        const [history, options, directory] = await Promise.all([
-          API.get("/transport", {
-            ...config,
-            params: {
-              page,
-              limit: 10,
-              status,
-            },
-          }),
+                    manager
+                        ? API.get("/transport/staff", config)
+                        : Promise.resolve({ data: { staff: [] } }),
+                ]);
 
-          role === "Customer"
-            ? API.get("/transport/options", config)
-            : Promise.resolve({
-                data: { options: [] },
-              }),
+                if (controller.signal.aborted) return;
 
-          ["Manager", "Admin"].includes(role)
-            ? API.get("/transport/staff", config)
-            : Promise.resolve({
-                data: { staff: [] },
-              }),
-        ]);
+                const total = history.data.total || 0;
+                const lastPage = Math.max(
+                    1,
+                    Math.ceil(total / PAGE_SIZE)
+                );
 
-        if (controller.signal.aborted) return;
+                if (page > lastPage) {
+                    setPage(lastPage);
+                    return;
+                }
 
-        const lastPage = Math.max(
-          1,
-          Math.ceil(history.data.total / 10)
-        );
+                setData({
+                    key,
+                    tasks: history.data.tasks || [],
+                    total,
+                    options: options.data.options || [],
+                    staff: directory.data.staff || [],
+                    error: "",
+                });
+            } catch (error) {
+                if (controller.signal.aborted) return;
 
-        if (page > lastPage) {
-          setPage(lastPage);
-          return;
+                onAuthError(error);
+
+                setData({
+                    ...emptyData,
+                    key,
+                    error: errorText(error),
+                });
+            }
         }
 
-        setData({
-          key,
-          tasks: history.data.tasks,
-          total: history.data.total,
-          options: options.data.options,
-          staff: directory.data.staff,
-          error: "",
-        });
-      } catch (error) {
-        if (controller.signal.aborted) return;
+        load();
 
-        onAuthError(error);
+        return () => controller.abort();
+    }, [key, page, status, role, manager, onAuthError]);
 
-        setData({
-          ...emptyData,
-          key,
-          error: errorText(error),
-        });
-      }
+    async function mutate(run, success, onSuccess) {
+        setBusy(true);
+        setNotice(null);
+
+        try {
+            await run();
+            onSuccess?.();
+
+            setNotice({
+                severity: "success",
+                text: success,
+            });
+
+            setReload((value) => value + 1);
+            return { ok: true };
+        } catch (error) {
+            onAuthError(error);
+
+            const message = errorText(error);
+
+            setNotice({
+                severity: "error",
+                text: message,
+            });
+
+            return { ok: false, message };
+        } finally {
+            setBusy(false);
+        }
     }
 
-    load();
-
-    return () => controller.abort();
-  }, [key, page, status, role, onAuthError]);
-
-  async function mutate(run, success, onSuccess) {
-    setBusy(true);
-    setNotice(null);
-
-    try {
-      await run();
-
-      onSuccess?.();
-
-      setNotice({
-        severity: "success",
-        text: success,
-      });
-
-      setReload((value) => value + 1);
-
-      return { ok: true };
-    } catch (error) {
-      onAuthError(error);
-
-      const message = errorText(error);
-
-      setNotice({
-        severity: "error",
-        text: message,
-      });
-
-      return {
-        ok: false,
-        message,
-      };
-    } finally {
-      setBusy(false);
+    function requestTask(body, onSuccess) {
+        return mutate(
+            () => API.post("/transport", body),
+            "Transport request submitted. The manager will assign Delivery Staff.",
+            () => {
+                setPage(1);
+                onSuccess?.();
+            }
+        );
     }
-  }
 
-  function requestTask(body, onSuccess) {
-    return mutate(
-      () => API.post("/transport", body),
-      "Transport request submitted. The manager will assign Delivery Staff.",
-      () => {
-        setPage(1);
-        onSuccess();
-      }
+    function actOnTask(task, action, details) {
+        const body = {
+            expectedVersion: task.__v,
+            ...details,
+        };
+
+        const url = `/transport/${task._id}/${action}`;
+
+        const success =
+            action === "assignment"
+                ? "Delivery Staff assignment saved."
+                : action === "cancel"
+                    ? "Pending task cancelled; history retained."
+                    : task.type === "LoanCollection"
+                        ? "Loan collection completed. The device is awaiting F4 inspection."
+                        : "Physical handover recorded and task completed.";
+
+        return mutate(
+            () =>
+                action === "assignment"
+                    ? API.patch(url, body)
+                    : API.post(url, body),
+            success
+        );
+    }
+
+    const title =
+        role === "Customer"
+            ? "My Deliveries"
+            : manager
+                ? "Pickup & Delivery Management"
+                : "My Delivery Tasks";
+
+    const recordsTitle =
+        role === "Customer"
+            ? "Delivery History"
+            : manager
+                ? "Transport Records"
+                : "Assigned Tasks";
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(data.total / PAGE_SIZE)
     );
-  }
 
-  function actOnTask(task, action, details) {
-    const body = {
-      expectedVersion: task.__v,
-      ...details,
+    const refresh = () => {
+        setNotice(null);
+        setReload((value) => value + 1);
     };
 
-    const url = `/transport/${task._id}/${action}`;
+    return (
+        <main className="warranty-page transport-page">
+            <div className="warranty-page-inner transport-page-inner">
+                <header className="warranty-page-header transport-page-header">
+                    <div className="warranty-page-heading">
+                        <h1>{title}</h1>
+                        <p>
+                            Manage device pickup, delivery and collection
+                            activities.
+                        </p>
+                    </div>
 
-    return mutate(
-      () =>
-        action === "assignment"
-          ? API.patch(url, body)
-          : API.post(url, body),
+                    
+                </header>
 
-      action === "assignment"
-        ? "Delivery Staff assignment saved."
-        : action === "cancel"
-          ? "Pending task cancelled; history retained."
-          : task.type === "LoanCollection"
-            ? "Loan collection completed. The device is awaiting F4 inspection."
-            : "Physical handover recorded and task completed."
+                {notice && (
+                    <div
+                        className={`warranty-alert warranty-alert-${notice.severity}`}
+                        role="alert"
+                    >
+                        <span>{notice.text}</span>
+                        <button
+                            type="button"
+                            onClick={() => setNotice(null)}
+                            aria-label="Dismiss notification"
+                        >
+                            ×
+                        </button>
+                    </div>
+                )}
+
+                {role === "Customer" && !loading && !data.error && (
+                    <TransportRequestForm
+                        options={data.options}
+                        user={session.user}
+                        busy={busy}
+                        onRequest={requestTask}
+                        onAuthError={onAuthError}
+                    />
+                )}
+
+                {manager && !loading && !data.error && !data.staff.length && (
+                    <div className="warranty-alert warranty-alert-info">
+                        No active Delivery Staff accounts are available.
+                        Create or activate one through shared account
+                        administration before assigning tasks.
+                    </div>
+                )}
+
+                {loading && (
+                    <div className="warranty-loading" role="status">
+                        <span className="warranty-loader" />
+                        Loading transport records…
+                    </div>
+                )}
+
+                {!loading && data.error && (
+                    <div
+                        className="warranty-alert warranty-alert-error"
+                        role="alert"
+                    >
+                        {data.error}
+                    </div>
+                )}
+
+                {!loading && !data.error && (
+                    <section className="customer-panel transport-records-section">
+                        <div className="customer-panel-heading">
+                            <div>
+                                <h2>{recordsTitle}</h2>
+                                <p>
+                                    View and manage your transport records.
+                                </p>
+                            </div>
+
+                            <span className="warranty-total-count">
+                                {data.total} record(s)
+                            </span>
+                        </div>
+
+                        <div className="warranty-claims-toolbar transport-records-toolbar">
+                            <label className="warranty-field transport-filter-control">
+                                <span>Filter by status</span>
+                                <select
+                                    value={status}
+                                    disabled={busy || loading}
+                                    onChange={(event) => {
+                                        setStatus(event.target.value);
+                                        setPage(1);
+                                    }}
+                                >
+                                    {[
+                                        "All",
+                                        "Pending",
+                                        "Completed",
+                                        "Cancelled",
+                                    ].map((value) => (
+                                        <option key={value} value={value}>
+                                            {value}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+
+                            <button
+                                type="button"
+                                className="manager-refresh-button"
+                                disabled={busy || loading}
+                                onClick={refresh}
+                            >
+                                {loading ? "Refreshing…" : "Refresh"}
+                            </button>
+                        </div>
+
+                        {!data.tasks.length ? (
+                            <div className="customer-dashboard-empty transport-empty">
+                                <h3>No transport records found</h3>
+                                <p>
+                                    {role === "Delivery Staff"
+                                        ? "No tasks assigned to your account match this status."
+                                        : "There are no transport records matching the selected status."}
+                                </p>
+                            </div>
+                        ) : (
+                            <div className="warranty-table-wrap transport-table-wrap">
+                                <table className="warranty-table transport-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Task</th>
+                                            <th>Device</th>
+                                            {manager && <th>Customer</th>}
+                                            {manager && <th>Delivery Staff</th>}
+                                            <th>Requested</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {data.tasks.map((task) => (
+                                            <TransportTaskCard
+                                                key={`${task._id}:${task.__v}`}
+                                                task={task}
+                                                role={role}
+                                                staff={data.staff}
+                                                busy={busy}
+                                                onAction={actOnTask}
+                                            />
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+
+                        <div className="warranty-pagination transport-pagination">
+                            <button
+                                type="button"
+                                className="warranty-pagination-button"
+                                disabled={busy || loading || page === 1}
+                                onClick={() =>
+                                    setPage((value) =>
+                                        Math.max(1, value - 1)
+                                    )
+                                }
+                            >
+                                Previous
+                            </button>
+
+                            <span>
+                                Page {page} of {totalPages}
+                            </span>
+
+                            <button
+                                type="button"
+                                className="warranty-pagination-button"
+                                disabled={
+                                    busy || loading || page >= totalPages
+                                }
+                                onClick={() =>
+                                    setPage((value) =>
+                                        Math.min(totalPages, value + 1)
+                                    )
+                                }
+                            >
+                                Next
+                            </button>
+                        </div>
+                    </section>
+                )}
+            </div>
+        </main>
     );
-  }
-
-  return (
-    <main className="repair-page">
-      <div className="repair-page-header">
-        <div>
-          <h1>
-            {role === "Customer"
-              ? "Device pickup, delivery and collection"
-              : manager
-                ? "Transport management"
-                : "My assigned transport tasks"}
-          </h1>
-
-          <p>
-            Signed in as {session?.user?.fullName || "RepairLoop user"} (
-            {role})
-          </p>
-        </div>
-      </div>
-
-      <div className="repair-form-grid">
-        <Link to="/dashboard" className="repair-secondary-btn">
-          Back to dashboard
-        </Link>
-
-        <button
-          type="button"
-          className="repair-secondary-btn"
-          onClick={() => {
-            clearSession();
-            navigate("/login", { replace: true });
-          }}
-        >
-          Sign out
-        </button>
-      </div>
-
-      {notice && (
-        <div
-          className={
-            notice.severity === "success"
-              ? "repair-alert f4-alert-success"
-              : "repair-alert f4-alert-error"
-          }
-          role="alert"
-        >
-          {notice.text}
-
-          <button
-            type="button"
-            onClick={() => setNotice(null)}
-            aria-label="Dismiss notification"
-          >
-            ×
-          </button>
-        </div>
-      )}
-
-      <div className="repair-list-card">
-        <div className="repair-list-heading">
-          <h2>Task controls</h2>
-        </div>
-
-        <div className="repair-form-grid">
-          <button
-            type="button"
-            className="repair-refresh-btn"
-            disabled={busy || loading}
-            onClick={() => {
-              setNotice(null);
-              setReload((value) => value + 1);
-            }}
-          >
-            Refresh tasks
-          </button>
-
-          <div className="repair-field">
-            <label htmlFor="transport-status">
-              Task status
-            </label>
-
-            <select
-              id="transport-status"
-              value={status}
-              disabled={busy}
-              onChange={(event) => {
-                setStatus(event.target.value);
-                setPage(1);
-              }}
-            >
-              {["All", "Pending", "Completed", "Cancelled"].map(
-                (value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                )
-              )}
-            </select>
-          </div>
-
-          {manager && (
-            <Link
-              to="/loan-administration"
-              className="repair-secondary-btn"
-            >
-              Loan issue and inspection
-            </Link>
-          )}
-        </div>
-      </div>
-
-      {loading && (
-        <div className="intake-loading" role="status">
-          Loading transport tasks...
-        </div>
-      )}
-
-      {!loading && data.error && (
-        <div className="repair-alert f4-alert-error" role="alert">
-          {data.error}
-        </div>
-      )}
-
-      {!loading && !data.error && (
-        <>
-          {role === "Customer" && (
-            <TransportRequestForm
-              options={data.options}
-              user={session.user}
-              busy={busy}
-              onRequest={requestTask}
-              onAuthError={onAuthError}
-            />
-          )}
-
-          {manager && !data.staff.length && (
-            <div className="repair-alert f4-alert-info">
-              No active Delivery Staff accounts are available. Create
-              or activate one through shared account administration
-              before assigning tasks.
-            </div>
-          )}
-
-          <section>
-            <div className="repair-page-header">
-              <h2>
-                {manager
-                  ? "Transport task history"
-                  : "My transport tasks"}
-              </h2>
-            </div>
-
-            {!data.tasks.length && (
-              <div className="intake-empty">
-                {role === "Delivery Staff"
-                  ? "No tasks assigned to your account match this status."
-                  : "No transport tasks match this status."}
-              </div>
-            )}
-
-            <div>
-              {data.tasks.map((task) => (
-                <TransportTaskCard
-                  key={`${task._id}:${task.__v}`}
-                  task={task}
-                  role={role}
-                  staff={data.staff}
-                  busy={busy}
-                  onAction={actOnTask}
-                />
-              ))}
-            </div>
-          </section>
-
-          <div className="f4-pagination">
-            <button
-              type="button"
-              className="repair-secondary-btn"
-              disabled={busy || page === 1}
-              onClick={() => setPage((value) => value - 1)}
-            >
-              Previous
-            </button>
-
-            <span>
-              Page {page} of {Math.max(1, Math.ceil(data.total / 10))}{" "}
-              · {data.total} task(s)
-            </span>
-
-            <button
-              type="button"
-              className="repair-secondary-btn"
-              disabled={busy || page * 10 >= data.total}
-              onClick={() => setPage((value) => value + 1)}
-            >
-              Next
-            </button>
-          </div>
-        </>
-      )}
-    </main>
-  );
 }

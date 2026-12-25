@@ -1,14 +1,7 @@
 import { Navigate } from "react-router-dom";
 import { getSession } from "../../utils/authSession";
 
-const VALID_ROLES = [
-    "Customer",
-    "Manager",
-    "Technician",
-    "Inventory Officer",
-    "Delivery Staff",
-    "Admin",
-];
+const VALID_ROLES = ["Customer", "Manager", "Technician", "Inventory Officer", "Delivery Staff", "Admin"];
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
     const session = getSession();

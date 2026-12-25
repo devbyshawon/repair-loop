@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-
 import { getSession } from "../utils/authSession";
 import { caseRequest } from "../services/intakeService";
 import { getComplaints } from "../services/complaintService";
 import { createAppointmentService } from "../services/appointmentService";
-import { getInvoices, formatBDT, formatInvoiceDate } from "../services/invoicingService";
-import SidebarIcon from "../components/auth/dashboard/SidebarIcon";
-
-import API from "../services/authService";
 import { createInventoryService } from "../services/inventoryService";
+import { getInvoices, formatBDT, formatInvoiceDate } from "../services/invoicingService";
+import API from "../services/authService";
+import SidebarIcon from "../components/auth/dashboard/SidebarIcon";
 import ManagerAdminOverview from "../components/auth/dashboard/ManagerAdminOverview";
 import "../styles/manager-admin-dashboard.css";
 
@@ -18,12 +16,15 @@ const getArray = (result, key) => {
     if (Array.isArray(result)) {
         return result;
     }
+
     if (Array.isArray(result?.[key])) {
         return result[key];
     }
+
     if (Array.isArray(result?.data)) {
         return result.data;
     }
+
     if (Array.isArray(result?.data?.[key])) {
         return result.data[key];
     }
@@ -62,7 +63,11 @@ const formatDateTime = (value) => {
 const getDeviceName = (repairCase) => {
     const device = repairCase?.device || {};
 
-    return [device.brand, device.model, device.category].filter(Boolean).join(" ") || "Repair request";
+    return [
+        device.brand,
+        device.model,
+        device.category,
+    ].filter(Boolean).join(" ") || "Repair request";
 };
 
 const getStatusClass = (status) =>
@@ -102,13 +107,17 @@ function CustomerDashboard({ session }) {
 
     useEffect(() => {
         let cancelled = false;
+
         const loadDashboard = async () => {
             setLoading(true);
             setLoadErrors([]);
 
             const results = await Promise.allSettled([
                 caseRequest("/cases"),
-                appointmentApi.listAppointments({ page: 1, limit: 50, }),
+                appointmentApi.listAppointments({
+                    page: 1,
+                    limit: 50,
+                }),
                 getInvoices(),
                 getComplaints(),
             ]);
@@ -134,9 +143,7 @@ function CustomerDashboard({ session }) {
             }
 
             if (results[2].status === "fulfilled") {
-                setInvoices(
-                    getArray(results[2].value, "invoices")
-                );
+                setInvoices(getArray(results[2].value, "invoices"));
             } else {
                 errors.push("Invoices");
             }
@@ -155,29 +162,42 @@ function CustomerDashboard({ session }) {
 
         loadDashboard();
 
-        return () => { cancelled = true; };
+        return () => {
+            cancelled = true;
+        };
     }, [appointmentApi]);
 
     const activeRepairs = cases.filter((item) => {
         const status = String(item.status || "").toLowerCase();
 
-        return !["completed", "delivered", "cancelled", "rejected", "closed"].includes(status);
+        return ![
+            "completed",
+            "delivered",
+            "cancelled",
+            "rejected",
+            "closed",
+        ].includes(status);
     });
 
-    const upcomingAppointments = appointments.filter((appointment) => {
-        const status = String(appointment.status || "").toUpperCase();
-        const date = getAppointmentDate(appointment);
+    const upcomingAppointments = appointments
+        .filter((appointment) => {
+            const status = String(
+                appointment.status || ""
+            ).toUpperCase();
 
-        return (
-            status === "BOOKED" &&
-            date &&
-            new Date(date).getTime() >= Date.now()
+            const date = getAppointmentDate(appointment);
+
+            return (
+                status === "BOOKED" &&
+                date &&
+                new Date(date).getTime() >= Date.now()
+            );
+        })
+        .sort(
+            (a, b) =>
+                new Date(getAppointmentDate(a)) -
+                new Date(getAppointmentDate(b))
         );
-    }).sort(
-        (a, b) =>
-            new Date(getAppointmentDate(a)) -
-            new Date(getAppointmentDate(b))
-    );
 
     const unpaidInvoices = invoices.filter(
         (invoice) =>
@@ -195,14 +215,21 @@ function CustomerDashboard({ session }) {
             complaint.status || ""
         ).toLowerCase();
 
-        return !["resolved", "closed", "rejected", "completed"].includes(status);
+        return ![
+            "resolved",
+            "closed",
+            "rejected",
+            "completed",
+        ].includes(status);
     });
 
-    const recentCases = [...cases].sort(
-        (a, b) =>
-            new Date(b.createdAt || 0) -
-            new Date(a.createdAt || 0)
-    ).slice(0, 5);
+    const recentCases = [...cases]
+        .sort(
+            (a, b) =>
+                new Date(b.createdAt || 0) -
+                new Date(a.createdAt || 0)
+        )
+        .slice(0, 5);
 
     const customerName = getDisplayName(session);
 
@@ -549,9 +576,7 @@ function CustomerDashboard({ session }) {
 
                                             <p>
                                                 {formatDateTime(
-                                                    getAppointmentDate(
-                                                        appointment
-                                                    )
+                                                    getAppointmentDate(appointment)
                                                 )}
                                             </p>
 
@@ -567,6 +592,7 @@ function CustomerDashboard({ session }) {
 
                     <section className="customer-panel quick-actions-panel">
                         <h2>Quick Actions</h2>
+
                         <div className="customer-quick-links">
                             {quickActions.map((action) => (
                                 <Link
@@ -629,90 +655,6 @@ const roleDashboardConfig = {
                 path: "/reports/operations",
             },
         ],
-
-        groups: [
-            {
-                title: "Repair Operations",
-                description:
-                    "Access repair intake, execution, and rework workspaces.",
-                links: [
-                    {
-                        label: "Repair Intake & Assessment",
-                        path: "/repairs/intake",
-                    },
-                    {
-                        label: "Repair Execution",
-                        path: "/repairs/execution",
-                    },
-                    {
-                        label: "Rework Management",
-                        path: "/repairs/rework",
-                    },
-                    {
-                        label: "Warranty Claims",
-                        path: "/repair-warranty",
-                    },
-                ],
-            },
-            {
-                title: "Procurement & Inventory",
-                description:
-                    "Manage suppliers, purchasing, and stock planning.",
-                links: [
-                    {
-                        label: "Spare-Part Inventory",
-                        path: "/inventory",
-                    },
-                    {
-                        label: "Supplier Quotation Comparison",
-                        path: "/suppliers",
-                    },
-                    {
-                        label: "Purchase Orders",
-                        path: "/purchase-orders",
-                    },
-                    {
-                        label: "Supplier Claims",
-                        path: "/supplier-claims",
-                    },
-                    {
-                        label: "Stock Replenishment Planning",
-                        path: "/replenishment-plans",
-                    },
-                ],
-            },
-            {
-                title: "Customer Services & Finance",
-                description:
-                    "Oversee customer services, payments, and delivery.",
-                links: [
-                    {
-                        label: "Loan Device Management",
-                        path: "/loan-administration",
-                    },
-                    {
-                        label: "Invoices",
-                        path: "/invoices",
-                    },
-                    {
-                        label: "Payments",
-                        path: "/payments",
-                    },
-                    {
-                        label: "Service Appointments",
-                        path: "/appointments",
-                    },
-                    {
-                        label: "Complaints & Disputes",
-                        path: "/complaints",
-                    },
-                    {
-                        label: "Pickup & Delivery",
-                        path: "/device-transport",
-                    },
-                ],
-            },
-        ],
     },
 
     Technician: {
@@ -752,43 +694,6 @@ const roleDashboardConfig = {
                 description:
                     "Review your service appointments.",
                 path: "/appointments",
-            },
-        ],
-
-        groups: [
-            {
-                title: "Repair Workspaces",
-                description:
-                    "Access the repair workflow and related workspaces.",
-                links: [
-                    {
-                        label: "Assigned Repair Cases",
-                        path: "/repairs/intake",
-                    },
-                    {
-                        label: "Repair Execution",
-                        path: "/repairs/execution",
-                    },
-                    {
-                        label: "Assigned Rework Cases",
-                        path: "/repairs/rework",
-                    },
-                    {
-                        label: "Warranty Claims",
-                        path: "/repair-warranty",
-                    },
-                ],
-            },
-            {
-                title: "Service Schedule",
-                description:
-                    "Access your service appointment workspace.",
-                links: [
-                    {
-                        label: "My Appointments",
-                        path: "/appointments",
-                    },
-                ],
             },
         ],
     },
@@ -832,43 +737,6 @@ const roleDashboardConfig = {
                 path: "/replenishment-plans",
             },
         ],
-
-        groups: [
-            {
-                title: "Inventory Operations",
-                description:
-                    "Manage stock and procurement activities.",
-                links: [
-                    {
-                        label: "Spare-Part Inventory",
-                        path: "/inventory",
-                    },
-                    {
-                        label: "Supplier Quotation Comparison",
-                        path: "/suppliers",
-                    },
-                    {
-                        label: "Purchase Orders",
-                        path: "/purchase-orders",
-                    },
-                    {
-                        label: "Stock Replenishment Planning",
-                        path: "/replenishment-plans",
-                    },
-                ],
-            },
-            {
-                title: "Supplier Management",
-                description:
-                    "Review supplier-related claims and defective parts.",
-                links: [
-                    {
-                        label: "Supplier Claims & Defective-Part Returns",
-                        path: "/supplier-claims",
-                    },
-                ],
-            },
-        ],
     },
 
     "Delivery Staff": {
@@ -880,36 +748,8 @@ const roleDashboardConfig = {
             path: "/device-transport",
         },
 
-        cards: [
-            {
-                icon: "deliveryQueue",
-                title: "Pickup & Delivery Tasks",
-                description:
-                    "Access your device transport workspace.",
-                path: "/device-transport",
-            },
-            {
-                icon: "dispatchTracking",
-                title: "Dispatch Tracking",
-                description:
-                    "Access device dispatch and delivery activities.",
-                path: "/device-transport",
-            },
-        ],
+        cards: [],
 
-        groups: [
-            {
-                title: "Delivery Operations",
-                description:
-                    "Manage device pickup, delivery, and collection activities.",
-                links: [
-                    {
-                        label: "My Delivery Tasks",
-                        path: "/device-transport",
-                    },
-                ],
-            },
-        ],
     },
 
     Admin: {
@@ -951,94 +791,6 @@ const roleDashboardConfig = {
                 path: "/reports/operations",
             },
         ],
-
-        groups: [
-            {
-                title: "Repair & Warranty Operations",
-                description:
-                    "Access the repair lifecycle and warranty workspaces.",
-                links: [
-                    {
-                        label: "Repair Intake & Assessment",
-                        path: "/repairs/intake",
-                    },
-                    {
-                        label: "Repair Execution",
-                        path: "/repairs/execution",
-                    },
-                    {
-                        label: "Rework Management",
-                        path: "/repairs/rework",
-                    },
-                    {
-                        label: "Repair Warranty Claims",
-                        path: "/repair-warranty",
-                    },
-                ],
-            },
-            {
-                title: "Inventory & Procurement",
-                description:
-                    "Access inventory, purchasing, and supplier operations.",
-                links: [
-                    {
-                        label: "Spare-Part Inventory",
-                        path: "/inventory",
-                    },
-                    {
-                        label: "Supplier Quotation Comparison",
-                        path: "/suppliers",
-                    },
-                    {
-                        label: "Purchase Orders",
-                        path: "/purchase-orders",
-                    },
-                    {
-                        label: "Supplier Claims",
-                        path: "/supplier-claims",
-                    },
-                    {
-                        label: "Stock Replenishment Planning",
-                        path: "/replenishment-plans",
-                    },
-                ],
-            },
-            {
-                title: "Finance & Customer Services",
-                description:
-                    "Access financial records and customer service operations.",
-                links: [
-                    {
-                        label: "Loan Device Management",
-                        path: "/loan-administration",
-                    },
-                    {
-                        label: "Invoices",
-                        path: "/invoices",
-                    },
-                    {
-                        label: "Payments",
-                        path: "/payments",
-                    },
-                    {
-                        label: "Service Appointments",
-                        path: "/appointments",
-                    },
-                    {
-                        label: "Complaints & Disputes",
-                        path: "/complaints",
-                    },
-                    {
-                        label: "Pickup & Delivery Management",
-                        path: "/device-transport",
-                    },
-                    {
-                        label: "Operations Reports",
-                        path: "/reports/operations",
-                    },
-                ],
-            },
-        ],
     },
 };
 
@@ -1065,23 +817,11 @@ const getRoleActionIcon = (path) => {
     return icons[path] || "managerOverview";
 };
 
-
-const getTransportDate = (task) =>
-    task?.scheduledAt ||
-    task?.scheduledDate ||
-    task?.pickup?.scheduledAt ||
-    task?.delivery?.scheduledAt ||
-    task?.pickupDate ||
-    task?.deliveryDate ||
-    task?.pickup?.date ||
-    task?.delivery?.date ||
-    null;
-
 const getTransportTaskName = (task, index) =>
+    task?.sourceLabel ||
+    task?.deviceLabel ||
+    task?.type ||
     task?.taskNumber ||
-    task?.transportNumber ||
-    task?.caseNumber ||
-    task?.repairCase?.caseNumber ||
     `Delivery Task ${index + 1}`;
 
 const getInventoryPartName = (part) =>
@@ -1123,10 +863,12 @@ function LiveWorkspaceOverview({ role, session }) {
         errors: [],
         cases: [],
         appointments: [],
+        availableSlots: [],
         totalParts: 0,
         lowStockParts: [],
         lowStockCount: 0,
         outOfStockCount: 0,
+        pendingAdjustmentsCount: 0,
         deliveryTasks: [],
         totalDeliveryTasks: 0,
     });
@@ -1155,13 +897,15 @@ function LiveWorkspaceOverview({ role, session }) {
             const updates = {};
 
             try {
-                // TECHNICIAN: assigned repair cases and appointments.
                 if (role === "Technician") {
                     const results = await Promise.allSettled([
                         caseRequest("/cases"),
                         appointmentApi.listAppointments({
                             page: 1,
                             limit: 50,
+                        }),
+                        appointmentApi.listSlots({
+                            assignedPersonnel: session?.user?._id,
                         }),
                     ]);
 
@@ -1182,9 +926,24 @@ function LiveWorkspaceOverview({ role, session }) {
                     } else {
                         errors.push("Appointments");
                     }
+
+                    if (results[2].status === "fulfilled") {
+                        updates.availableSlots = getArray(
+                            results[2].value,
+                            "slots"
+                        );
+
+                        if (
+                            updates.availableSlots.length === 0 &&
+                            Array.isArray(results[2].value)
+                        ) {
+                            updates.availableSlots = results[2].value;
+                        }
+                    } else {
+                        errors.push("Available appointment slots");
+                    }
                 }
 
-                // INVENTORY OFFICER: total stock and stock alerts.
                 if (role === "Inventory Officer") {
                     const results = await Promise.allSettled([
                         inventoryApi.listParts({
@@ -1195,6 +954,11 @@ function LiveWorkspaceOverview({ role, session }) {
                             page: 1,
                             limit: 20,
                             lowStock: true,
+                        }),
+                        inventoryApi.listAdjustments({
+                            status: "PENDING",
+                            page: 1,
+                            limit: 20,
                         }),
                     ]);
 
@@ -1232,8 +996,6 @@ function LiveWorkspaceOverview({ role, session }) {
                             Number(lowStockResult?.pagination?.pages) || 1
                         );
 
-                        // Fetch remaining low-stock pages so the
-                        // out-of-stock count is not limited to page one.
                         if (totalPages > 1) {
                             const remainingPages = await Promise.all(
                                 Array.from(
@@ -1275,9 +1037,27 @@ function LiveWorkspaceOverview({ role, session }) {
                     } else {
                         errors.push("Low-stock information");
                     }
+
+                    if (results[2].status === "fulfilled") {
+                        const adjustmentResult =
+                            results[2].value?.data ||
+                            results[2].value;
+
+                        const adjustments = getArray(
+                            adjustmentResult,
+                            "adjustments"
+                        );
+
+                        updates.pendingAdjustmentsCount =
+                            Number(
+                                adjustmentResult?.pagination?.total ??
+                                adjustmentResult?.total
+                            ) || adjustments.length;
+                    } else {
+                        errors.push("Pending stock adjustments");
+                    }
                 }
 
-                // DELIVERY STAFF: assigned transport tasks.
                 if (role === "Delivery Staff") {
                     const firstResponse = await API.get("/transport", {
                         params: {
@@ -1299,7 +1079,6 @@ function LiveWorkspaceOverview({ role, session }) {
 
                     const totalPages = Math.max(
                         1,
-                        Number(firstPage?.pagination?.pages) ||
                         Math.ceil(totalTasks / 50)
                     );
 
@@ -1349,9 +1128,11 @@ function LiveWorkspaceOverview({ role, session }) {
         };
 
         if (
-            ["Technician", "Inventory Officer", "Delivery Staff"].includes(
-                role
-            )
+            [
+                "Technician",
+                "Inventory Officer",
+                "Delivery Staff",
+            ].includes(role)
         ) {
             loadOverview();
         }
@@ -1359,12 +1140,19 @@ function LiveWorkspaceOverview({ role, session }) {
         return () => {
             cancelled = true;
         };
-    }, [role, appointmentApi, inventoryApi]);
+    }, [
+        role,
+        appointmentApi,
+        inventoryApi,
+        session?.user?._id,
+    ]);
 
     if (
-        !["Technician", "Inventory Officer", "Delivery Staff"].includes(
-            role
-        )
+        ![
+            "Technician",
+            "Inventory Officer",
+            "Delivery Staff",
+        ].includes(role)
     ) {
         return null;
     }
@@ -1381,6 +1169,12 @@ function LiveWorkspaceOverview({ role, session }) {
             "rejected",
             "closed",
         ].includes(status);
+    });
+
+    const completedCases = data.cases.filter((item) => {
+        const status = String(item.status || "").toLowerCase();
+
+        return ["completed", "delivered"].includes(status);
     });
 
     const upcomingAppointments = data.appointments
@@ -1403,23 +1197,19 @@ function LiveWorkspaceOverview({ role, session }) {
                 new Date(getAppointmentDate(b))
         );
 
-    const pendingDeliveries = data.deliveryTasks.filter(
-        (task) =>
-            String(task.status || "").toLowerCase() === "pending"
-    );
+    const availableSlots = data.availableSlots.filter((slot) => {
+        const date =
+            slot?.startAt ||
+            slot?.startTime ||
+            slot?.date ||
+            null;
 
-    const upcomingDeliveries = pendingDeliveries
-        .filter((task) => {
-            const date = getTransportDate(task);
-
-            return date && new Date(date).getTime() >= now;
-        })
-        .sort((a, b) => {
-            const dateA = getTransportDate(a);
-            const dateB = getTransportDate(b);
-
-            return new Date(dateA) - new Date(dateB);
-        });
+        return (
+            date &&
+            new Date(date).getTime() >= now &&
+            Number(slot?.remainingCapacity ?? slot?.remaining ?? 1) > 0
+        );
+    });
 
     const inventoryAlerts = [...data.lowStockParts]
         .sort(
@@ -1428,6 +1218,21 @@ function LiveWorkspaceOverview({ role, session }) {
                 Number(b.availableQuantity || 0)
         )
         .slice(0, 4);
+
+    const pendingDeliveries = data.deliveryTasks.filter(
+        (task) =>
+            String(task.status || "").toLowerCase() === "pending"
+    );
+
+    const completedDeliveries = data.deliveryTasks.filter(
+        (task) =>
+            String(task.status || "").toLowerCase() === "completed"
+    );
+
+    const cancelledDeliveries = data.deliveryTasks.filter(
+        (task) =>
+            String(task.status || "").toLowerCase() === "cancelled"
+    );
 
     return (
         <section className="role-dashboard-live-overview">
@@ -1468,6 +1273,18 @@ function LiveWorkspaceOverview({ role, session }) {
                             />
 
                             <LiveStatCard
+                                title="Completed Repairs"
+                                value={
+                                    data.loading
+                                        ? "—"
+                                        : completedCases.length
+                                }
+                                description="Successfully completed repair cases"
+                                icon="repairInspection"
+                                path="/repairs/intake"
+                            />
+
+                            <LiveStatCard
                                 title="Upcoming Appointments"
                                 value={
                                     data.loading
@@ -1475,6 +1292,18 @@ function LiveWorkspaceOverview({ role, session }) {
                                         : upcomingAppointments.length
                                 }
                                 description="Confirmed future appointments"
+                                icon="appointmentManagement"
+                                path="/appointments"
+                            />
+
+                            <LiveStatCard
+                                title="Available Appointment Slots"
+                                value={
+                                    data.loading
+                                        ? "—"
+                                        : availableSlots.length
+                                }
+                                description="Future slots with available capacity"
                                 icon="appointmentManagement"
                                 path="/appointments"
                             />
@@ -1496,6 +1325,7 @@ function LiveWorkspaceOverview({ role, session }) {
                             </Link>
                         </div>
 
+                        
                         {data.loading ? (
                             <p className="customer-dashboard-empty">
                                 Loading appointments...
@@ -1505,33 +1335,60 @@ function LiveWorkspaceOverview({ role, session }) {
                                 No upcoming appointments.
                             </p>
                         ) : (
-                            upcomingAppointments.slice(0, 4).map(
-                                (appointment) => (
-                                    <div
-                                        className="customer-upcoming-item"
-                                        key={appointment._id}
-                                    >
-                                        <strong>
-                                            {appointment.serviceType?.name ||
-                                                appointment.service?.name ||
-                                                appointment.serviceName ||
-                                                "Repair service"}
-                                        </strong>
+                            <div className="customer-repairs-table-wrap">
+                                <table className="customer-repairs-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Appointment Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
 
-                                        <p>
-                                            {formatDateTime(
-                                                getAppointmentDate(
-                                                    appointment
-                                                )
-                                            )}
-                                        </p>
+                                    <tbody>
+                                        {upcomingAppointments.slice(0, 5).map(
+                                            (appointment) => (
+                                                <tr key={appointment._id}>
+                                                    <td>
+                                                        <strong className="repair-case-number">
+                                                            {appointment.serviceType?.name ||
+                                                                appointment.service?.name ||
+                                                                appointment.serviceName ||
+                                                                "Repair service"}
+                                                        </strong>
+                                                    </td>
 
-                                        <small>
-                                            {appointment.status || "BOOKED"}
-                                        </small>
-                                    </div>
-                                )
-                            )
+                                                    <td className="repair-date-cell">
+                                                        {formatDateTime(
+                                                            getAppointmentDate(appointment)
+                                                        )}
+                                                    </td>
+
+                                                    <td>
+                                                        <span
+                                                            className={getStatusClass(
+                                                                appointment.status
+                                                            )}
+                                                        >
+                                                            {appointment.status || "BOOKED"}
+                                                        </span>
+                                                    </td>
+
+                                                    <td>
+                                                        <Link
+                                                            to="/appointments"
+                                                            className="customer-text-action"
+                                                        >
+                                                            Manage
+                                                        </Link>
+                                                    </td>
+                                                </tr>
+                                            )
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
                         )}
                     </>
                 )}
@@ -1572,6 +1429,18 @@ function LiveWorkspaceOverview({ role, session }) {
                                 }
                                 description="Parts with no available quantity"
                                 icon="inventory"
+                                path="/inventory"
+                            />
+
+                            <LiveStatCard
+                                title="Pending Stock Adjustments"
+                                value={
+                                    data.loading
+                                        ? "—"
+                                        : data.pendingAdjustmentsCount
+                                }
+                                description="Adjustments awaiting review"
+                                icon="stockMonitoring"
                                 path="/inventory"
                             />
                         </div>
@@ -1632,25 +1501,49 @@ function LiveWorkspaceOverview({ role, session }) {
                     <>
                         <div className="customer-stats-grid">
                             <LiveStatCard
-                                title="Pending Delivery Tasks"
+                                title="Total Assigned Tasks"
+                                value={
+                                    data.loading
+                                        ? "—"
+                                        : data.totalDeliveryTasks
+                                }
+                                description="Tasks assigned to your account"
+                                icon="deliveryQueue"
+                                path="/device-transport"
+                            />
+
+                            <LiveStatCard
+                                title="Pending Tasks"
                                 value={
                                     data.loading
                                         ? "—"
                                         : pendingDeliveries.length
                                 }
                                 description="Tasks awaiting completion"
+                                icon="dispatchTracking"
+                                path="/device-transport"
+                            />
+
+                            <LiveStatCard
+                                title="Completed Tasks"
+                                value={
+                                    data.loading
+                                        ? "—"
+                                        : completedDeliveries.length
+                                }
+                                description="Successfully completed tasks"
                                 icon="deliveryQueue"
                                 path="/device-transport"
                             />
 
                             <LiveStatCard
-                                title="Upcoming Deliveries"
+                                title="Cancelled Tasks"
                                 value={
                                     data.loading
                                         ? "—"
-                                        : upcomingDeliveries.length
+                                        : cancelledDeliveries.length
                                 }
-                                description="Pending tasks with a future schedule"
+                                description="Tasks cancelled by management"
                                 icon="dispatchTracking"
                                 path="/device-transport"
                             />
@@ -1658,9 +1551,9 @@ function LiveWorkspaceOverview({ role, session }) {
 
                         <div className="customer-panel-heading">
                             <div>
-                                <h2>Upcoming Delivery Tasks</h2>
+                                <h2>Pending Delivery Tasks</h2>
                                 <p>
-                                    Your pending delivery and pickup work.
+                                    Your assigned pickup, delivery, and collection work.
                                 </p>
                             </div>
 
@@ -1681,30 +1574,28 @@ function LiveWorkspaceOverview({ role, session }) {
                                 No pending delivery tasks.
                             </p>
                         ) : (
-                            (upcomingDeliveries.length > 0
-                                ? upcomingDeliveries
-                                : pendingDeliveries
-                            )
+                            pendingDeliveries
                                 .slice(0, 4)
                                 .map((task, index) => (
                                     <div
                                         className="customer-upcoming-item"
-                                        key={task._id || task.taskNumber || index}
+                                        key={task._id || index}
                                     >
                                         <strong>
                                             {getTransportTaskName(task, index)}
                                         </strong>
 
                                         <p>
-                                            {getTransportDate(task)
-                                                ? formatDateTime(
-                                                      getTransportDate(task)
-                                                  )
-                                                : "Schedule not available"}
+                                            {task.deviceLabel ||
+                                                task.type ||
+                                                "Device transport"}
                                         </p>
 
                                         <small>
                                             {task.status || "Pending"}
+                                            {task.createdAt
+                                                ? ` · Created ${formatDateTime(task.createdAt)}`
+                                                : ""}
                                         </small>
                                     </div>
                                 ))
@@ -1796,38 +1687,6 @@ function RoleDashboard({ role, session }) {
                     session={session}
                 />
             )}
-
-            <section className="role-dashboard-workspaces">
-                {config.groups.map((group) => (
-                    <section
-                        className="customer-panel quick-actions-panel role-dashboard-group"
-                        key={group.title}
-                    >
-                        <div className="customer-panel-heading">
-                            <div>
-                                <h2>{group.title}</h2>
-                                <p>{group.description}</p>
-                            </div>
-                        </div>
-
-                        <div className="customer-quick-links">
-                            {group.links.map((link) => (
-                                <Link
-                                    to={link.path}
-                                    key={`${group.title}-${link.path}`}
-                                >
-                                    <DashboardIcon
-                                        name={getRoleActionIcon(link.path)}
-                                        className="role-dashboard-quick-icon"
-                                    />
-
-                                    {link.label}
-                                </Link>
-                            ))}
-                        </div>
-                    </section>
-                ))}
-            </section>
         </div>
     );
 }

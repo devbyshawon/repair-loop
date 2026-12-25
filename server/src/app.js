@@ -128,7 +128,7 @@ app.use("/api/appointments", appointmentRoutes);
 app.use("/api/complaints", complaintRoutes);
 
 // F15: Device Pickup, Delivery and Collection
-app.use("/api/transport", transportRoutes);
+app.use("/api/transport", transportRoutes());
 
 // F16: Repair Warranty Claims and Follow-Up Resolution
 app.use("/api/warranty-claims", createWarrantyRouter());

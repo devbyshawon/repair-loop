@@ -269,14 +269,14 @@ export default function SupplierClaimActionDialog({
     };
 
     const renderAlert = (message, type = "info") => (
-        <div className={`repair-alert f4-alert-${type}`} role="status">
+        <div className={`warranty-alert warranty-alert-${type === "warning" ? "info" : type}`} role="status">
             {message}
         </div>
     );
 
     return (
         <div
-            className="repair-modal-backdrop"
+            className="warranty-action-backdrop"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget && !saving) {
                     onClose();
@@ -284,14 +284,14 @@ export default function SupplierClaimActionDialog({
             }}
         >
             <section
-                className="repair-modal f4-editor-modal"
+                className="warranty-action-dialog"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="supplier-claim-action-title"
             >
-                <header className="repair-modal-header">
+                <header className="warranty-modal-header">
                     <div>
-                        <p className="repair-eyebrow">Supplier Claims</p>
+                        <p className="warranty-modal-eyebrow">Supplier Claims</p>
                         <h2 id="supplier-claim-action-title">
                             {actionTitles[action] || "Supplier Claim Action"}
                         </h2>
@@ -299,7 +299,7 @@ export default function SupplierClaimActionDialog({
 
                     <button
                         type="button"
-                        className="repair-modal-close"
+                        className="warranty-modal-close"
                         onClick={onClose}
                         disabled={saving}
                         aria-label="Close dialog"
@@ -308,8 +308,8 @@ export default function SupplierClaimActionDialog({
                     </button>
                 </header>
 
-                <form onSubmit={handleSubmit}>
-                    <div className="repair-modal-content">
+                <form className="warranty-modal-form" onSubmit={handleSubmit}>
+                    <div className="warranty-modal-section">
                         {error && renderAlert(error, "error")}
 
                         {locked &&
@@ -319,14 +319,14 @@ export default function SupplierClaimActionDialog({
                             )}
 
                         {loading ? (
-                            <div className="intake-loading">
+                            <div className="warranty-loading">
                                 Loading claim information...
                             </div>
                         ) : (
                             <>
                                 {claim && (
-                                    <div className="f4-selected-device">
-                                        <span className="repair-eyebrow">
+                                    <div className="warranty-information-box">
+                                        <span className="warranty-modal-eyebrow">
                                             Claim reference
                                         </span>
                                         <strong>{claim.claimNumber}</strong>
@@ -353,24 +353,24 @@ export default function SupplierClaimActionDialog({
                                     )}
 
                                 {action === "decision" && (
-                                    <section className="intake-assessment-card">
-                                        <h3 className="intake-section-heading">
+                                    <section className="warranty-request-form">
+                                        <h3>
                                             Supplier response and decision
                                         </h3>
 
                                         {claim?.supplierResponse && (
-                                            <div className="f4-device-information">
+                                            <div className="warranty-information-box">
                                                 <strong>
                                                     Latest supplier response
                                                 </strong>
-                                                <p className="preserve-whitespace">
+                                                <p className="warranty-pre-wrap">
                                                     {claim.supplierResponse}
                                                 </p>
                                             </div>
                                         )}
 
-                                        <div className="repair-form-grid">
-                                            <label className="repair-field">
+                                        <div className="warranty-form-grid">
+                                            <label className="warranty-field">
                                                 <span>Decision</span>
                                                 <select
                                                     value={decision}
@@ -390,7 +390,7 @@ export default function SupplierClaimActionDialog({
 
                                             {decision === "APPROVED" && (
                                                 <>
-                                                    <label className="repair-field">
+                                                    <label className="warranty-field">
                                                         <span>
                                                             Approved resolution
                                                         </span>
@@ -412,8 +412,8 @@ export default function SupplierClaimActionDialog({
                                                         </select>
                                                     </label>
 
-                                                    <label className="repair-field f4-field-full">
-                                                        <span className="repair-checkbox-row">
+                                                    <label className="warranty-field warranty-field-full">
+                                                        <span className="warranty-checkbox">
                                                             <input
                                                                 type="checkbox"
                                                                 checked={returnRequired}
@@ -463,13 +463,13 @@ export default function SupplierClaimActionDialog({
                                     )}
 
                                 {isSettlement && (
-                                    <section className="intake-assessment-card">
-                                        <h3 className="intake-section-heading">
+                                    <section className="warranty-request-form">
+                                        <h3>
                                             Settlement information
                                         </h3>
 
-                                        <div className="repair-form-grid">
-                                            <label className="repair-field">
+                                        <div className="warranty-form-grid">
+                                            <label className="warranty-field">
                                                 <span>Quantity</span>
                                                 <input
                                                     required
@@ -488,7 +488,7 @@ export default function SupplierClaimActionDialog({
                                                 </small>
                                             </label>
 
-                                            <label className="repair-field">
+                                            <label className="warranty-field">
                                                 <span>
                                                     Return, delivery or credit reference
                                                 </span>
@@ -506,7 +506,7 @@ export default function SupplierClaimActionDialog({
                                                 />
                                             </label>
 
-                                            <label className="repair-field f4-field-full">
+                                            <label className="warranty-field warranty-field-full">
                                                 <span>Occurred at</span>
                                                 <input
                                                     required
@@ -523,7 +523,7 @@ export default function SupplierClaimActionDialog({
                                             </label>
 
                                             {action === "credit" && (
-                                                <label className="repair-field f4-field-full">
+                                                <label className="warranty-field warranty-field-full">
                                                     <span>
                                                         Total credit amount (BDT)
                                                     </span>
@@ -554,14 +554,14 @@ export default function SupplierClaimActionDialog({
                                     </section>
                                 )}
 
-                                <section className="intake-assessment-card">
-                                    <h3 className="intake-section-heading">
+                                <section className="warranty-request-form">
+                                    <h3>
                                         {action === "response"
                                             ? "Supplier response"
                                             : "Notes and reason"}
                                     </h3>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>
                                             {action === "response"
                                                 ? "Supplier response"
@@ -583,10 +583,10 @@ export default function SupplierClaimActionDialog({
                         )}
                     </div>
 
-                    <footer className="repair-modal-footer">
+                    <footer className="warranty-modal-actions">
                         <button
                             type="button"
-                            className="repair-secondary-btn"
+                            className="warranty-secondary-button"
                             onClick={onClose}
                             disabled={saving}
                         >
@@ -595,7 +595,7 @@ export default function SupplierClaimActionDialog({
 
                         <button
                             type="submit"
-                            className="repair-primary-btn"
+                            className="warranty-primary-action"
                             disabled={loading || disabled || !valid}
                         >
                             {saving ? "Saving..." : "Save"}

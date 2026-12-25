@@ -193,7 +193,7 @@ export default function CreateSupplierClaimDialog({
 
     return (
         <div
-            className="repair-modal-backdrop"
+            className="warranty-modal-backdrop"
             role="presentation"
             onMouseDown={(event) => {
                 if (
@@ -205,14 +205,14 @@ export default function CreateSupplierClaimDialog({
             }}
         >
             <section
-                className="repair-modal f4-editor-modal"
+                className="warranty-modal"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="f11-create-claim-title"
             >
-                <header className="repair-modal-header">
+                <header className="warranty-modal-header">
                     <div>
-                        <p className="repair-eyebrow">
+                        <p className="warranty-modal-eyebrow">
                             SUPPLIER MANAGEMENT
                         </p>
 
@@ -228,7 +228,7 @@ export default function CreateSupplierClaimDialog({
 
                     <button
                         type="button"
-                        className="repair-modal-close"
+                        className="warranty-modal-close"
                         aria-label="Close dialog"
                         disabled={saving}
                         onClick={onClose}
@@ -237,9 +237,9 @@ export default function CreateSupplierClaimDialog({
                     </button>
                 </header>
 
-                <form onSubmit={handleSubmit}>
-                    <div className="repair-modal-content">
-                        <div className="repair-alert f4-alert-info">
+                <form className="warranty-modal-form" onSubmit={handleSubmit}>
+                    <div className="warranty-modal-body">
+                        <div className="warranty-alert warranty-alert-info">
                             This records a demonstration claim linked
                             to a purchase receipt. Supplier responses
                             are entered manually.
@@ -247,7 +247,7 @@ export default function CreateSupplierClaimDialog({
 
                         {error && (
                             <div
-                                className="repair-alert f4-alert-error"
+                                className="warranty-alert warranty-alert-error"
                                 role="alert"
                             >
                                 {error}
@@ -255,31 +255,27 @@ export default function CreateSupplierClaimDialog({
                         )}
 
                         {locked && (
-                            <div className="repair-alert f4-alert-warning">
+                            <div className="warranty-alert warranty-alert-info">
                                 Close this form and refresh the claims
                                 list before trying again. Check whether
                                 the claim was already recorded.
                             </div>
                         )}
 
-                        <section>
-                            <div className="intake-section-heading">
-                                <div>
-                                    <h2>Purchase Information</h2>
-                                    <p>
+                        <section className="warranty-detail-section">
+                            <h3>Purchase Information</h3>
+<p className="warranty-form-note">
                                         Select an approved purchase order
                                         and its corresponding receipt.
                                     </p>
-                                </div>
-                            </div>
 
                             {loadingOrders ? (
-                                <div className="intake-loading">
+                                <div className="warranty-loading">
                                     <p>Loading purchase orders...</p>
                                 </div>
                             ) : (
-                                <div className="repair-form-grid">
-                                    <label className="repair-field f4-field-full">
+                                <div className="warranty-form-grid">
+                                    <label className="warranty-field warranty-field-full">
                                         <span>Purchase order *</span>
 
                                         <select
@@ -310,7 +306,7 @@ export default function CreateSupplierClaimDialog({
                             )}
 
                             {!loadingOrders && orders.length === 0 && (
-                                <div className="repair-alert f4-alert-warning">
+                                <div className="warranty-alert warranty-alert-info">
                                     No approved and sent purchase orders
                                     are available. Record a purchase
                                     delivery first.
@@ -318,12 +314,12 @@ export default function CreateSupplierClaimDialog({
                             )}
 
                             {selectedOrder && (
-                                <div className="f4-selected-device">
+                                <div className="warranty-information-box">
                                     <h3>
                                         {selectedOrder.part?.name}
                                     </h3>
 
-                                    <div className="f4-device-information">
+                                    <div className="warranty-detail-grid">
                                         <div>
                                             <span>Supplier</span>
                                             <strong>
@@ -350,24 +346,20 @@ export default function CreateSupplierClaimDialog({
                         </section>
 
                         {loadingReceipts && (
-                            <div className="intake-loading">
+                            <div className="warranty-loading">
                                 <p>Loading purchase receipts...</p>
                             </div>
                         )}
 
                         {orderId && !loadingReceipts && (
-                            <section>
-                                <div className="intake-section-heading">
-                                    <div>
-                                        <h2>Purchase Receipt</h2>
-                                        <p>
+                            <section className="warranty-detail-section">
+                                <h3>Purchase Receipt</h3>
+<p className="warranty-form-note">
                                             Choose a receipt with remaining
                                             claimable quantities.
                                         </p>
-                                    </div>
-                                </div>
 
-                                <label className="repair-field">
+                                <label className="warranty-field">
                                     <span>Select receipt *</span>
 
                                     <select
@@ -402,26 +394,22 @@ export default function CreateSupplierClaimDialog({
                         {orderId &&
                             !loadingReceipts &&
                             receipts.length === 0 && (
-                                <div className="repair-alert f4-alert-warning">
+                                <div className="warranty-alert warranty-alert-info">
                                     No receipts with remaining claimable
                                     quantities were found for this order.
                                 </div>
                             )}
 
                         {selectedReceipt && (
-                            <section>
-                                <div className="intake-section-heading">
-                                    <div>
-                                        <h2>Defective-Part Information</h2>
-                                        <p>
+                            <section className="warranty-detail-section">
+                                <h3>Defective-Part Information</h3>
+<p className="warranty-form-note">
                                             Specify the defect origin and
                                             the quantity being claimed.
                                         </p>
-                                    </div>
-                                </div>
 
-                                <div className="repair-form-grid">
-                                    <label className="repair-field f4-field-full">
+                                <div className="warranty-form-grid">
+                                    <label className="warranty-field warranty-field-full">
                                         <span>Defective-part origin *</span>
 
                                         <select
@@ -452,13 +440,13 @@ export default function CreateSupplierClaimDialog({
                                         </select>
                                     </label>
 
-                                    <div className="repair-alert f4-alert-info f4-field-full">
+                                    <div className="warranty-alert warranty-alert-info warranty-field-full">
                                         {origin === "ACCEPTED_STOCK"
                                             ? "Creating this claim removes the quantity from usable stock. Do not separately record damage for the same items."
                                             : "These items never entered usable stock. Creating this claim will not subtract stock again."}
                                     </div>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>Claim quantity *</span>
 
                                         <input
@@ -483,19 +471,15 @@ export default function CreateSupplierClaimDialog({
                             </section>
                         )}
 
-                        <section>
-                            <div className="intake-section-heading">
-                                <div>
-                                    <h2>Claim Description and Evidence</h2>
-                                    <p>
+                        <section className="warranty-detail-section">
+                            <h3>Claim Description and Evidence</h3>
+<p className="warranty-form-note">
                                         Provide the inspection findings and
                                         requested supplier resolution.
                                     </p>
-                                </div>
-                            </div>
 
-                            <div className="repair-form-grid">
-                                <label className="repair-field f4-field-full">
+                            <div className="warranty-form-grid">
+                                <label className="warranty-field warranty-field-full">
                                     <span>Defect description *</span>
 
                                     <textarea
@@ -516,7 +500,7 @@ export default function CreateSupplierClaimDialog({
                                     </small>
                                 </label>
 
-                                <label className="repair-field f4-field-full">
+                                <label className="warranty-field warranty-field-full">
                                     <span>Supporting evidence notes *</span>
 
                                     <textarea
@@ -537,7 +521,7 @@ export default function CreateSupplierClaimDialog({
                                     </small>
                                 </label>
 
-                                <label className="repair-field">
+                                <label className="warranty-field">
                                     <span>Requested resolution *</span>
 
                                     <select
@@ -563,10 +547,10 @@ export default function CreateSupplierClaimDialog({
                         </section>
                     </div>
 
-                    <footer className="repair-modal-footer">
+                    <footer className="warranty-modal-footer">
                         <button
                             type="button"
-                            className="repair-secondary-btn"
+                            className="warranty-secondary-button"
                             disabled={saving}
                             onClick={onClose}
                         >
@@ -575,7 +559,7 @@ export default function CreateSupplierClaimDialog({
 
                         <button
                             type="submit"
-                            className="repair-primary-btn"
+                            className="warranty-primary-action"
                             disabled={
                                 !valid ||
                                 disabled ||

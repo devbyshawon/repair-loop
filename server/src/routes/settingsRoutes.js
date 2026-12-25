@@ -1,14 +1,9 @@
-
 const express = require("express");
 const router = express.Router();
 
 const authenticateUser = require("../middleware/authMiddleware");
-
-const {
-    getMySettings,
-    updateMyProfile,
-    changeMyPassword,
-} = require("../controllers/settingsController");
+const { getMySettings, updateMyProfile, 
+    changeMyPassword } = require("../controllers/settingsController");
 
 router.get("/", authenticateUser, getMySettings);
 router.patch("/profile", authenticateUser, updateMyProfile);

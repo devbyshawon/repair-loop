@@ -1,10 +1,8 @@
 const bcrypt = require("bcryptjs");
-const User = require("../models/User");
-
-const generateVerificationToken = require("../utils/generateVerificationToken");
-const { sendVerificationEmail, } = require("../services/authEmailService");
-
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+const generateSecureToken = require("../utils/generateSecureToken");
+const { sendVerificationEmail } = require("../services/authEmailService");
 const verifyGoogleAuthorizationCode = require("../utils/googleAuth");
 
 const isValidEmail = (email) => {
@@ -19,7 +17,7 @@ const isValidPhone = (phone) => {
 
 const registerCustomer = async (req, res, next) => {
     try {
-        const { fullName, email, phone, password, confirmPassword, acceptedTerms, } = req.body;
+        const { fullName, email, phone, password, confirmPassword, acceptedTerms } = req.body;
         if (!fullName || !email || !phone || !password || !confirmPassword ||
             acceptedTerms === undefined) {
             return res.status(400).json({
@@ -102,7 +100,7 @@ const registerCustomer = async (req, res, next) => {
             });
         }
 
-        const existingUser = await User.findOne({ email: normalizedEmail, });
+        const existingUser = await User.findOne({ email: normalizedEmail });
         if (existingUser) {
             if (!existingUser.isEmailVerified) {
                 return res.status(409).json({
@@ -121,7 +119,7 @@ const registerCustomer = async (req, res, next) => {
         const saltRounds = 12;
         const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-        const { verificationToken, hashedToken, } = generateVerificationToken();
+        const { rawToken, hashedToken } = generateSecureToken();
         const expiryHours = Number(process.env.EMAIL_VERIFICATION_EXPIRY_HOURS) || 24;
 
         const emailVerificationExpires = new Date(
@@ -153,7 +151,7 @@ const registerCustomer = async (req, res, next) => {
             await sendVerificationEmail(
                 normalizedEmail,
                 normalizedName,
-                verificationToken,
+                rawToken,
                 expiryHours
             );
         } catch (emailError) {
@@ -197,7 +195,7 @@ const registerCustomer = async (req, res, next) => {
         if (error.code === 11000) {
             return res.status(409).json({
                 success: false,
-                message: "An account with this email already exists.",
+                message: "Internal Server Error.",
             });
         }
 
@@ -234,7 +232,6 @@ const registerWithGoogle = async (req, res, next) => {
         }
 
         const payload = await verifyGoogleAuthorizationCode(code);
-
         if (!payload) {
             return res.status(401).json({
                 success: false,
@@ -323,6 +320,14 @@ const registerWithGoogle = async (req, res, next) => {
             },
         });
     } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message:
+                    "An account with this email or Google account already exists. Please sign in.",
+            });
+        }
+
         console.error("Google registration error:", error);
 
         return next(error);
@@ -443,7 +448,7 @@ const loginWithGoogle = async (req, res, next) => {
             });
         }
 
-        const user = await User.findOne({ googleId: payload.sub, });
+        const user = await User.findOne({ googleId: payload.sub });
         if (!user) {
             return res.status(404).json({
                 success: false,

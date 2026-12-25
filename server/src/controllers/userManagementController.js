@@ -1,9 +1,7 @@
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
-
 const User = require("../models/User");
 const generateSecureToken = require("../utils/generateSecureToken");
-
 const { sendEmployeeInvitationEmail, } = require("../services/authEmailService");
 
 const ALLOWED_EMPLOYEE_ROLES = ["Manager", "Technician", "Inventory Officer", "Delivery Staff"];

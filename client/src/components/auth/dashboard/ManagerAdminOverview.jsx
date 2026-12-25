@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-
 import API from "../../../services/authService";
-import { getSession } from "../../../utils/authSession";
-import { formatBDT, formatInvoiceDate } from "../../../services/invoicingService";
+import { formatBDT } from "../../../services/invoicingService";
 import SidebarIcon from "./SidebarIcon";
 
 const EMPLOYEE_ROLES = {
@@ -13,7 +11,7 @@ const EMPLOYEE_ROLES = {
 
 const readArray = (response, key) => {
     const payload = response?.data ?? response;
-
+    
     if (Array.isArray(payload)) return payload;
     if (Array.isArray(payload?.[key])) return payload[key];
     if (Array.isArray(payload?.data)) return payload.data;

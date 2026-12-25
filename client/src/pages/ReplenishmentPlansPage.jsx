@@ -1,38 +1,58 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import {
-    Alert,
-    Box,
-    Button,
-    CircularProgress,
-    MenuItem,
-    Pagination,
-    Paper,
-    Stack,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    TextField,
-    Typography,
-} from "@mui/material";
 
 import CreateReplenishmentPlanDialog from "../components/CreateReplenishmentPlanDialog";
 import ReplenishmentPlanDetailsDialog from "../components/ReplenishmentPlanDetailsDialog";
 
-import {
-    createReplenishmentService,
-} from "../services/replenishmentService";
-
+import { createReplenishmentService } from "../services/replenishmentService";
 import { getSession } from "../utils/authSession";
 
-import {
-    formatReplenishmentDate,
-    replenishmentButtonStyle,
-    replenishmentError,
-} from "../utils/replenishmentUtils";
+import { formatReplenishmentDate, replenishmentError } from "../utils/replenishmentUtils";
+
+import "../styles/replenishment.css";
+
+const STATUS_OPTIONS = [
+    { value: "", label: "All statuses" },
+    { value: "PENDING", label: "Pending" },
+    { value: "APPROVED", label: "Approved" },
+    { value: "REJECTED", label: "Rejected" },
+];
+
+function StatusBadge({ status }) {
+    const normalized = String(status || "").toUpperCase();
+
+    return (
+        <span className={`replenishment-status replenishment-status-${normalized.toLowerCase()}`}>
+            {normalized || "UNKNOWN"}
+        </span>
+    );
+}
+
+function AlertMessage({ type = "info", children, onClose }) {
+    return (
+        <div className={`replenishment-alert replenishment-alert-${type}`} role="status">
+            <span>{children}</span>
+            {onClose && (
+                <button
+                    type="button"
+                    className="replenishment-alert-dismiss"
+                    aria-label="Dismiss message"
+                    onClick={onClose}
+                >
+                    ×
+                </button>
+            )}
+        </div>
+    );
+}
+
+function LoadingIndicator() {
+    return (
+        <div className="replenishment-loading" aria-label="Loading">
+            <span className="replenishment-spinner" />
+            <span>Loading replenishment records…</span>
+        </div>
+    );
+}
 
 export default function ReplenishmentPlansPage() {
     const [session] = useState(() => getSession());
@@ -66,10 +86,7 @@ export default function ReplenishmentPlansPage() {
             .then(([staffSession, plans]) => {
                 if (!active) return;
 
-                setContext({
-                    session: staffSession,
-                    plans,
-                });
+                setContext({ session: staffSession, plans });
                 setError("");
             })
             .catch((requestError) => {
@@ -102,229 +119,207 @@ export default function ReplenishmentPlansPage() {
 
     const plans = context?.plans?.data || [];
     const pagination = context?.plans?.pagination;
-    const staff = context?.session?.user;
 
     const canPrepare =
-        context?.session?.permissions?.canPreparePlans === true;
+        context?.session?.permissions?.canCreatePlans === true;
 
     return (
-        <Box
-            sx={{
-                minHeight: "100vh",
-                bgcolor: "#FFF8F0",
-                color: "#45142A",
-                py: 4,
-                px: { xs: 2, md: 4 },
-            }}
-        >
-            <Stack
-                spacing={3}
-                sx={{ maxWidth: 1400, mx: "auto" }}
-            >
-                <Stack spacing={1}>
-                    <Typography variant="h4" component="h1">
-                        Stock Replenishment Planning
-                    </Typography>
+        <main className="replenishment-page">
+            <div className="replenishment-page-inner">
+                <header className="replenishment-page-header">
+                    <div className="replenishment-page-heading">
+                        <h1>Stock Replenishment Planning</h1>
+                        <p>
+                            Review stock and repair usage, prepare restocking
+                            plans, and track their approval and purchase orders.
+                        </p>
+                    </div>
 
-                    <Typography>
-                        Review stock and repair usage, prepare restocking
-                        plans, and track their approval and purchase orders.
-                    </Typography>
-
-                    {staff && (
-                        <Typography variant="body2">
-                            Signed in as {staff.fullName}
-                            {" | "}
-                            {staff.role}
-                        </Typography>
+                    {canPrepare && (
+                        <button
+                            type="button"
+                            className="replenishment-primary-btn"
+                            disabled={loading}
+                            onClick={() => setCreating(true)}
+                        >
+                            Create Restocking Plan
+                        </button>
                     )}
-                </Stack>
+                </header>
 
-                <Stack
-                    direction="row"
-                    spacing={1}
-                    sx={{ flexWrap: "wrap", rowGap: 1 }}
-                >
-                    <Button component={Link} to="/dashboard">
-                        Dashboard
-                    </Button>
-                    <Button component={Link} to="/inventory">
-                        Inventory
-                    </Button>
-                    <Button component={Link} to="/purchase-orders">
-                        Purchase Orders
-                    </Button>
-                    <Button component={Link} to="/supplier-claims">
-                        Supplier Claims
-                    </Button>
-                </Stack>
-
-                <Alert severity="info">
-                    Plans do not change stock or place orders.
-                    Approved plans can be used to prepare purchase
-                    orders, which follow the existing F6 approval
-                    and delivery process.
-                </Alert>
+                <AlertMessage type="info">
+                    Plans do not change stock or place orders. Approved plans
+                    can be used to prepare purchase orders, which follow the
+                    existing F6 approval and delivery process.
+                </AlertMessage>
 
                 {message && (
-                    <Alert
-                        severity="success"
-                        onClose={() => setMessage("")}
-                    >
+                    <AlertMessage type="success" onClose={() => setMessage("")}>
                         {message}
-                    </Alert>
+                    </AlertMessage>
                 )}
 
-                {error && <Alert severity="error">{error}</Alert>}
+                {error && <AlertMessage type="error">{error}</AlertMessage>}
 
-                <Paper sx={{ p: 2 }}>
-                    <Stack
-                        direction={{ xs: "column", sm: "row" }}
-                        spacing={2}
-                    >
-                        <TextField
-                            select
-                            label="Plan status"
-                            value={status}
-                            disabled={loading}
-                            sx={{ minWidth: 220 }}
-                            onChange={(event) => {
-                                setStatus(event.target.value);
-                                setPage(1);
-                                setLoading(true);
-                            }}
-                        >
-                            <MenuItem value="">All statuses</MenuItem>
-                            <MenuItem value="PENDING">Pending</MenuItem>
-                            <MenuItem value="APPROVED">Approved</MenuItem>
-                            <MenuItem value="REJECTED">Rejected</MenuItem>
-                        </TextField>
+                <section className="replenishment-panel">
+                    <div className="replenishment-panel-heading">
+                        <div>
+                            <h2>Replenishment Plans</h2>
+                            <p>Review and track prepared restocking plans.</p>
+                        </div>
 
-                        <Button disabled={loading} onClick={refresh}>
-                            Refresh
-                        </Button>
-
-                        {canPrepare && (
-                            <Button
-                                variant="contained"
-                                sx={replenishmentButtonStyle}
-                                disabled={loading}
-                                onClick={() => setCreating(true)}
-                            >
-                                Create Restocking Plan
-                            </Button>
+                        {pagination && !loading && (
+                            <span className="replenishment-total-count">
+                                {pagination.total} Total Plans
+                            </span>
                         )}
-                    </Stack>
-                </Paper>
+                    </div>
 
-                {loading ? (
-                    <CircularProgress size={28} />
-                ) : context ? (
-                    <>
-                        <Typography>
-                            {pagination.total} matching plans.
-                            Times shown in Bangladesh time.
-                        </Typography>
-
-                        <TableContainer component={Paper}>
-                            <Table sx={{ minWidth: 850 }}>
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell>Plan / Date</TableCell>
-                                        <TableCell>Title / Parts</TableCell>
-                                        <TableCell>Created By</TableCell>
-                                        <TableCell>Status</TableCell>
-                                        <TableCell>Actions</TableCell>
-                                    </TableRow>
-                                </TableHead>
-
-                                <TableBody>
-                                    {plans.length === 0 && (
-                                        <TableRow>
-                                            <TableCell colSpan={5}>
-                                                No plans match this filter.
-                                            </TableCell>
-                                        </TableRow>
-                                    )}
-
-                                    {plans.map((plan) => (
-                                        <TableRow key={plan._id}>
-                                            <TableCell
-                                                sx={{
-                                                    maxWidth: 300,
-                                                    overflowWrap: "anywhere",
-                                                }}
-                                            >
-                                                <Typography variant="body2">
-                                                    {plan.planNumber}
-                                                </Typography>
-
-                                                <Typography
-                                                    variant="caption"
-                                                    component="div"
-                                                >
-                                                    {formatReplenishmentDate(
-                                                        plan.createdAt
-                                                    )}
-                                                </Typography>
-                                            </TableCell>
-
-                                            <TableCell>
-                                                <Typography>
-                                                    {plan.title}
-                                                </Typography>
-
-                                                <Typography
-                                                    variant="body2"
-                                                    sx={{ maxWidth: 400 }}
-                                                >
-                                                    {plan.items
-                                                        .map(
-                                                            (item) =>
-                                                                `${item.partName}: ${item.plannedQuantity}`
-                                                        )
-                                                        .join(", ")}
-                                                </Typography>
-                                            </TableCell>
-
-                                            <TableCell>
-                                                {plan.createdBy?.fullName || "-"}
-                                            </TableCell>
-
-                                            <TableCell>
-                                                {plan.status}
-                                            </TableCell>
-
-                                            <TableCell>
-                                                <Button
-                                                    onClick={() =>
-                                                        setSelectedPlanId(
-                                                            plan._id
-                                                        )
-                                                    }
-                                                >
-                                                    Details
-                                                </Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
-
-                        {pagination.pages > 1 && (
-                            <Pagination
-                                count={pagination.pages}
-                                page={page}
-                                onChange={(_, nextPage) => {
-                                    setPage(nextPage);
+                    <div className="replenishment-toolbar">
+                        <div className="replenishment-field replenishment-filter-field">
+                            <label htmlFor="replenishment-status-filter">
+                                Plan Status
+                            </label>
+                            <select
+                                id="replenishment-status-filter"
+                                value={status}
+                                disabled={loading}
+                                onChange={(event) => {
+                                    setStatus(event.target.value);
+                                    setPage(1);
                                     setLoading(true);
                                 }}
-                            />
-                        )}
-                    </>
-                ) : null}
-            </Stack>
+                            >
+                                {STATUS_OPTIONS.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <button
+                            type="button"
+                            className="manager-refresh-button"
+                            disabled={loading}
+                            onClick={refresh}
+                        >
+                            Refresh
+                        </button>
+                    </div>
+
+                    {loading ? (
+                        <LoadingIndicator />
+                    ) : context ? (
+                        <>
+                            <p className="replenishment-table-meta">
+                                {pagination.total} matching plans. Times shown
+                                in Bangladesh time.
+                            </p>
+
+                            <div className="replenishment-table-wrap">
+                                <table className="replenishment-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Plan / Date</th>
+                                            <th>Title / Parts</th>
+                                            <th>Created By</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {plans.length === 0 && (
+                                            <tr>
+                                                <td
+                                                    className="replenishment-empty-state"
+                                                    colSpan={5}
+                                                >
+                                                    No plans match this filter.
+                                                </td>
+                                            </tr>
+                                        )}
+
+                                        {plans.map((plan) => (
+                                            <tr key={plan._id}>
+                                                <td>
+                                                    <span className="replenishment-table-primary">
+                                                        {plan.planNumber}
+                                                    </span>
+                                                    <span className="replenishment-table-secondary">
+                                                        {formatReplenishmentDate(plan.createdAt)}
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    <span className="replenishment-table-title">
+                                                        {plan.title}
+                                                    </span>
+                                                    <span className="replenishment-table-secondary">
+                                                        {plan.items
+                                                            .map(
+                                                                (item) =>
+                                                                    `${item.partName}: ${item.plannedQuantity}`
+                                                            )
+                                                            .join(", ")}
+                                                    </span>
+                                                </td>
+
+                                                <td>{plan.createdBy?.fullName || "-"}</td>
+
+                                                <td>
+                                                    <StatusBadge status={plan.status} />
+                                                </td>
+
+                                                <td>
+                                                    <button
+                                                        type="button"
+                                                        className="replenishment-details-btn"
+                                                        onClick={() =>
+                                                            setSelectedPlanId(plan._id)
+                                                        }
+                                                    >
+                                                        Details
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className="replenishment-pagination">
+                                <button
+                                    type="button"
+                                    disabled={page <= 1}
+                                    onClick={() => {
+                                        setPage((current) => current - 1);
+                                        setLoading(true);
+                                    }}
+                                >
+                                    Previous
+                                </button>
+
+                                <span>
+                                    Page {page} of {Math.max(1, pagination.pages)}
+                                </span>
+
+                                <button
+                                    type="button"
+                                    disabled={page >= pagination.pages}
+                                    onClick={() => {
+                                        setPage((current) => current + 1);
+                                        setLoading(true);
+                                    }}
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        </>
+                    ) : null}
+                </section>
+            </div>
 
             {creating && (
                 <CreateReplenishmentPlanDialog
@@ -343,6 +338,6 @@ export default function ReplenishmentPlansPage() {
                     onChanged={refresh}
                 />
             )}
-        </Box>
+        </main>
     );
 }

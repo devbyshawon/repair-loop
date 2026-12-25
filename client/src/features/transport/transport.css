@@ -1,0 +1,545 @@
+/* =========================================================
+   TRANSPORT MODULE — REPAIRLOOP DESIGN SYSTEM
+   Shared warranty styles are imported by DeviceTransportPage.
+========================================================= */
+
+.transport-page {
+    min-height: 100%;
+    min-width: 0;
+    color: #3E102A;
+    font-family: "Inter", sans-serif;
+}
+
+.transport-page-inner {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.transport-page-header {
+    align-items: center;
+}
+
+.transport-page-header h1 {
+    margin: 7px 0;
+    color: #3E102A;
+    font-size: 27px;
+    font-weight: 750;
+}
+
+.transport-page-header p {
+    margin: 8px 0 0;
+    color: #81747A;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.transport-eyebrow {
+    color: #A16C4A;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1.1px;
+}
+
+.transport-loan-link {
+    flex: 0 0 auto;
+    text-decoration: none;
+}
+
+/* =========================================================
+   RECORDS PANEL
+========================================================= */
+
+.transport-records-section {
+    min-width: 0;
+}
+
+.transport-records-section .customer-panel-heading {
+    margin-bottom: 22px;
+}
+
+.transport-records-section .customer-panel-heading > div {
+    min-width: 0;
+}
+
+.transport-records-section .customer-panel-heading h2 {
+    margin-top: 5px;
+}
+
+.transport-records-toolbar {
+    margin-bottom: 20px;
+}
+
+.transport-filter-control {
+    width: 260px;
+    max-width: 100%;
+}
+
+.transport-filter-control select {
+    width: 100%;
+}
+
+.transport-records-toolbar .manager-refresh-button {
+    flex-shrink: 0;
+}
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+.transport-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid #F0E7E1;
+    border-radius: 10px;
+}
+
+.transport-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.transport-table th {
+    padding: 14px 13px;
+    border-bottom: 1px solid #F0E7E1;
+    background: #FFF8F3;
+    color: #81747A;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.transport-table td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #F3ECE7;
+    color: #3E102A;
+    font-size: 12px;
+    line-height: 1.5;
+    vertical-align: middle;
+}
+
+.transport-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.transport-table tbody tr:hover {
+    background: #FFFCFA;
+}
+
+.transport-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.transport-task-id,
+.transport-device-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.transport-task-id strong,
+.transport-device-cell strong {
+    color: #3E102A;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.transport-task-id span,
+.transport-device-cell span,
+.transport-cell-secondary {
+    color: #81747A;
+    font-size: 11px;
+}
+
+.transport-cell-secondary {
+    display: block;
+    margin-top: 5px;
+}
+
+.transport-unassigned {
+    color: #A16C4A;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+/* =========================================================
+   TRANSPORT STATUS
+========================================================= */
+
+.transport-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 150px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.transport-status--pending {
+    border-color: #F4D5A6;
+    background: #FFF4DF;
+    color: #93600D;
+}
+
+.transport-status--completed {
+    border-color: #B8DEC6;
+    background: #EAF7EE;
+    color: #287044;
+}
+
+.transport-status--cancelled {
+    border-color: #E9C2C2;
+    background: #FFF0F0;
+    color: #A52B35;
+}
+
+/* =========================================================
+   TABLE ACTIONS
+========================================================= */
+
+.transport-row-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-width: 150px;
+}
+
+.transport-row-actions button {
+    min-height: 34px;
+    padding: 8px 11px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.transport-row-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.transport-empty {
+    padding: 35px 20px;
+    border: 1px dashed #E5D7CE;
+    border-radius: 10px;
+    background: #FFFCFA;
+    text-align: center;
+}
+
+.transport-empty h3 {
+    margin: 0 0 8px;
+    color: #3E102A;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.transport-empty p {
+    margin: 0;
+    color: #81747A;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   PAGINATION
+   Uses the exact Feature 16 pagination buttons and layout.
+========================================================= */
+
+.transport-pagination {
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.transport-pagination > span {
+    color: #81747A;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.transport-pagination .warranty-pagination-button {
+    min-width: 92px;
+}
+
+/* =========================================================
+   CUSTOMER REQUEST PANEL
+========================================================= */
+
+.transport-request-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.transport-request-section .customer-panel-heading {
+    margin-bottom: 0;
+}
+
+.transport-request-form {
+    gap: 20px;
+}
+
+.transport-form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    min-width: 0;
+}
+
+.transport-form-section h3 {
+    margin: 0;
+    color: #3E102A;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.transport-form-description {
+    margin: -8px 0 0;
+    color: #81747A;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.transport-coordinate-grid {
+    margin-top: 3px;
+}
+
+.transport-confirm-label {
+    align-items: flex-start;
+}
+
+.transport-confirm-label input {
+    accent-color: #FF9D28;
+}
+
+.transport-form-footer {
+    justify-content: flex-end;
+}
+
+.transport-unavailable-details {
+    padding-top: 14px;
+    border-top: 1px solid #F0E7E1;
+    color: #65545D;
+    font-size: 13px;
+}
+
+.transport-unavailable-details summary {
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.transport-unavailable-details p {
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   MAP
+========================================================= */
+
+.transport-map {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+}
+
+.transport-map-canvas {
+    width: 100%;
+    height: 350px;
+    overflow: hidden;
+    border: 1px solid #F0E7E1;
+    border-radius: 12px;
+    z-index: 0;
+}
+
+.transport-map-hint {
+    margin: 0;
+    color: #81747A;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.transport-map-container {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.transport-map-container .transport-map-canvas {
+    height: 300px;
+}
+
+/* =========================================================
+   DETAILS MODAL — FEATURE 16 STRUCTURE
+========================================================= */
+
+.transport-modal {
+    max-width: 950px;
+}
+
+.transport-modal .warranty-modal-header h2 {
+    margin-bottom: 10px;
+}
+
+.transport-location-details {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.transport-location-details p {
+    margin: 0;
+    color: #49333E;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.transport-location-details span {
+    color: #81747A;
+    font-size: 11px;
+}
+
+.transport-modal-description {
+    margin: 0;
+    color: #65545D;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.transport-history-section {
+    min-width: 0;
+}
+
+/* =========================================================
+   ACTION DIALOG — FEATURE 16 STRUCTURE
+========================================================= */
+
+.transport-row-actions .warranty-primary-action,
+.transport-row-actions .warranty-danger-button {
+    min-height: 34px;
+}
+
+.warranty-action-dialog .warranty-modal-section > h3 {
+    margin: 0;
+}
+
+.warranty-action-dialog .warranty-modal-section > h4 {
+    margin: 0;
+    color: #3E102A;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+    .transport-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .transport-loan-link {
+        align-self: flex-start;
+    }
+}
+
+@media (max-width: 650px) {
+    .transport-page-header h1 {
+        font-size: 22px;
+    }
+
+    .transport-records-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .transport-filter-control {
+        width: 100%;
+    }
+
+    .transport-records-toolbar .manager-refresh-button {
+        width: 100%;
+    }
+
+    .transport-form-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .transport-form-footer button {
+        width: 100%;
+    }
+
+    .transport-pagination {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .transport-pagination .warranty-pagination-button {
+        min-width: 82px;
+    }
+
+    .transport-map-canvas {
+        height: 290px;
+    }
+
+    .transport-map-container .transport-map-canvas {
+        height: 260px;
+    }
+
+    .transport-row-actions {
+        min-width: 120px;
+    }
+
+    .transport-modal {
+        max-width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .transport-map-canvas {
+        scroll-behavior: auto;
+    }
+}
+
+/* Match Feature 16 modal typography */
+.transport-modal {
+    font-family: "Inter", sans-serif;
+    color: #3E102A;
+}
+
+.transport-modal button,
+.transport-modal input,
+.transport-modal select,
+.transport-modal textarea {
+    font-family: inherit;
+}

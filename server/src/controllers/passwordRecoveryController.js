@@ -1,7 +1,6 @@
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
-
 const generateSecureToken = require("../utils/generateSecureToken");
 const { sendPasswordResetEmail, } = require("../services/authEmailService");
 
@@ -39,7 +38,7 @@ const validatePassword = (password) => {
 const forgotPassword = async (req, res, next) => {
     try {
         const { email } = req.body;
-        if (!email || !isValidEmail(email.trim())) {
+        if (typeof email !== "string" || !isValidEmail(email.trim())) {
             return res.status(400).json({
                 success: false,
                 message: "Please provide a valid email address.",
@@ -110,18 +109,12 @@ const forgotPassword = async (req, res, next) => {
     }
 };
 
-const resendPasswordResetLink = async (req, res, next) => {
-    try {
-        return await forgotPassword(req, res, next);
-    } catch (error) {
-        return next(error);
-    }
-};
+const resendPasswordResetLink = forgotPassword;
 
 const validateResetToken = async (req, res, next) => {
     try {
         const { token } = req.body;
-        if (!token) {
+        if (typeof token !== "string" || !token.trim()) {
             return res.status(400).json({
                 success: false,
                 code: "TOKEN_REQUIRED",
@@ -132,6 +125,7 @@ const validateResetToken = async (req, res, next) => {
         const hashedToken = hashToken(token);
         const user = await User.findOne({
             passwordResetToken: hashedToken,
+            authProvider: "local",
         }).select(
             "+passwordResetToken +passwordResetExpires +passwordResetLastSentAt"
         );
@@ -173,7 +167,7 @@ const validateResetToken = async (req, res, next) => {
 const resetPassword = async (req, res, next) => {
     try {
         const { token, newPassword, confirmPassword, } = req.body;
-        if (!token || !newPassword || !confirmPassword) {
+        if (typeof token !== "string" || typeof newPassword !== "string" || typeof confirmPassword !== "string" || !token.trim() || !newPassword || !confirmPassword) {
             return res.status(400).json({
                 success: false,
                 message:

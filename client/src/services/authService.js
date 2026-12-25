@@ -3,6 +3,7 @@ import { getSession } from "../utils/authSession";
 
 const API = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL,
+    timeout: 15000,
     headers: {
         "Content-Type": "application/json",
     },
@@ -99,11 +100,7 @@ export const validateResetToken = async (token) => {
     return response.data;
 };
 
-export const resetPassword = async (
-    token,
-    newPassword,
-    confirmPassword
-) => {
+export const resetPassword = async (token, newPassword, confirmPassword) => {
     const response = await API.post("/auth/reset-password", {
         token,
         newPassword,

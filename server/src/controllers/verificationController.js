@@ -1,13 +1,12 @@
-const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
-
+const crypto = require("crypto");
 const User = require("../models/User");
 const generateSecureToken = require("../utils/generateSecureToken");
-
 const { sendVerificationEmail } = require("../services/authEmailService");
 
 const isValidEmail = (email) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
 };
 
 const hashToken = (token) => {
@@ -20,7 +19,6 @@ const hashToken = (token) => {
 const verifyEmail = async (req, res, next) => {
     try {
         const { token } = req.body;
-
         if (!token) {
             return res.status(400).json({
                 success: false,
@@ -30,7 +28,6 @@ const verifyEmail = async (req, res, next) => {
         }
 
         const hashedToken = hashToken(token);
-
         const user = await User.findOne({
             emailVerificationToken: hashedToken,
         }).select(
@@ -67,6 +64,8 @@ const verifyEmail = async (req, res, next) => {
         }
 
         user.isEmailVerified = true;
+        user.emailVerificationToken = null;
+        user.emailVerificationExpires = null;
         user.emailVerificationLastSentAt = null;
 
         await user.save();
@@ -92,7 +91,6 @@ const verifyEmail = async (req, res, next) => {
 const resendVerificationEmail = async (req, res, next) => {
     try {
         const { email } = req.body;
-
         if (!email || !isValidEmail(email.trim())) {
             return res.status(400).json({
                 success: false,
@@ -119,14 +117,11 @@ const resendVerificationEmail = async (req, res, next) => {
 
         // resend cooldown
         const cooldown = 60 * 1000;
-
-        if (user.emailVerificationLastSentAt &&
-            Date.now() - user.emailVerificationLastSentAt.getTime() < cooldown) {
-                return res.status(200).json(genericResponse);
+        if (user.emailVerificationLastSentAt && Date.now() - user.emailVerificationLastSentAt.getTime() < cooldown) {
+            return res.status(200).json(genericResponse);
         }
 
         const { rawToken, hashedToken } = generateSecureToken();
-
         const expiryHours = Number(process.env.EMAIL_VERIFICATION_EXPIRY_HOURS) || 24;
 
         user.emailVerificationToken = hashedToken;
@@ -168,7 +163,6 @@ const resendVerificationEmail = async (req, res, next) => {
 const changeVerificationEmail = async (req, res, next) => {
     try {
         const { email, newEmail, password } = req.body;
-
         if (!email || !newEmail || !password) {
             return res.status(400).json({
                 success: false,
@@ -231,7 +225,7 @@ const changeVerificationEmail = async (req, res, next) => {
         user.emailVerificationLastSentAt = new Date();
 
         await user.save();
-
+        
         try {
             await sendVerificationEmail(
                 user.email,
@@ -248,7 +242,7 @@ const changeVerificationEmail = async (req, res, next) => {
             return res.status(202).json({
                 success: true,
                 emailSent: false,
-                message: "Your email address was updated, but the verification email could not be delivered. Please try again later.",
+                message: "Your email address was updated, but the verification email could not be sent. Please use the resend verification option to request a new email.",
             });
         }
 

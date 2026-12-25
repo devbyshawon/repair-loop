@@ -122,19 +122,16 @@ export default function IntakeWorkspace() {
 
         await loadCases();
 
-        // Open the newly created case in the same View Case modal.
         try {
             const latest = await api(`/cases/${record._id}`);
             setActive(latest);
         } catch {
-            // The case has already been created. The table refresh remains available.
             setActive(record);
         }
     };
 
     return (
         <div className="farah-intake admin-intake repair-page">
-            {/* PAGE HEADER */}
             <div className="intake-page-header repair-page-header">
                 <div>
                     <h1>Repair Intake & Assessment</h1>
@@ -162,7 +159,6 @@ export default function IntakeWorkspace() {
                 </div>
             )}
 
-            {/* STATISTICS */}
             <section className="intake-stats">
                 <div className="intake-stat-card">
                     <span>Total Repair Cases</span>
@@ -189,7 +185,6 @@ export default function IntakeWorkspace() {
                 </div>
             </section>
 
-            {/* REPAIR CASE TABLE */}
             <section className="intake-case-card repair-list-card">
                 <div className="intake-section-heading repair-list-heading">
                     <div>
@@ -235,8 +230,18 @@ export default function IntakeWorkspace() {
                         )}
                     </div>
                 ) : (
-                    <div className="intake-table-wrapper repair-table-wrapper">
-                        <table className="intake-case-table repair-table">
+                    <div className="customer-repairs-table-wrap intake-table-wrapper repair-table-wrapper">
+                        <table className="customer-repairs-table intake-case-table repair-table">
+                            <colgroup>
+                                <col className="repair-col-case" />
+                                <col className="repair-col-customer" />
+                                <col className="repair-col-device" />
+                                <col className="repair-col-technician" />
+                                <col className="repair-col-status" />
+                                <col className="repair-col-date" />
+                                <col className="repair-col-action" />
+                            </colgroup>
+
                             <thead>
                                 <tr>
                                     <th>Case Number</th>
@@ -253,7 +258,7 @@ export default function IntakeWorkspace() {
                                 {cases.map(record => (
                                     <tr key={record._id}>
                                         <td>
-                                            <strong>
+                                            <strong className="repair-case-number">
                                                 {record.caseNumber || '—'}
                                             </strong>
                                         </td>
@@ -262,7 +267,7 @@ export default function IntakeWorkspace() {
                                             {record.customer?.name || '—'}
                                         </td>
 
-                                        <td>
+                                        <td className="repair-device-cell">
                                             {[
                                                 record.device?.brand,
                                                 record.device?.model,
@@ -295,7 +300,7 @@ export default function IntakeWorkspace() {
                                             </span>
                                         </td>
 
-                                        <td>
+                                        <td className="repair-date-cell">
                                             {record.createdAt
                                                 ? new Date(
                                                     record.createdAt
@@ -320,7 +325,6 @@ export default function IntakeWorkspace() {
                 )}
             </section>
 
-            {/* CREATE REPAIR CASE MODAL */}
             {showCreateModal && (
                 <div
                     className="repair-modal-backdrop"
@@ -367,7 +371,6 @@ export default function IntakeWorkspace() {
                 </div>
             )}
 
-            {/* VIEW CASE MODAL */}
             {(active || caseLoading) && (
                 <div
                     className="repair-modal-backdrop"
@@ -787,11 +790,28 @@ function Assessment({ record, save, onUpdate }) {
 }
 
 function IntakePhotoPreview({ file }) {
-  const ref = useRef(null);
-  useEffect(() => { const objectUrl = URL.createObjectURL(file); ref.current.src = objectUrl; return () => URL.revokeObjectURL(objectUrl); }, [file]);
-  return <img ref={ref} alt={file.name} style={{ width: 120, height: 90, objectFit: 'cover', borderRadius: 4 }}/>;
-}
+    const ref = useRef(null);
 
+    useEffect(() => {
+        const objectUrl = URL.createObjectURL(file);
+        ref.current.src = objectUrl;
+
+        return () => URL.revokeObjectURL(objectUrl);
+    }, [file]);
+
+    return (
+        <img
+            ref={ref}
+            alt={file.name}
+            style={{
+                width: 120,
+                height: 90,
+                objectFit: 'cover',
+                borderRadius: 4,
+            }}
+        />
+    );
+}
 
 function NewCase({ done, user, onCancel }) {
     const [step, setStep] = useState(0);
@@ -966,7 +986,6 @@ function NewCase({ done, user, onCancel }) {
 
     return (
         <>
-            {/* FIVE-STEP PROGRESS */}
             <div className="repair-stepper">
                 {steps.map((label, index) => (
                     <div
@@ -992,7 +1011,6 @@ function NewCase({ done, user, onCancel }) {
                         </div>
                     )}
 
-                    {/* STEP 1: CUSTOMER */}
                     {step === 0 && (
                         <>
                             <h3>Customer Details</h3>
@@ -1052,7 +1070,6 @@ function NewCase({ done, user, onCancel }) {
                         </>
                     )}
 
-                    {/* STEP 2: DEVICE */}
                     {step === 1 && (
                         <>
                             <h3>Device Information</h3>
@@ -1118,7 +1135,6 @@ function NewCase({ done, user, onCancel }) {
                         </>
                     )}
 
-                    {/* STEP 3: ACCESSORIES */}
                     {step === 2 && (
                         <>
                             <h3>Accessories & Included Items</h3>
@@ -1143,7 +1159,6 @@ function NewCase({ done, user, onCancel }) {
                         </>
                     )}
 
-                    {/* STEP 4: ISSUE AND PHOTOS */}
                     {step === 3 && (
                         <>
                             <h3>Reported Issue & Condition Photos</h3>
@@ -1211,7 +1226,6 @@ function NewCase({ done, user, onCancel }) {
                         </>
                     )}
 
-                    {/* STEP 5: REVIEW */}
                     {step === 4 && (
                         <>
                             <h3>Review Repair Case</h3>
@@ -1282,7 +1296,6 @@ function NewCase({ done, user, onCancel }) {
                     )}
                 </div>
 
-                {/* MODAL FOOTER */}
                 <div className="repair-modal-footer">
                     <button
                         type="button"
@@ -1365,30 +1378,110 @@ function RepairSelect({ label, value, onChange, options }) {
 }
 
 function SavedConditionPhotos({ data }) {
-  return <section className="panel" style={{ marginBottom: 20 }}>
-    <p><b>Accompanying accessories:</b> {data.device?.accessories?.length ? data.device.accessories.join(', ') : 'None recorded'}</p>
-    <h3 style={{ marginTop: 16 }}>Condition photos</h3>
-    {!data.conditionPhotos?.length ? <p><small>No condition photos were attached at submission.</small></p> : <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>{data.conditionPhotos.map(photo => <SavedPhoto key={photo._id} caseId={data._id} photo={photo}/>)}</div>}
-  </section>;
+    return (
+        <section className="panel" style={{ marginBottom: 20 }}>
+            <p>
+                <b>Accompanying accessories:</b>{' '}
+                {data.device?.accessories?.length
+                    ? data.device.accessories.join(', ')
+                    : 'None recorded'}
+            </p>
+
+            <h3 style={{ marginTop: 16 }}>Condition photos</h3>
+
+            {!data.conditionPhotos?.length ? (
+                <p>
+                    <small>
+                        No condition photos were attached at submission.
+                    </small>
+                </p>
+            ) : (
+                <div
+                    style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 18,
+                    }}
+                >
+                    {data.conditionPhotos.map(photo => (
+                        <SavedPhoto
+                            key={photo._id}
+                            caseId={data._id}
+                            photo={photo}
+                        />
+                    ))}
+                </div>
+            )}
+        </section>
+    );
 }
 
 function SavedPhoto({ caseId, photo }) {
-  const [state, setState] = useState({ url: '', error: '' });
-  useEffect(() => {
-    let disposed = false;
-    let objectUrl;
-    API.get(`/cases/${caseId}/photos/${photo._id}`, { responseType: 'blob' }).then(response => {
-      if (disposed) return;
-      objectUrl = URL.createObjectURL(response.data);
-      setState({ url: objectUrl, error: '' });
-    }).catch(() => { if (!disposed) setState({ url: '', error: 'Could not load this photo with your current access.' }); });
-    return () => { disposed = true; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [caseId, photo._id]);
-  return <figure style={{ margin: 0, width: 145 }}>
-    {state.url && <a href={state.url} target="_blank" rel="noreferrer"><img src={state.url} alt={photo.filename} style={{ width: 140, height: 105, objectFit: 'cover', borderRadius: 4 }}/></a>}
-    {state.error && <p role="alert">{state.error}</p>}
-    <figcaption style={{ overflowWrap: 'anywhere', fontSize: 12, marginTop: 6 }}>{photo.filename}</figcaption>
-  </figure>;
+    const [state, setState] = useState({ url: '', error: '' });
+
+    useEffect(() => {
+        let disposed = false;
+        let objectUrl;
+
+        API.get(`/cases/${caseId}/photos/${photo._id}`, {
+            responseType: 'blob',
+        })
+            .then(response => {
+                if (disposed) return;
+
+                objectUrl = URL.createObjectURL(response.data);
+                setState({ url: objectUrl, error: '' });
+            })
+            .catch(() => {
+                if (!disposed) {
+                    setState({
+                        url: '',
+                        error: 'Could not load this photo with your current access.',
+                    });
+                }
+            });
+
+        return () => {
+            disposed = true;
+
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+            }
+        };
+    }, [caseId, photo._id]);
+
+    return (
+        <figure style={{ margin: 0, width: 145 }}>
+            {state.url && (
+                <a href={state.url} target="_blank" rel="noreferrer">
+                    <img
+                        src={state.url}
+                        alt={photo.filename}
+                        style={{
+                            width: 140,
+                            height: 105,
+                            objectFit: 'cover',
+                            borderRadius: 4,
+                        }}
+                    />
+                </a>
+            )}
+
+            {state.error && (
+                <p role="alert">{state.error}</p>
+            )}
+
+            <figcaption
+                style={{
+                    overflowWrap: 'anywhere',
+                    fontSize: 12,
+                    marginTop: 6,
+                }}
+            >
+                {photo.filename}
+            </figcaption>
+        </figure>
+    );
 }
 
 function TechnicianAssignment({ record, onUpdate, disabled, onBusyChange }) {
@@ -1518,8 +1611,50 @@ function TechnicianAssignment({ record, onUpdate, disabled, onBusyChange }) {
     );
 }
 
-function Field({ label, value, onChange, area, ...props }) { return <label className={area ? 'wide' : ''}><span>{label}</span>{area ? <textarea value={value} onChange={e => onChange(e.target.value)} {...props}/> : <input value={value} onChange={e => onChange(e.target.value)} {...props}/>}</label> }
+function Field({ label, value, onChange, area, ...props }) {
+    return (
+        <label className={area ? 'wide' : ''}>
+            <span>{label}</span>
 
-function Select({ label, value, onChange, options }) { return <label><span>{label}</span><select value={value} onChange={e => onChange(e.target.value)}>{options.map(x => <option key={x}>{x}</option>)}</select></label> }
+            {area ? (
+                <textarea
+                    value={value}
+                    onChange={e => onChange(e.target.value)}
+                    {...props}
+                />
+            ) : (
+                <input
+                    value={value}
+                    onChange={e => onChange(e.target.value)}
+                    {...props}
+                />
+            )}
+        </label>
+    );
+}
 
-function Step({ n, title }) { return <div className="step"><i>{n}</i><h2>{title}</h2></div> }
+function Select({ label, value, onChange, options }) {
+    return (
+        <label>
+            <span>{label}</span>
+
+            <select
+                value={value}
+                onChange={e => onChange(e.target.value)}
+            >
+                {options.map(x => (
+                    <option key={x}>{x}</option>
+                ))}
+            </select>
+        </label>
+    );
+}
+
+function Step({ n, title }) {
+    return (
+        <div className="step">
+            <i>{n}</i>
+            <h2>{title}</h2>
+        </div>
+    );
+}

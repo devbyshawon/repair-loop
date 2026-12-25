@@ -1,24 +1,10 @@
+
 import { useEffect, useRef, useState } from "react";
-import {
-    Alert,
-    Button,
-    CircularProgress,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    MenuItem,
-    Paper,
-    Stack,
-    TextField,
-    Typography,
-} from "@mui/material";
 
 import {
     formatReplenishmentDate,
     loadReplenishmentParts,
     parseReplenishmentQuantity,
-    replenishmentButtonStyle,
     replenishmentError,
     replenishmentOutcomeUncertain,
 } from "../utils/replenishmentUtils";
@@ -57,7 +43,7 @@ export default function CreateReplenishmentPlanDialog({
 
                 setParts(loadedParts);
                 setAllowed(
-                    session.permissions?.canPreparePlans === true
+                    session.permissions?.canCreatePlans === true
                 );
             })
             .catch((requestError) => {
@@ -155,6 +141,7 @@ export default function CreateReplenishmentPlanDialog({
             );
 
             setSnapshot(result);
+
             setQuantities(
                 Object.fromEntries(
                     result.items.map((item) => [
@@ -163,6 +150,7 @@ export default function CreateReplenishmentPlanDialog({
                     ])
                 )
             );
+
             setReasons({});
         } catch (requestError) {
             setError(replenishmentError(requestError));
@@ -237,297 +225,679 @@ export default function CreateReplenishmentPlanDialog({
         }
     };
 
+    const handleClose = () => {
+        if (!busy) onClose();
+    };
+
+    const handleBackdropClick = (event) => {
+        if (event.target === event.currentTarget) {
+            handleClose();
+        }
+    };
+
     return (
-        <Dialog
-            open
-            fullWidth
-            maxWidth="md"
-            onClose={() => {
-                if (!busy) onClose();
-            }}
+        <div
+            className="replenishment-modal-backdrop"
+            onMouseDown={handleBackdropClick}
         >
-            <DialogTitle>Create Restocking Plan</DialogTitle>
+            <section
+                className="replenishment-modal replenishment-create-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="replenishment-create-title"
+                aria-describedby="replenishment-create-description"
+            >
+                <header className="replenishment-modal-header">
+                    <div className="replenishment-modal-heading">
+                        <div>
+                            <span className="replenishment-eyebrow">
+                                INVENTORY MANAGEMENT
+                            </span>
 
-            <DialogContent dividers>
-                <Stack spacing={2}>
-                    <Alert severity="info">
-                        Review recent repair usage, enter target stock
-                        levels, then calculate suggestions. Creating a
-                        plan does not change stock or place orders.
-                    </Alert>
+                            <h2 id="replenishment-create-title">
+                                Create Restocking Plan
+                            </h2>
 
-                    {error && <Alert severity="error">{error}</Alert>}
+                            <p id="replenishment-create-description">
+                                Prepare a replenishment plan based on
+                                inventory levels and recent repair usage.
+                            </p>
+                        </div>
+                    </div>
 
-                    {locked && (
-                        <Alert severity="warning">
-                            Close this dialog and refresh the plan list
-                            before trying again. Check whether this plan
-                            was already created.
-                        </Alert>
-                    )}
-
-                    {loading && <CircularProgress size={24} />}
-
-                    {!loading && !allowed && (
-                        <Alert severity="warning">
-                            Your account cannot prepare restocking plans.
-                        </Alert>
-                    )}
-
-                    <TextField
-                        label="Plan title"
-                        required
-                        value={title}
-                        disabled={disabled}
-                        onChange={(event) => setTitle(event.target.value)}
-                        slotProps={{
-                            htmlInput: { maxLength: 150 },
-                        }}
-                    />
-
-                    <TextField
-                        label="Plan notes"
-                        multiline
-                        minRows={2}
-                        value={note}
-                        disabled={disabled}
-                        onChange={(event) => setNote(event.target.value)}
-                        slotProps={{
-                            htmlInput: { maxLength: 1000 },
-                        }}
-                    />
-
-                    <Stack
-                        direction={{ xs: "column", sm: "row" }}
-                        spacing={1}
+                    <button
+                        type="button"
+                        className="replenishment-modal-close"
+                        aria-label="Close dialog"
+                        disabled={busy}
+                        onClick={handleClose}
                     >
-                        <TextField
-                            select
-                            fullWidth
-                            label="Inventory part"
-                            value={selectedPart}
-                            disabled={disabled || targets.length >= 100}
-                            onChange={(event) =>
-                                setSelectedPart(event.target.value)
-                            }
+                        <svg
+                            viewBox="0 0 24 24"
+                            width="20"
+                            height="20"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            aria-hidden="true"
                         >
-                            <MenuItem value="">Select a part</MenuItem>
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                        </svg>
+                    </button>
+                </header>
 
-                            {parts
-                                .filter(
-                                    (part) =>
-                                        !targets.some(
-                                            (item) =>
-                                                item.partId === part._id
-                                        )
-                                )
-                                .map((part) => (
-                                    <MenuItem
-                                        key={part._id}
-                                        value={part._id}
-                                    >
-                                        {part.name} — {part.partCode}
-                                    </MenuItem>
-                                ))}
-                        </TextField>
+                <div className="replenishment-modal-body">
+                    <div className="replenishment-form-content">
 
-                        <Button
-                            variant="outlined"
-                            disabled={disabled || !selectedPart}
-                            onClick={addPart}
-                        >
-                            Add
-                        </Button>
-                    </Stack>
+                        <div className="replenishment-alert replenishment-alert-info">
+                            <div className="replenishment-alert-content">
+                                <strong>About restocking plans</strong>
+                                <p>
+                                    Review recent repair usage and enter
+                                    target stock levels before calculating
+                                    suggestions. Creating a plan does not
+                                    change inventory stock or place
+                                    purchase orders.
+                                </p>
+                            </div>
+                        </div>
 
-                    {targets.map((item) => (
-                        <Paper
-                            key={item.partId}
-                            variant="outlined"
-                            sx={{ p: 2 }}
-                        >
-                            <Stack spacing={1}>
-                                <Typography>
-                                    {item.partName} ({item.partCode})
-                                </Typography>
+                        {error && (
+                            <div
+                                className="replenishment-alert replenishment-alert-error"
+                                role="alert"
+                            >
+                                <div className="replenishment-alert-content">
+                                    <strong>Request unsuccessful</strong>
+                                    <p>{error}</p>
+                                </div>
+                            </div>
+                        )}
 
-                                <Stack
-                                    direction={{ xs: "column", sm: "row" }}
-                                    spacing={1}
-                                >
-                                    <TextField
-                                        label="Target stock level"
-                                        value={item.targetLevel}
+                        {locked && (
+                            <div
+                                className="replenishment-alert replenishment-alert-warning"
+                                role="alert"
+                            >
+                                <div className="replenishment-alert-content">
+                                    <strong>Submission outcome uncertain</strong>
+                                    <p>
+                                        Close this dialog and refresh the
+                                        plan list before trying again.
+                                        Check whether this plan was already
+                                        created.
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
+                        {loading && (
+                            <div className="replenishment-loading">
+                                <span className="replenishment-spinner" />
+                                <span>
+                                    Loading inventory parts...
+                                </span>
+                            </div>
+                        )}
+
+                        {!loading && !allowed && (
+                            <div
+                                className="replenishment-alert replenishment-alert-warning"
+                                role="alert"
+                            >
+                                <div className="replenishment-alert-content">
+                                    <strong>Permission required</strong>
+                                    <p>
+                                        Your account cannot prepare
+                                        restocking plans.
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
+                        <section className="replenishment-form-section">
+                            <div className="replenishment-section-heading">
+                                <div>
+                                    <h3>Plan Information</h3>
+                                    <p>
+                                        Provide a title and optional
+                                        notes for this restocking plan.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="replenishment-form-grid">
+                                <div className="replenishment-field replenishment-field-full">
+                                    <label htmlFor="replenishment-plan-title">
+                                        Plan Title
+                                        <span className="replenishment-required">
+                                            *
+                                        </span>
+                                    </label>
+
+                                    <input
+                                        id="replenishment-plan-title"
+                                        type="text"
+                                        className="replenishment-input"
+                                        placeholder="Enter a plan title"
+                                        value={title}
+                                        maxLength={150}
                                         disabled={disabled}
-                                        error={
-                                            parseReplenishmentQuantity(
-                                                item.targetLevel
-                                            ) === null
+                                        onChange={(event) =>
+                                            setTitle(event.target.value)
+                                        }
+                                    />
+                                </div>
+
+                                <div className="replenishment-field replenishment-field-full">
+                                    <label htmlFor="replenishment-plan-note">
+                                        Plan Notes
+                                    </label>
+
+                                    <textarea
+                                        id="replenishment-plan-note"
+                                        className="replenishment-textarea"
+                                        placeholder="Add any additional information about this plan..."
+                                        rows={3}
+                                        maxLength={1000}
+                                        value={note}
+                                        disabled={disabled}
+                                        onChange={(event) =>
+                                            setNote(event.target.value)
+                                        }
+                                    />
+
+                                    <span className="replenishment-field-hint">
+                                        Maximum 1,000 characters.
+                                    </span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="replenishment-form-section">
+                            <div className="replenishment-section-heading">
+                                <div>
+                                    <h3>Select Inventory Parts</h3>
+                                    <p>
+                                        Add the parts that should be
+                                        included in this restocking plan.
+                                    </p>
+                                </div>
+
+                                <span className="replenishment-count-pill">
+                                    {targets.length} / 100 parts
+                                </span>
+                            </div>
+
+                            <div className="replenishment-add-part-row">
+                                <div className="replenishment-field replenishment-add-part-select">
+                                    <label htmlFor="replenishment-part-select">
+                                        Inventory Part
+                                    </label>
+
+                                    <select
+                                        id="replenishment-part-select"
+                                        className="replenishment-select"
+                                        value={selectedPart}
+                                        disabled={
+                                            disabled ||
+                                            targets.length >= 100
                                         }
                                         onChange={(event) =>
-                                            changeTarget(
-                                                item.partId,
+                                            setSelectedPart(
                                                 event.target.value
                                             )
                                         }
-                                        slotProps={{
-                                            htmlInput: {
-                                                inputMode: "numeric",
-                                            },
-                                        }}
-                                    />
-
-                                    <Button
-                                        disabled={disabled}
-                                        onClick={() =>
-                                            removePart(item.partId)
-                                        }
                                     >
-                                        Remove
-                                    </Button>
-                                </Stack>
-                            </Stack>
-                        </Paper>
-                    ))}
+                                        <option value="">
+                                            Select an inventory part
+                                        </option>
 
-                    <Button
-                        variant="outlined"
-                        disabled={disabled || !validTargets}
-                        onClick={calculate}
+                                        {parts
+                                            .filter(
+                                                (part) =>
+                                                    !targets.some(
+                                                        (item) =>
+                                                            item.partId ===
+                                                            part._id
+                                                    )
+                                            )
+                                            .map((part) => (
+                                                <option
+                                                    key={part._id}
+                                                    value={part._id}
+                                                >
+                                                    {part.name} — {part.partCode}
+                                                </option>
+                                            ))}
+                                    </select>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="replenishment-secondary-btn replenishment-add-part-button"
+                                    disabled={
+                                        disabled || !selectedPart
+                                    }
+                                    onClick={addPart}
+                                >
+                                    Add Part
+                                </button>
+                            </div>
+
+                            {targets.length === 0 ? (
+                                <div className="replenishment-empty-state">
+                                    <strong>
+                                        No inventory parts added
+                                    </strong>
+
+                                    <p>
+                                        Select an inventory part above
+                                        to start building your restocking
+                                        plan.
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="replenishment-target-list">
+                                    {targets.map((item, index) => (
+                                        <article
+                                            key={item.partId}
+                                            className="replenishment-target-card"
+                                        >
+                                            <div className="replenishment-target-card-heading">
+                                                <div className="replenishment-target-number">
+                                                    {String(index + 1).padStart(
+                                                        2,
+                                                        "0"
+                                                    )}
+                                                </div>
+
+                                                <div className="replenishment-target-part">
+                                                    <strong>
+                                                        {item.partName}
+                                                    </strong>
+
+                                                    <span>
+                                                        Part Code:{" "}
+                                                        {item.partCode}
+                                                    </span>
+                                                </div>
+
+                                                <button
+                                                    type="button"
+                                                    className="replenishment-remove-button"
+                                                    disabled={disabled}
+                                                    onClick={() =>
+                                                        removePart(
+                                                            item.partId
+                                                        )
+                                                    }
+                                                >
+                                                    Remove
+                                                </button>
+                                            </div>
+
+                                            <div className="replenishment-target-card-field">
+                                                <div className="replenishment-field">
+                                                    <label
+                                                        htmlFor={`target-${item.partId}`}
+                                                    >
+                                                        Target Stock Level
+                                                        <span className="replenishment-required">
+                                                            *
+                                                        </span>
+                                                    </label>
+
+                                                    <input
+                                                        id={`target-${item.partId}`}
+                                                        type="text"
+                                                        inputMode="numeric"
+                                                        className="replenishment-input"
+                                                        value={item.targetLevel}
+                                                        disabled={disabled}
+                                                        aria-invalid={
+                                                            parseReplenishmentQuantity(
+                                                                item.targetLevel
+                                                            ) === null
+                                                        }
+                                                        onChange={(event) =>
+                                                            changeTarget(
+                                                                item.partId,
+                                                                event.target.value
+                                                            )
+                                                        }
+                                                    />
+
+                                                    <span className="replenishment-field-hint">
+                                                        Enter a whole-number
+                                                        target stock quantity.
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </article>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+
+                        <div className="replenishment-calculation-area">
+                            <button
+                                type="button"
+                                className="replenishment-primary-btn replenishment-calculate-button"
+                                disabled={
+                                    disabled || !validTargets
+                                }
+                                onClick={calculate}
+                            >
+                                Calculate Suggestions
+                            </button>
+
+                            <p>
+                                Suggestions consider recent repair
+                                consumption, available stock, and
+                                outstanding purchase orders.
+                            </p>
+                        </div>
+
+                        {snapshot && (
+                            <section className="replenishment-form-section replenishment-suggestions-section">
+                                <div className="replenishment-section-heading">
+                                    <div>
+                                        <span className="replenishment-eyebrow">
+                                            CALCULATION RESULTS
+                                        </span>
+
+                                        <h3>
+                                            Restocking Suggestions
+                                        </h3>
+
+                                        <p>
+                                            Review the calculated
+                                            quantities and make
+                                            adjustments if necessary.
+                                        </p>
+                                    </div>
+
+                                    <span className="replenishment-count-pill">
+                                        {snapshot.items.length} items
+                                    </span>
+                                </div>
+
+                                <div className="replenishment-snapshot-period">
+                                    <div>
+                                        <span>Usage Period</span>
+
+                                        <strong>
+                                            {formatReplenishmentDate(
+                                                snapshot.usageFrom
+                                            )}
+                                            {" — "}
+                                            {formatReplenishmentDate(
+                                                snapshot.snapshotAt
+                                            )}
+                                        </strong>
+                                    </div>
+
+                                    <span className="replenishment-timezone-note">
+                                        Bangladesh time
+                                    </span>
+                                </div>
+
+                                <div className="replenishment-alert replenishment-alert-info">
+                                    <div className="replenishment-alert-content">
+                                        <strong>
+                                            How suggestions are calculated
+                                        </strong>
+
+                                        <p>
+                                            Suggested quantity = target
+                                            stock level − available stock
+                                            − already ordered quantity.
+                                            Pending purchase orders are
+                                            included to help avoid
+                                            duplicate purchasing while
+                                            approval is pending.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="replenishment-suggestion-list">
+                                    {snapshot.items.map((item) => {
+                                        const quantity =
+                                            parseReplenishmentQuantity(
+                                                quantities[item.partId] ?? ""
+                                            );
+
+                                        const changed =
+                                            quantity !==
+                                            item.suggestedQuantity;
+
+                                        return (
+                                            <article
+                                                key={item.partId}
+                                                className="replenishment-suggestion-card"
+                                            >
+                                                <div className="replenishment-suggestion-heading">
+                                                    <div>
+                                                        <h4>
+                                                            {item.partName}
+                                                        </h4>
+
+                                                        <span>
+                                                            Part Code:{" "}
+                                                            {item.partCode}
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="replenishment-suggested-quantity">
+                                                        <span>
+                                                            Suggested Quantity
+                                                        </span>
+
+                                                        <strong>
+                                                            {item.suggestedQuantity}
+                                                        </strong>
+                                                    </div>
+                                                </div>
+
+                                                <div className="replenishment-metrics-grid">
+                                                    <div className="replenishment-metric">
+                                                        <span>
+                                                            Available Stock
+                                                        </span>
+                                                        <strong>
+                                                            {item.availableQuantity}
+                                                        </strong>
+                                                    </div>
+
+                                                    <div className="replenishment-metric">
+                                                        <span>
+                                                            Target Level
+                                                        </span>
+                                                        <strong>
+                                                            {item.targetLevel}
+                                                        </strong>
+                                                    </div>
+
+                                                    <div className="replenishment-metric">
+                                                        <span>
+                                                            Repair Usage (30 Days)
+                                                        </span>
+                                                        <strong>
+                                                            {item.recentConsumption}
+                                                        </strong>
+                                                    </div>
+
+                                                    <div className="replenishment-metric">
+                                                        <span>
+                                                            Approved Orders Outstanding
+                                                        </span>
+                                                        <strong>
+                                                            {item.approvedOutstandingQuantity}
+                                                        </strong>
+                                                    </div>
+
+                                                    <div className="replenishment-metric">
+                                                        <span>
+                                                            Pending Approval
+                                                        </span>
+                                                        <strong>
+                                                            {item.pendingOutstandingQuantity}
+                                                        </strong>
+                                                    </div>
+                                                </div>
+
+                                                <div className="replenishment-suggestion-inputs">
+                                                    <div className="replenishment-field">
+                                                        <label
+                                                            htmlFor={`quantity-${item.partId}`}
+                                                        >
+                                                            Planned Quantity
+                                                            <span className="replenishment-required">
+                                                                *
+                                                            </span>
+                                                        </label>
+
+                                                        <input
+                                                            id={`quantity-${item.partId}`}
+                                                            type="text"
+                                                            inputMode="numeric"
+                                                            className="replenishment-input"
+                                                            value={
+                                                                quantities[
+                                                                    item.partId
+                                                                ] ?? ""
+                                                            }
+                                                            disabled={disabled}
+                                                            aria-invalid={
+                                                                quantity === null
+                                                            }
+                                                            onChange={(event) =>
+                                                                setQuantities(
+                                                                    (current) => ({
+                                                                        ...current,
+                                                                        [item.partId]:
+                                                                            event.target
+                                                                                .value,
+                                                                    })
+                                                                )
+                                                            }
+                                                        />
+
+                                                        <span className="replenishment-field-hint">
+                                                            Adjust the suggested
+                                                            quantity if required.
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="replenishment-field">
+                                                        <label
+                                                            htmlFor={`reason-${item.partId}`}
+                                                        >
+                                                            Reason for Changing
+                                                            Suggestion
+                                                            {changed && (
+                                                                <span className="replenishment-required">
+                                                                    *
+                                                                </span>
+                                                            )}
+                                                        </label>
+
+                                                        <textarea
+                                                            id={`reason-${item.partId}`}
+                                                            className="replenishment-textarea"
+                                                            rows={2}
+                                                            maxLength={1000}
+                                                            placeholder="Explain why this quantity differs from the suggested amount..."
+                                                            value={
+                                                                reasons[
+                                                                    item.partId
+                                                                ] || ""
+                                                            }
+                                                            disabled={disabled}
+                                                            onChange={(event) =>
+                                                                setReasons(
+                                                                    (current) => ({
+                                                                        ...current,
+                                                                        [item.partId]:
+                                                                            event.target
+                                                                                .value,
+                                                                    })
+                                                                )
+                                                            }
+                                                        />
+
+                                                        <span className="replenishment-field-hint">
+                                                            A reason is required
+                                                            when changing the
+                                                            suggested quantity.
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                {changed && (
+                                                    <div className="replenishment-adjustment-notice">
+                                                        The planned quantity
+                                                        differs from the
+                                                        system suggestion.
+                                                        Provide a reason
+                                                        before creating the
+                                                        plan.
+                                                    </div>
+                                                )}
+                                            </article>
+                                        );
+                                    })}
+                                </div>
+                            </section>
+                        )}
+
+                        {busy && (
+                            <div className="replenishment-loading">
+                                <span className="replenishment-spinner" />
+                                <span>
+                                    {snapshot
+                                        ? "Creating restocking plan..."
+                                        : "Calculating suggestions..."}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                <footer className="replenishment-modal-footer">
+                    <button
+                        type="button"
+                        className="replenishment-secondary-btn"
+                        disabled={busy}
+                        onClick={handleClose}
                     >
-                        Calculate Suggestions
-                    </Button>
+                        Cancel
+                    </button>
 
-                    {snapshot && (
-                        <>
-                            <Typography variant="body2">
-                                Repair usage period:{" "}
-                                {formatReplenishmentDate(snapshot.usageFrom)}
-                                {" to "}
-                                {formatReplenishmentDate(snapshot.snapshotAt)}
-                                . Times shown in Bangladesh time.
-                            </Typography>
-
-                            <Alert severity="info">
-                                Suggested quantity = target − available
-                                stock − already ordered. Pending purchase
-                                orders are included to avoid duplicate
-                                purchasing while approval is pending.
-                            </Alert>
-
-                            {snapshot.items.map((item) => {
-                                const quantity =
-                                    parseReplenishmentQuantity(
-                                        quantities[item.partId] ?? ""
-                                    );
-
-                                const changed =
-                                    quantity !== item.suggestedQuantity;
-
-                                return (
-                                    <Paper
-                                        key={item.partId}
-                                        variant="outlined"
-                                        sx={{ p: 2 }}
-                                    >
-                                        <Stack spacing={1}>
-                                            <Typography variant="h6">
-                                                {item.partName}
-                                            </Typography>
-
-                                            <Typography variant="body2">
-                                                Available: {item.availableQuantity}
-                                                {" | Target: "}
-                                                {item.targetLevel}
-                                                {" | Repair usage (30 days): "}
-                                                {item.recentConsumption}
-                                            </Typography>
-
-                                            <Typography variant="body2">
-                                                Approved orders outstanding:{" "}
-                                                {item.approvedOutstandingQuantity}
-                                                {" | Pending approval: "}
-                                                {item.pendingOutstandingQuantity}
-                                            </Typography>
-
-                                            <Typography>
-                                                Suggested quantity:{" "}
-                                                {item.suggestedQuantity}
-                                            </Typography>
-
-                                            <TextField
-                                                label="Planned quantity"
-                                                required
-                                                value={
-                                                    quantities[item.partId] ?? ""
-                                                }
-                                                disabled={disabled}
-                                                error={quantity === null}
-                                                onChange={(event) =>
-                                                    setQuantities((current) => ({
-                                                        ...current,
-                                                        [item.partId]:
-                                                            event.target.value,
-                                                    }))
-                                                }
-                                                slotProps={{
-                                                    htmlInput: {
-                                                        inputMode: "numeric",
-                                                    },
-                                                }}
-                                            />
-
-                                            <TextField
-                                                label="Reason for changing suggestion"
-                                                required={changed}
-                                                multiline
-                                                minRows={2}
-                                                value={
-                                                    reasons[item.partId] || ""
-                                                }
-                                                disabled={disabled}
-                                                onChange={(event) =>
-                                                    setReasons((current) => ({
-                                                        ...current,
-                                                        [item.partId]:
-                                                            event.target.value,
-                                                    }))
-                                                }
-                                                slotProps={{
-                                                    htmlInput: {
-                                                        maxLength: 1000,
-                                                    },
-                                                }}
-                                            />
-                                        </Stack>
-                                    </Paper>
-                                );
-                            })}
-                        </>
-                    )}
-
-                    {busy && <CircularProgress size={24} />}
-                </Stack>
-            </DialogContent>
-
-            <DialogActions>
-                <Button disabled={busy} onClick={onClose}>
-                    Close
-                </Button>
-
-                <Button
-                    variant="contained"
-                    sx={replenishmentButtonStyle}
-                    disabled={
-                        disabled ||
-                        !title.trim() ||
-                        !validItems
-                    }
-                    onClick={save}
-                >
-                    Create Plan
-                </Button>
-            </DialogActions>
-        </Dialog>
+                    <button
+                        type="button"
+                        className="replenishment-primary-btn"
+                        disabled={
+                            disabled ||
+                            !title.trim() ||
+                            !validItems
+                        }
+                        onClick={save}
+                    >
+                        {busy && snapshot ? (
+                            <>
+                                <span className="replenishment-spinner replenishment-button-spinner" />
+                                Creating...
+                            </>
+                        ) : (
+                            "Create Restocking Plan"
+                        )}
+                    </button>
+                </footer>
+            </section>
+        </div>
     );
 }

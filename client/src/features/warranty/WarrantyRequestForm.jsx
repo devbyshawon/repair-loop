@@ -1,53 +1,353 @@
-import { useState } from 'react';
-import { Alert, Box, Button, Card, CardContent, FormControl, InputLabel, MenuItem, Select, Stack, TextField, Typography } from '@mui/material';
-const when = value => new Date(value).toLocaleString();
-export default function WarrantyRequestForm({ options, optionsPage, optionsTotal, onOptionsPage, busy, onCreate }) {
-  const available = options.filter(o => o.eligible);
-  const [selected, setSelected] = useState(available[0]?._id || '');
-  const [fault, setFault] = useState('');
-  const [method, setMethod] = useState('Walk-in');
-  const [files, setFiles] = useState([]);
-  const [error, setError] = useState('');
-  const option = available.find(o => o._id === selected);
-  function choose(event) {
-    const chosen = [...event.target.files]; event.target.value = '';
-    const next = [...files, ...chosen];
-    if (next.length > 3 || next.some(f => !['image/jpeg','image/png','image/webp'].includes(f.type) || f.size > 2 * 1024 * 1024) || next.reduce((n, f) => n + f.size, 0) > 4 * 1024 * 1024) {
-      setError('Choose up to 3 JPG, PNG or WebP images: 2 MB each and 4 MB total.'); return;
+import { useState } from "react";
+
+const when = (value) =>
+    value ? new Date(value).toLocaleString() : "—";
+
+export default function WarrantyRequestForm({
+    options,
+    optionsPage,
+    optionsTotal,
+    onOptionsPage,
+    busy,
+    onCreate,
+}) {
+    const available = options.filter((option) => option.eligible);
+
+    const [selected, setSelected] = useState(
+        available[0]?._id || ""
+    );
+
+    const [fault, setFault] = useState("");
+    const [method, setMethod] = useState("Walk-in");
+    const [files, setFiles] = useState([]);
+    const [error, setError] = useState("");
+
+    const option = available.find(
+        (item) => item._id === selected
+    );
+
+    function choose(event) {
+        const chosen = [...event.target.files];
+
+        event.target.value = "";
+
+        const next = [...files, ...chosen];
+
+        if (
+            next.length > 3 ||
+            next.some(
+                (file) =>
+                    ![
+                        "image/jpeg",
+                        "image/png",
+                        "image/webp",
+                    ].includes(file.type) ||
+                    file.size > 2 * 1024 * 1024
+            ) ||
+            next.reduce((total, file) => total + file.size, 0) >
+                4 * 1024 * 1024
+        ) {
+            setError(
+                "Choose up to 3 JPG, PNG or WebP images: 2 MB each and 4 MB total."
+            );
+            return;
+        }
+
+        setFiles(next);
+        setError("");
     }
-    setFiles(next); setError('');
-  }
-  async function submit(event) {
-    event.preventDefault(); setError('');
-    if (!option || !fault.trim() || !files.length) { setError('Choose a delivered repair, describe the recurring fault and attach evidence.'); return; }
-    const form = new FormData();
-    form.append('claim', JSON.stringify({ originalCase: selected, fault, followupMethod: method }));
-    files.forEach(file => form.append('evidence', file));
-    const result = await onCreate(form);
-    if (!result.ok) setError(result.message);
-  }
-  return <Card variant="outlined"><CardContent><Stack component="form" spacing={2} onSubmit={submit}>
-    <Typography variant="h5" component="h2">Request warranty support</Typography>
-    <Typography>Choose your original repaired device after its completed return delivery. Staff will review the recurring fault against the agreed coverage.</Typography>
-    {error && <Alert severity="error">{error}</Alert>}
-    {!available.length ? <Alert severity="info">No eligible delivered repair is available on this page. Completed repair work and a recorded return delivery are required.</Alert> : <>
-      <FormControl fullWidth><InputLabel id="warranty-source">Original delivered repair</InputLabel><Select labelId="warranty-source" label="Original delivered repair" value={option ? selected : ''} disabled={busy} onChange={e => setSelected(e.target.value)}>
-        {available.map(o => <MenuItem key={o._id} value={o._id}>{o.caseNumber} — {o.device}</MenuItem>)}
-      </Select></FormControl>
-      {option && <Box><Typography><b>Delivered:</b> {when(option.source.deliveredAt)}</Typography><Typography sx={{ whiteSpace:'pre-wrap' }}><b>Original repair scope:</b> {option.source.originalScope}</Typography>
-        <Typography sx={{ whiteSpace:'pre-wrap' }}><b>Agreed warranty terms:</b> {option.source.warrantyTerms}</Typography>
-        <Typography><b>Duration:</b> {option.source.agreedDurationDays === null ? 'Staff will verify the duration recorded in the original text terms.' : `${option.source.agreedDurationDays} days from delivery`}</Typography></Box>}
-      <TextField label="Recurring fault" multiline minRows={3} value={fault} required disabled={busy} slotProps={{htmlInput:{maxLength:4000}}} onChange={e => setFault(e.target.value)}/>
-      <FormControl fullWidth><InputLabel id="warranty-arrival">Follow-up arrival method</InputLabel><Select labelId="warranty-arrival" label="Follow-up arrival method" value={method} disabled={busy} onChange={e => setMethod(e.target.value)}>
-        <MenuItem value="Walk-in">Bring the device to the centre</MenuItem><MenuItem value="Pickup">Request pickup after staff creates the follow-up case</MenuItem>
-      </Select></FormControl>
-      <Typography>Attach 1–3 photos showing the recurring fault: JPG, PNG or WebP, at most 2 MB each and 4 MB total.</Typography>
-      <Button component="label" variant="outlined" disabled={busy || files.length >= 3}>Add evidence images<input hidden type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={choose}/></Button>
-      {files.map((f, i) => <Stack direction="row" alignItems="center" spacing={1} key={`${f.name}:${i}`}><Typography sx={{overflowWrap:'anywhere'}}>{f.name} ({Math.ceil(f.size/1024)} KB)</Typography><Button disabled={busy} onClick={() => setFiles(old => old.filter((_, n) => n !== i))}>Remove</Button></Stack>)}
-      <Alert severity="info">Submitting a claim requests a coverage review. Repair work starts after physical receipt and your acceptance of its quotation. Covered items will be quoted at zero charge.</Alert>
-      <Button type="submit" variant="contained" disabled={busy || !option || !fault.trim() || !files.length}>Submit warranty claim</Button>
-    </>}
-    <Stack direction="row" alignItems="center" spacing={1}><Button disabled={busy || optionsPage === 1} onClick={() => onOptionsPage(optionsPage - 1)}>Previous repairs</Button><Typography>Repair page {optionsPage} of {Math.max(1,Math.ceil(optionsTotal/10))}</Typography><Button disabled={busy || optionsPage * 10 >= optionsTotal} onClick={() => onOptionsPage(optionsPage + 1)}>Next repairs</Button></Stack>
-    {options.some(o => !o.eligible) && <details><summary>Why other delivered devices are unavailable</summary>{options.filter(o => !o.eligible).map(o => <Typography key={o._id} sx={{mt:1}}>{o.caseNumber}: {o.reason}</Typography>)}</details>}
-  </Stack></CardContent></Card>;
+
+    async function submit(event) {
+        event.preventDefault();
+        setError("");
+
+        if (!option || !fault.trim() || !files.length) {
+            setError(
+                "Choose a delivered repair, describe the recurring fault and attach evidence."
+            );
+            return;
+        }
+
+        const form = new FormData();
+
+        form.append(
+            "claim",
+            JSON.stringify({
+                originalCase: selected,
+                fault,
+                followupMethod: method,
+            })
+        );
+
+        files.forEach((file) => {
+            form.append("evidence", file);
+        });
+
+        const result = await onCreate(form);
+
+        if (!result.ok) {
+            setError(result.message);
+        } else {
+            setFault("");
+            setMethod("Walk-in");
+            setFiles([]);
+            setError("");
+        }
+    }
+
+    return (
+        <section className="customer-panel warranty-request-panel">
+            <div className="customer-panel-heading">
+                <div>
+                    <h2>Request Warranty Support</h2>
+                    <p>
+                        Submit a warranty claim for a previously repaired
+                        device after its completed return delivery.
+                    </p>
+                </div>
+            </div>
+
+            <form
+                className="warranty-request-form"
+                onSubmit={submit}
+            >
+                {error && (
+                    <div className="warranty-alert warranty-alert-error">
+                        {error}
+                    </div>
+                )}
+
+                {!available.length ? (
+                    <div className="warranty-alert warranty-alert-info">
+                        No eligible delivered repair is available on this
+                        page. Completed repair work and a recorded return
+                        delivery are required.
+                    </div>
+                ) : (
+                    <>
+                        <div className="warranty-form-grid">
+                            <label className="warranty-field warranty-field-full">
+                                <span>Original Delivered Repair</span>
+
+                                <select
+                                    value={option ? selected : ""}
+                                    disabled={busy}
+                                    onChange={(event) =>
+                                        setSelected(event.target.value)
+                                    }
+                                >
+                                    {available.map((item) => (
+                                        <option
+                                            key={item._id}
+                                            value={item._id}
+                                        >
+                                            {item.caseNumber} — {item.device}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        </div>
+
+                        {option && (
+                            <div className="warranty-information-box warranty-source-details">
+                                <h3>Original Repair Information</h3>
+
+                                <div className="warranty-detail-grid">
+                                    <div>
+                                        <span>Delivered</span>
+                                        <strong>
+                                            {when(option.source.deliveredAt)}
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Warranty Duration</span>
+                                        <strong>
+                                            {option.source.agreedDurationDays === null
+                                                ? "Staff verification required"
+                                                : `${option.source.agreedDurationDays} days from delivery`}
+                                        </strong>
+                                    </div>
+                                </div>
+
+                                <h4>Original Repair Scope</h4>
+                                <p className="warranty-pre-wrap">
+                                    {option.source.originalScope}
+                                </p>
+
+                                <h4>Agreed Warranty Terms</h4>
+                                <p className="warranty-pre-wrap">
+                                    {option.source.warrantyTerms}
+                                </p>
+                            </div>
+                        )}
+
+                        <div className="warranty-form-grid">
+                            <label className="warranty-field warranty-field-full">
+                                <span>Recurring Fault</span>
+
+                                <textarea
+                                    rows="4"
+                                    maxLength="4000"
+                                    value={fault}
+                                    required
+                                    disabled={busy}
+                                    placeholder="Describe the recurring issue with your device..."
+                                    onChange={(event) =>
+                                        setFault(event.target.value)
+                                    }
+                                />
+                            </label>
+
+                            <label className="warranty-field">
+                                <span>Follow-up Arrival Method</span>
+
+                                <select
+                                    value={method}
+                                    disabled={busy}
+                                    onChange={(event) =>
+                                        setMethod(event.target.value)
+                                    }
+                                >
+                                    <option value="Walk-in">
+                                        Bring the device to the centre
+                                    </option>
+
+                                    <option value="Pickup">
+                                        Request pickup after staff creates
+                                        the follow-up case
+                                    </option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div className="warranty-upload-section">
+                            <div>
+                                <h3>Evidence Images</h3>
+                                <p>
+                                    Attach 1–3 photos showing the recurring
+                                    fault. JPG, PNG or WebP, at most 2 MB
+                                    each and 4 MB total.
+                                </p>
+                            </div>
+
+                            <label className="warranty-upload-button">
+                                Add Evidence Images
+
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    multiple
+                                    hidden
+                                    disabled={busy || files.length >= 3}
+                                    onChange={choose}
+                                />
+                            </label>
+
+                            {files.length > 0 && (
+                                <div className="warranty-selected-files">
+                                    {files.map((file, index) => (
+                                        <div
+                                            className="warranty-selected-file"
+                                            key={`${file.name}:${index}`}
+                                        >
+                                            <span>
+                                                {file.name} (
+                                                {Math.ceil(file.size / 1024)} KB)
+                                            </span>
+
+                                            <button
+                                                type="button"
+                                                disabled={busy}
+                                                onClick={() =>
+                                                    setFiles((old) =>
+                                                        old.filter(
+                                                            (_, fileIndex) =>
+                                                                fileIndex !== index
+                                                        )
+                                                    )
+                                                }
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="warranty-alert warranty-alert-info">
+                            Submitting a claim requests a coverage review.
+                            Repair work starts after physical receipt and
+                            your acceptance of its quotation. Covered items
+                            will be quoted at zero charge.
+                        </div>
+
+                        <div className="warranty-form-actions">
+                            <button
+                                type="submit"
+                                className="warranty-primary-action"
+                                disabled={
+                                    busy ||
+                                    !option ||
+                                    !fault.trim() ||
+                                    !files.length
+                                }
+                            >
+                                Submit Warranty Claim
+                            </button>
+                        </div>
+                    </>
+                )}
+
+                <div className="warranty-pagination warranty-options-pagination">
+                    <button
+                        type="button"
+                        className="warranty-pagination-button"
+                        disabled={busy || optionsPage === 1}
+                        onClick={() =>
+                            onOptionsPage(optionsPage - 1)
+                        }
+                    >
+                        Previous Repairs
+                    </button>
+
+                    <span>
+                        Repair Page {optionsPage} of{" "}
+                        {Math.max(1, Math.ceil(optionsTotal / 10))}
+                    </span>
+
+                    <button
+                        type="button"
+                        className="warranty-pagination-button"
+                        disabled={
+                            busy ||
+                            optionsPage * 10 >= optionsTotal
+                        }
+                        onClick={() =>
+                            onOptionsPage(optionsPage + 1)
+                        }
+                    >
+                        Next Repairs
+                    </button>
+                </div>
+
+                {options.some((item) => !item.eligible) && (
+                    <details className="warranty-unavailable-details">
+                        <summary>
+                            Why Other Delivered Devices Are Unavailable
+                        </summary>
+
+                        {options
+                            .filter((item) => !item.eligible)
+                            .map((item) => (
+                                <p key={item._id}>
+                                    {item.caseNumber}: {item.reason}
+                                </p>
+                            ))}
+                    </details>
+                )}
+            </form>
+        </section>
+    );
 }

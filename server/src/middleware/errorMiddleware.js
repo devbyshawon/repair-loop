@@ -1,10 +1,8 @@
-const errorMiddleware = (error, req, res, next) => {
+const errorMiddleware = (error, res) => {
     console.error("Application Error:", error);
 
     if (error.name === "ValidationError") {
-        const messages = Object.values(error.errors).map(
-        (item) => item.message
-        );
+        const messages = Object.values(error.errors).map((item) => item.message);
 
         return res.status(400).json({
         success: false,

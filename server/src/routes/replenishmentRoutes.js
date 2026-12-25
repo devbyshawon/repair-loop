@@ -31,6 +31,8 @@ const canPrepare = authorizeRoles(
     "Admin"
 );
 
+const canCreate = authorizeRoles("Inventory Officer");
+
 const canReview = authorizeRoles(
     "Manager",
     "Admin"
@@ -53,16 +55,17 @@ router.get("/session", canView, (req, res) => {
                 role === "Inventory Officer" || role === "Admin",
             canReviewPlans:
                 role === "Manager" || role === "Admin",
+            canCreatePlans: role === "Inventory Officer",
         },
     });
 });
 
 router.get("/parts", canView, listParts);
 router.get("/offers", canPrepare, getSelectedOffers);
-router.post("/suggestions", canPrepare, getSuggestions);
+router.post("/suggestions", canCreate, getSuggestions);
 
 router.get("/", canView, listPlans);
-router.post("/", canPrepare, createPlan);
+router.post("/", canCreate, createPlan);
 
 router.get("/:id/purchasing", canView, getPlanPurchasing);
 

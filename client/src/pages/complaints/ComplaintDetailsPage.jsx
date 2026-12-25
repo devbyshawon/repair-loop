@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { getSession } from "../../utils/authSession";
 import {
     getComplaintById,
@@ -19,7 +19,6 @@ function formatDate(value) {
     if (!value) return "—";
 
     const date = new Date(value);
-
     if (Number.isNaN(date.getTime())) return "—";
 
     return date.toLocaleString("en-GB", {
@@ -59,21 +58,15 @@ function repairCaseLabel(repairCase) {
     );
 }
 
-function moneyFromPaisa(value) {
-    const amount = Number(value);
-
-    if (!Number.isFinite(amount)) return "—";
-
-    return `BDT ${(amount / 100).toLocaleString("en-BD", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    })}`;
-}
-
-export default function ComplaintDetailsPage() {
-    const { id } = useParams();
+export default function ComplaintDetailsPage({
+    complaintId,
+    isModal = false,
+    onClose,
+    onUpdated,
+}) {
+    const { id: routeId } = useParams();
     const location = useLocation();
-    const navigate = useNavigate();
+    const id = complaintId || routeId;
 
     const user = getSession()?.user || {};
     const role = user.role;
@@ -83,13 +76,14 @@ export default function ComplaintDetailsPage() {
     const [complaint, setComplaint] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [notice, setNotice] = useState(location.state?.successMessage || "");
+    const [notice, setNotice] = useState(
+        isModal ? "" : location.state?.successMessage || ""
+    );
     const [saving, setSaving] = useState(false);
 
     const [reviewStatus, setReviewStatus] = useState("Under Review");
     const [findings, setFindings] = useState("");
     const [customerMessage, setCustomerMessage] = useState("");
-
     const [customerResponse, setCustomerResponse] = useState("");
 
     const [decision, setDecision] = useState("Resolved");
@@ -97,12 +91,20 @@ export default function ComplaintDetailsPage() {
     const [correctiveAction, setCorrectiveAction] = useState("");
 
     const loadComplaint = useCallback(async () => {
+        if (!id) {
+            setError("Complaint reference is missing.");
+            setLoading(false);
+            return;
+        }
+
         setLoading(true);
         setError("");
 
         try {
             const response = await getComplaintById(id);
-            const record = response?.complaint || response?.data?.complaint;
+            const record =
+                response?.complaint ||
+                response?.data?.complaint;
 
             if (!record) {
                 throw new Error("Complaint information was not returned.");
@@ -123,6 +125,11 @@ export default function ComplaintDetailsPage() {
         loadComplaint();
     }, [loadComplaint]);
 
+    const reloadAfterAction = async () => {
+        await loadComplaint();
+        if (onUpdated) await onUpdated();
+    };
+
     const handleReview = async (event) => {
         event.preventDefault();
         setSaving(true);
@@ -140,7 +147,7 @@ export default function ComplaintDetailsPage() {
 
             await updateComplaintReview(id, payload);
             setNotice("Investigation update saved.");
-            await loadComplaint();
+            await reloadAfterAction();
         } catch (err) {
             setError(err?.message || "Unable to update the investigation.");
         } finally {
@@ -158,7 +165,7 @@ export default function ComplaintDetailsPage() {
             await submitCustomerResponse(id, customerResponse.trim());
             setCustomerResponse("");
             setNotice("Your response has been submitted.");
-            await loadComplaint();
+            await reloadAfterAction();
         } catch (err) {
             setError(err?.message || "Unable to submit your response.");
         } finally {
@@ -186,7 +193,7 @@ export default function ComplaintDetailsPage() {
                     : "Complaint rejected."
             );
 
-            await loadComplaint();
+            await reloadAfterAction();
         } catch (err) {
             setError(err?.message || "Unable to save the resolution.");
         } finally {
@@ -194,9 +201,10 @@ export default function ComplaintDetailsPage() {
         }
     };
 
-    const handleEvidenceOpen = async (evidence) => {
+    const handleEvidenceOpen = async (evidenceItem) => {
         try {
-            const response = await getComplaintEvidence(id, evidence._id);
+            const response = await getComplaintEvidence(id, evidenceItem._id);
+
             const blob =
                 response instanceof Blob
                     ? response
@@ -214,7 +222,8 @@ export default function ComplaintDetailsPage() {
             if (!opened) {
                 const link = document.createElement("a");
                 link.href = url;
-                link.download = evidence.filename || "complaint-evidence";
+                link.download =
+                    evidenceItem.filename || "complaint-evidence";
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
@@ -226,22 +235,98 @@ export default function ComplaintDetailsPage() {
         }
     };
 
+    const closeButton = isModal ? (
+        <button
+            type="button"
+            className="warranty-modal-close"
+            onClick={onClose}
+            disabled={saving}
+            aria-label="Close complaint details"
+        >
+            ×
+        </button>
+    ) : (
+        <Link to="/complaints" className="repair-refresh-btn">
+            Back to Complaints
+        </Link>
+    );
+
     if (loading) {
-        return (
-            <div className="f14-page repair-page">
-                <div className="f14-feedback">Loading complaint details...</div>
+        const loadingContent = (
+            <div className="warranty-loading">
+                <span className="warranty-loader" />
+                Loading complaint details…
             </div>
+        );
+
+        return isModal ? (
+            <div className="warranty-modal-backdrop f14-modal-backdrop">
+                <section
+                    className="warranty-modal f14-details-modal"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="f14-details-title"
+                >
+                    <header className="warranty-modal-header">
+                        <div>
+                            <p className="warranty-modal-eyebrow">
+                                COMPLAINT RECORD
+                            </p>
+                            <h2 id="f14-details-title">Complaint Details</h2>
+                        </div>
+                        {closeButton}
+                    </header>
+                    <div className="warranty-modal-body">{loadingContent}</div>
+                </section>
+            </div>
+        ) : (
+            <div className="f14-page repair-page">{loadingContent}</div>
         );
     }
 
     if (error && !complaint) {
-        return (
-            <div className="f14-page repair-page">
-                <div className="repair-alert" role="alert">{error}</div>
-                <Link to="/complaints" className="repair-table-action">
-                    Back to Complaints
-                </Link>
+        const errorContent = (
+            <>
+                <div className="warranty-alert warranty-alert-error" role="alert">
+                    {error}
+                </div>
+                {isModal ? (
+                    <button
+                        type="button"
+                        className="warranty-secondary-button"
+                        onClick={onClose}
+                    >
+                        Close
+                    </button>
+                ) : (
+                    <Link to="/complaints" className="repair-table-action">
+                        Back to Complaints
+                    </Link>
+                )}
+            </>
+        );
+
+        return isModal ? (
+            <div className="warranty-modal-backdrop f14-modal-backdrop">
+                <section
+                    className="warranty-modal f14-details-modal"
+                    role="dialog"
+                    aria-modal="true"
+                >
+                    <header className="warranty-modal-header">
+                        <div>
+                            <p className="warranty-modal-eyebrow">
+                                COMPLAINT RECORD
+                            </p>
+                            <h2>Complaint Details</h2>
+                        </div>
+                        {closeButton}
+                    </header>
+                    <div className="warranty-modal-body">{errorContent}</div>
+                </section>
             </div>
+        ) : (
+            <div className="f14-page repair-page">{errorContent}</div>
         );
     }
 
@@ -263,50 +348,36 @@ export default function ComplaintDetailsPage() {
         (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
     );
 
-    return (
-        <div className="farah-intake admin-intake repair-page f7-finance-page f14-page">
-            <header className="intake-page-header">
-                <div>
-                    <p className="intake-eyebrow">
-                        {isCustomer ? "CUSTOMER SUPPORT" : "SERVICE MANAGEMENT"}
-                    </p>
-                    <h1>Complaint Details</h1>
-                    <p>
-                        Review complaint information, evidence, and investigation history.
-                    </p>
-                </div>
-
-                <Link to="/complaints" className="repair-refresh-btn">
-                    Back to Complaints
-                </Link>
-            </header>
-
+    const detailsContent = (
+        <>
             {notice && (
-                <div className="repair-success" role="status">
+                <div className="warranty-alert warranty-alert-info" role="status">
                     {notice}
                 </div>
             )}
 
             {error && (
-                <div className="repair-alert" role="alert">
+                <div className="warranty-alert warranty-alert-error" role="alert">
                     {error}
                 </div>
             )}
 
-            <section className="intake-section f14-detail-card">
-                <div className="f14-detail-heading">
+            <section className="warranty-detail-section f14-detail-card">
+                <div className="warranty-detail-section-heading f14-detail-heading">
                     <div>
-                        <p className="intake-eyebrow">COMPLAINT REFERENCE</p>
-                        <h2>{complaint.complaintNumber}</h2>
+                        <p className="warranty-modal-eyebrow">
+                            COMPLAINT REFERENCE
+                        </p>
+                        <h3>{complaint.complaintNumber}</h3>
                         <p>{complaint.subject}</p>
                     </div>
 
-                    <span className={`intake-status ${statusClass(complaint.status)}`}>
+                    <span className={`warranty-status ${statusClass(complaint.status)}`}>
                         {complaint.status}
                     </span>
                 </div>
 
-                <div className="f14-detail-grid">
+                <div className="warranty-detail-grid f14-detail-grid">
                     <div>
                         <span>Category</span>
                         <strong>{complaint.category}</strong>
@@ -336,7 +407,9 @@ export default function ComplaintDetailsPage() {
                         <span>Related Invoice</span>
                         <strong>
                             {complaint.invoice?.invoiceNumber ||
-                                (complaint.invoice ? "Linked invoice" : "Not applicable")}
+                                (complaint.invoice
+                                    ? "Linked invoice"
+                                    : "Not applicable")}
                         </strong>
                     </div>
 
@@ -346,16 +419,16 @@ export default function ComplaintDetailsPage() {
                     </div>
                 </div>
 
-                <div className="f14-description">
-                    <h3>Complaint Description</h3>
+                <div className="f14-description warranty-information-box">
+                    <h4>Complaint Description</h4>
                     <p>{complaint.description}</p>
                 </div>
             </section>
 
-            <section className="intake-section">
-                <div className="intake-section-heading">
+            <section className="warranty-detail-section">
+                <div className="warranty-detail-section-heading">
                     <div>
-                        <h2>Supporting Evidence</h2>
+                        <h3>Supporting Evidence</h3>
                         <p>Files submitted with this complaint.</p>
                     </div>
                     <span className="repair-record-count">
@@ -364,7 +437,9 @@ export default function ComplaintDetailsPage() {
                 </div>
 
                 {evidence.length === 0 ? (
-                    <p className="f14-muted">No supporting evidence was attached.</p>
+                    <p className="f14-muted">
+                        No supporting evidence was attached.
+                    </p>
                 ) : (
                     <div className="f14-evidence-list">
                         {evidence.map((file) => (
@@ -379,7 +454,7 @@ export default function ComplaintDetailsPage() {
 
                                 <button
                                     type="button"
-                                    className="repair-table-action"
+                                    className="warranty-view-details"
                                     onClick={() => handleEvidenceOpen(file)}
                                 >
                                     Open File
@@ -391,23 +466,33 @@ export default function ComplaintDetailsPage() {
             </section>
 
             {complaint.resolution?.decision && (
-                <section className="intake-section">
-                    <div className="intake-section-heading">
+                <section className="warranty-detail-section">
+                    <div className="warranty-detail-section-heading">
                         <div>
-                            <h2>Resolution</h2>
+                            <h3>Resolution</h3>
                             <p>Final decision recorded by the service team.</p>
                         </div>
-                        <span className={`intake-status ${statusClass(complaint.resolution.decision)}`}>
+                        <span
+                            className={`warranty-status ${statusClass(
+                                complaint.resolution.decision
+                            )}`}
+                        >
                             {complaint.resolution.decision}
                         </span>
                     </div>
 
-                    <div className="f14-description">
-                        <h3>Findings</h3>
-                        <p>{complaint.resolution.findings || "No findings provided."}</p>
+                    <div className="f14-description warranty-information-box">
+                        <h4>Findings</h4>
+                        <p>
+                            {complaint.resolution.findings ||
+                                "No findings provided."}
+                        </p>
 
-                        <h3>Corrective Action</h3>
-                        <p>{complaint.resolution.correctiveAction || "No corrective action recorded."}</p>
+                        <h4>Corrective Action</h4>
+                        <p>
+                            {complaint.resolution.correctiveAction ||
+                                "No corrective action recorded."}
+                        </p>
 
                         <p className="f14-muted">
                             Recorded: {formatDate(complaint.resolution.resolvedAt)}
@@ -417,26 +502,32 @@ export default function ComplaintDetailsPage() {
             )}
 
             {canRespond && (
-                <section className="intake-section">
-                    <div className="intake-section-heading">
+                <section className="warranty-detail-section">
+                    <div className="warranty-detail-section-heading">
                         <div>
-                            <h2>Additional Information Requested</h2>
+                            <h3>Additional Information Requested</h3>
                             <p>
                                 The service team needs more information before continuing.
                             </p>
                         </div>
                     </div>
 
-                    <form className="f14-form" onSubmit={handleCustomerResponse}>
-                        <div className="f14-request-message">
+                    <form
+                        className="f14-form warranty-modal-form"
+                        onSubmit={handleCustomerResponse}
+                    >
+                        <div className="f14-request-message warranty-information-box">
                             {complaint.activity
-                                ?.filter((item) => item.action === "Information Requested")
+                                ?.filter(
+                                    (item) =>
+                                        item.action === "Information Requested"
+                                )
                                 .slice(-1)
                                 .map((item) => item.note)[0] ||
                                 "Please provide the additional information requested by the service team."}
                         </div>
 
-                        <div className="f14-form-field">
+                        <div className="f14-form-field warranty-field">
                             <label htmlFor="f14-customer-response">
                                 Your Response
                             </label>
@@ -451,14 +542,15 @@ export default function ComplaintDetailsPage() {
                                     setCustomerResponse(event.target.value)
                                 }
                                 placeholder="Enter the additional information..."
+                                disabled={saving}
                             />
                             <small>{customerResponse.length}/4000 characters</small>
                         </div>
 
-                        <div className="f14-form-actions">
+                        <div className="warranty-modal-actions">
                             <button
                                 type="submit"
-                                className="repair-primary-btn"
+                                className="warranty-primary-action"
                                 disabled={saving || !customerResponse.trim()}
                             >
                                 {saving ? "Submitting..." : "Submit Response"}
@@ -469,42 +561,57 @@ export default function ComplaintDetailsPage() {
             )}
 
             {canInvestigate && (
-                <section className="intake-section">
-                    <div className="intake-section-heading">
+                <section className="warranty-detail-section">
+                    <div className="warranty-detail-section-heading">
                         <div>
-                            <h2>Investigation Update</h2>
-                            <p>Record findings and update the complaint workflow.</p>
+                            <h3>Investigation Update</h3>
+                            <p>
+                                Record findings and update the complaint workflow.
+                            </p>
                         </div>
                     </div>
 
-                    <form className="f14-form" onSubmit={handleReview}>
-                        <div className="f14-form-field">
+                    <form
+                        className="f14-form warranty-modal-form"
+                        onSubmit={handleReview}
+                    >
+                        <div className="f14-form-field warranty-field">
                             <label htmlFor="f14-review-status">Next Status</label>
                             <select
                                 id="f14-review-status"
                                 value={reviewStatus}
-                                onChange={(event) => setReviewStatus(event.target.value)}
+                                onChange={(event) =>
+                                    setReviewStatus(event.target.value)
+                                }
+                                disabled={saving}
                             >
                                 <option value="Under Review">Under Review</option>
-                                <option value="Awaiting Customer">Awaiting Customer</option>
+                                <option value="Awaiting Customer">
+                                    Awaiting Customer
+                                </option>
                             </select>
                         </div>
 
-                        <div className="f14-form-field">
-                            <label htmlFor="f14-findings">Investigation Findings</label>
+                        <div className="f14-form-field warranty-field">
+                            <label htmlFor="f14-findings">
+                                Investigation Findings
+                            </label>
                             <textarea
                                 id="f14-findings"
                                 rows={5}
                                 maxLength={8000}
                                 value={findings}
-                                onChange={(event) => setFindings(event.target.value)}
+                                onChange={(event) =>
+                                    setFindings(event.target.value)
+                                }
                                 placeholder="Record investigation findings..."
+                                disabled={saving}
                             />
                             <small>{findings.length}/8000 characters</small>
                         </div>
 
                         {reviewStatus === "Awaiting Customer" && (
-                            <div className="f14-form-field">
+                            <div className="f14-form-field warranty-field">
                                 <label htmlFor="f14-customer-message">
                                     Message to Customer
                                 </label>
@@ -519,17 +626,20 @@ export default function ComplaintDetailsPage() {
                                         setCustomerMessage(event.target.value)
                                     }
                                     placeholder="Explain what additional information is needed..."
+                                    disabled={saving}
                                 />
                             </div>
                         )}
 
-                        <div className="f14-form-actions">
+                        <div className="warranty-modal-actions">
                             <button
                                 type="submit"
-                                className="repair-primary-btn"
+                                className="warranty-primary-action"
                                 disabled={saving}
                             >
-                                {saving ? "Saving..." : "Save Investigation Update"}
+                                {saving
+                                    ? "Saving..."
+                                    : "Save Investigation Update"}
                             </button>
                         </div>
                     </form>
@@ -537,28 +647,40 @@ export default function ComplaintDetailsPage() {
             )}
 
             {canResolve && (
-                <section className="intake-section">
-                    <div className="intake-section-heading">
+                <section className="warranty-detail-section">
+                    <div className="warranty-detail-section-heading">
                         <div>
-                            <h2>Resolve Complaint</h2>
-                            <p>Record the final decision and corrective action.</p>
+                            <h3>Resolve Complaint</h3>
+                            <p>
+                                Record the final decision and corrective action.
+                            </p>
                         </div>
                     </div>
 
-                    <form className="f14-form" onSubmit={handleResolution}>
-                        <div className="f14-form-field">
+                    <form
+                        className="f14-form warranty-modal-form"
+                        onSubmit={handleResolution}
+                    >
+                        <div className="f14-form-field warranty-field">
                             <label htmlFor="f14-decision">Decision</label>
                             <select
                                 id="f14-decision"
                                 value={decision}
-                                onChange={(event) => setDecision(event.target.value)}
+                                onChange={(event) =>
+                                    setDecision(event.target.value)
+                                }
+                                disabled={saving}
                             >
-                                <option value="Resolved">Resolve Complaint</option>
-                                <option value="Rejected">Reject Complaint</option>
+                                <option value="Resolved">
+                                    Resolve Complaint
+                                </option>
+                                <option value="Rejected">
+                                    Reject Complaint
+                                </option>
                             </select>
                         </div>
 
-                        <div className="f14-form-field">
+                        <div className="f14-form-field warranty-field">
                             <label htmlFor="f14-resolution-findings">
                                 Final Response / Findings
                             </label>
@@ -573,10 +695,11 @@ export default function ComplaintDetailsPage() {
                                     setResolutionFindings(event.target.value)
                                 }
                                 placeholder="Explain the decision and outcome..."
+                                disabled={saving}
                             />
                         </div>
 
-                        <div className="f14-form-field">
+                        <div className="f14-form-field warranty-field">
                             <label htmlFor="f14-corrective-action">
                                 Corrective Action
                             </label>
@@ -589,13 +712,14 @@ export default function ComplaintDetailsPage() {
                                     setCorrectiveAction(event.target.value)
                                 }
                                 placeholder="Describe any corrective action taken..."
+                                disabled={saving}
                             />
                         </div>
 
-                        <div className="f14-form-actions">
+                        <div className="warranty-modal-actions">
                             <button
                                 type="submit"
-                                className="repair-primary-btn"
+                                className="warranty-primary-action"
                                 disabled={saving || !resolutionFindings.trim()}
                             >
                                 {saving
@@ -611,13 +735,13 @@ export default function ComplaintDetailsPage() {
 
             <BillingCorrectionPanel
                 complaint={complaint}
-                onApplied={loadComplaint}
+                onApplied={reloadAfterAction}
             />
 
-            <section className="intake-section">
-                <div className="intake-section-heading">
+            <section className="warranty-detail-section">
+                <div className="warranty-detail-section-heading">
                     <div>
-                        <h2>Activity Timeline</h2>
+                        <h3>Activity Timeline</h3>
                         <p>Chronological history of this complaint.</p>
                     </div>
                     <span className="repair-record-count">
@@ -626,12 +750,17 @@ export default function ComplaintDetailsPage() {
                 </div>
 
                 {activity.length === 0 ? (
-                    <p className="f14-muted">No activity has been recorded.</p>
+                    <p className="f14-muted">
+                        No activity has been recorded.
+                    </p>
                 ) : (
-                    <div className="f14-timeline">
+                    <div className="f14-timeline warranty-history-list">
                         {activity.map((item, index) => (
-                            <article className="f14-timeline-item" key={item._id || index}>
-                                <div className="f14-timeline-marker" />
+                            <article
+                                className="f14-timeline-item warranty-history-item"
+                                key={item._id || index}
+                            >
+                                <div className="f14-timeline-marker warranty-history-dot" />
 
                                 <div className="f14-timeline-content">
                                     <div className="f14-timeline-heading">
@@ -643,7 +772,9 @@ export default function ComplaintDetailsPage() {
 
                                     <small>
                                         {actorLabel(item)}
-                                        {item.actorRole ? ` · ${item.actorRole}` : ""}
+                                        {item.actorRole
+                                            ? ` · ${item.actorRole}`
+                                            : ""}
                                     </small>
                                 </div>
                             </article>
@@ -651,6 +782,82 @@ export default function ComplaintDetailsPage() {
                     </div>
                 )}
             </section>
+        </>
+    );
+
+    if (isModal) {
+        return (
+            <div
+                className="warranty-modal-backdrop f14-modal-backdrop"
+                role="presentation"
+                onMouseDown={(event) => {
+                    if (
+                        event.target === event.currentTarget &&
+                        !saving
+                    ) {
+                        onClose?.();
+                    }
+                }}
+            >
+                <section
+                    className="warranty-modal f14-details-modal"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="f14-details-title"
+                >
+                    <header className="warranty-modal-header">
+                        <div>
+                            <p className="warranty-modal-eyebrow">
+                                {isCustomer
+                                    ? "CUSTOMER SUPPORT"
+                                    : "SERVICE MANAGEMENT"}
+                            </p>
+                            <h2 id="f14-details-title">Complaint Details</h2>
+                            <p>
+                                Review complaint information, evidence, and
+                                investigation history.
+                            </p>
+                        </div>
+
+                        {closeButton}
+                    </header>
+
+                    <div className="warranty-modal-body f14-details-body">
+                        {detailsContent}
+                    </div>
+
+                    <footer className="warranty-modal-footer">
+                        <button
+                            type="button"
+                            className="warranty-secondary-button"
+                            onClick={onClose}
+                            disabled={saving}
+                        >
+                            Close
+                        </button>
+                    </footer>
+                </section>
+            </div>
+        );
+    }
+
+    return (
+        <div className="farah-intake admin-intake repair-page f7-finance-page f14-page">
+            <header className="intake-page-header">
+                <div>
+                    <p className="intake-eyebrow">
+                        {isCustomer ? "CUSTOMER SUPPORT" : "SERVICE MANAGEMENT"}
+                    </p>
+                    <h1>Complaint Details</h1>
+                    <p>
+                        Review complaint information, evidence, and investigation history.
+                    </p>
+                </div>
+
+                {closeButton}
+            </header>
+
+            {detailsContent}
         </div>
     );
 }

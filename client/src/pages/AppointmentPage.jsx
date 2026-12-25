@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSession } from "../utils/authSession";
 import { createAppointmentService } from "../services/appointmentService";
+
+import "../styles/repair-warranty.css";
 import "../styles/appointments.css";
 
 const STAFF_ROLES = ["Manager", "Admin", "Technician"];
@@ -14,12 +16,6 @@ const formatDateTime = (value) => {
         timeStyle: "short",
         timeZone: "Asia/Dhaka",
     }).format(new Date(value));
-};
-
-const localDateTimeValue = (value) => {
-    const date = new Date(value);
-    const offset = date.getTimezoneOffset() * 60000;
-    return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 };
 
 const getId = (value) => {
@@ -42,6 +38,7 @@ const statusLabel = {
 const AppointmentPage = () => {
     const session = getSession();
     const role = session?.user?.role;
+
     const isCustomer = role === "Customer";
     const isTechnician = role === "Technician";
     const isManagement = MANAGEMENT_ROLES.includes(role);
@@ -55,6 +52,7 @@ const AppointmentPage = () => {
     const [services, setServices] = useState([]);
     const [slots, setSlots] = useState([]);
     const [appointments, setAppointments] = useState([]);
+    const [totalAppointments, setTotalAppointments] = useState(0);
 
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -63,11 +61,14 @@ const AppointmentPage = () => {
 
     const [statusFilter, setStatusFilter] = useState("");
     const [serviceFilter, setServiceFilter] = useState("");
+
     const [selectedSlot, setSelectedSlot] = useState("");
     const [description, setDescription] = useState("");
 
+    const [showBookingForm, setShowBookingForm] = useState(false);
     const [showServiceForm, setShowServiceForm] = useState(false);
     const [showSlotForm, setShowSlotForm] = useState(false);
+
     const [rescheduleTarget, setRescheduleTarget] = useState(null);
     const [attendanceTarget, setAttendanceTarget] = useState(null);
     const [cancelTarget, setCancelTarget] = useState(null);
@@ -114,8 +115,15 @@ const AppointmentPage = () => {
                 ]);
 
             setServices(Array.isArray(serviceResult) ? serviceResult : []);
-            setAppointments(
-                appointmentResult?.appointments || []
+
+            const appointmentRows =
+                appointmentResult?.appointments || [];
+
+            setAppointments(appointmentRows);
+            setTotalAppointments(
+                appointmentResult?.total ??
+                appointmentResult?.totalAppointments ??
+                appointmentRows.length
             );
 
             if (isCustomer) {
@@ -152,6 +160,11 @@ const AppointmentPage = () => {
         setNotice("");
     };
 
+    const refreshPage = () => {
+        loadData();
+        loadStaffSlots();
+    };
+
     const runAction = async (action, successMessage) => {
         resetMessages();
         setSubmitting(true);
@@ -159,8 +172,10 @@ const AppointmentPage = () => {
         try {
             await action();
             setNotice(successMessage);
+
             await loadData();
             await loadStaffSlots();
+
             return true;
         } catch (requestError) {
             setError(getErrorMessage(requestError));
@@ -189,6 +204,8 @@ const AppointmentPage = () => {
         if (success) {
             setSelectedSlot("");
             setDescription("");
+            setServiceFilter("");
+            setShowBookingForm(false);
         }
     };
 
@@ -210,6 +227,7 @@ const AppointmentPage = () => {
                 description: "",
                 durationMinutes: "30",
             });
+
             setShowServiceForm(false);
         }
     };
@@ -241,6 +259,7 @@ const AppointmentPage = () => {
                 endAt: "",
                 capacity: "1",
             });
+
             setShowSlotForm(false);
         }
     };
@@ -352,9 +371,17 @@ const AppointmentPage = () => {
         [slots, rescheduleTarget]
     );
 
-    if (!session || !isCustomer && !isStaff) {
+    const availableBookingSlots = useMemo(
+        () => slots.filter((slot) =>
+            slot.status === "OPEN" &&
+            slot.bookedCount < slot.capacity
+        ),
+        [slots]
+    );
+
+    if (!session || (!isCustomer && !isStaff)) {
         return (
-            <main className="appointment-page">
+            <main className="warranty-page appointment-page">
                 <div className="appointment-empty">
                     You do not have permission to access appointments.
                 </div>
@@ -363,756 +390,1109 @@ const AppointmentPage = () => {
     }
 
     return (
-        <main className="appointment-page">
-            <header className="appointment-header">
-                <div>
-                    <span className="appointment-eyebrow">REPAIRLOOP SERVICES</span>
-                    <h1>{isCustomer ? "My Appointments" : "Appointment Management"}</h1>
-                    <p>
-                        {isCustomer
-                            ? "Book an inspection, manage your bookings and check appointment details."
-                            : "Manage appointment services, availability and attendance."}
-                    </p>
-                </div>
+        <main className="warranty-page appointment-page">
+            <div className="warranty-page-inner">
 
-                <button
-                    type="button"
-                    className="appointment-secondary-btn"
-                    onClick={() => {
-                        loadData();
-                        loadStaffSlots();
-                    }}
-                    disabled={loading}
-                >
-                    Refresh
-                </button>
-            </header>
+                {/* PAGE HEADER */}
+                <header className="warranty-page-header appointment-page-header">
+                    <div className="warranty-page-heading">
+                        <h1>
+                            {isCustomer
+                                ? "My Appointments"
+                                : "Appointment Management"}
+                        </h1>
 
-            {error && <div className="appointment-alert error">{error}</div>}
-            {notice && <div className="appointment-alert success">{notice}</div>}
-
-            {isCustomer && (
-                <section className="appointment-panel">
-                    <div className="appointment-section-heading">
-                        <div>
-                            <h2>Book an appointment</h2>
-                            <p>Choose a service and an available time slot.</p>
-                        </div>
+                        <p>
+                            {isCustomer
+                                ? "Book an inspection, manage your bookings and check appointment details."
+                                : "Manage appointment services, availability and attendance."}
+                        </p>
                     </div>
 
-                    <form className="appointment-form" onSubmit={handleBook}>
-                        <label className="appointment-field">
-                            <span>Service type</span>
-                            <select
-                                value={serviceFilter}
-                                onChange={(event) => {
-                                    setServiceFilter(event.target.value);
-                                    setSelectedSlot("");
+                    <div className="warranty-header-actions">
+                        {isCustomer && (
+                            <button
+                                type="button"
+                                className="warranty-primary-action"
+                                onClick={() => {
+                                    resetMessages();
+                                    setShowBookingForm(true);
                                 }}
                             >
-                                <option value="">All available services</option>
-                                {services.map((service) => (
-                                    <option key={service._id} value={service._id}>
-                                        {service.name} ({service.durationMinutes} min)
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
+                                Book an Appointment
+                            </button>
+                        )}
+                    </div>
+                </header>
 
-                        <label className="appointment-field">
-                            <span>Available appointment slot</span>
-                            <select
-                                value={selectedSlot}
-                                onChange={(event) => setSelectedSlot(event.target.value)}
-                                required
-                            >
-                                <option value="">Choose a slot</option>
-                                {slots.map((slot) => (
-                                    <option key={slot._id} value={slot._id}>
-                                        {slot.serviceType?.name || "Service"} —{" "}
-                                        {formatDateTime(slot.startAt)} —{" "}
-                                        {slot.capacity - slot.bookedCount} spot(s) left
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
+                {/* ALERTS */}
+                {error && (
+                    <div className="warranty-alert warranty-alert-error">
+                        {error}
+                        <button
+                            type="button"
+                            aria-label="Dismiss error"
+                            onClick={() => setError("")}
+                        >
+                            ×
+                        </button>
+                    </div>
+                )}
 
-                        <label className="appointment-field full">
-                            <span>Describe your device problem</span>
-                            <textarea
-                                value={description}
-                                onChange={(event) => setDescription(event.target.value)}
-                                minLength={5}
-                                maxLength={1000}
-                                rows={4}
-                                placeholder="Describe the device and the issue you want inspected..."
-                                required
-                            />
-                        </label>
+                {notice && (
+                    <div className="warranty-alert warranty-alert-success">
+                        {notice}
+                        <button
+                            type="button"
+                            aria-label="Dismiss notification"
+                            onClick={() => setNotice("")}
+                        >
+                            ×
+                        </button>
+                    </div>
+                )}
 
-                        <div className="appointment-form-actions">
+                {/* APPOINTMENT SERVICES */}
+                {isManagement && (
+                    <section className="customer-panel appointment-panel">
+                        <div className="customer-panel-heading">
+                            <div>
+                                <h2>Appointment Services</h2>
+                                <p>
+                                    Configure the services customers can book.
+                                </p>
+                            </div>
+
                             <button
-                                className="appointment-primary-btn"
-                                type="submit"
-                                disabled={submitting || !selectedSlot}
+                                type="button"
+                                className="warranty-primary-action"
+                                onClick={() => {
+                                    resetMessages();
+                                    setShowServiceForm(true);
+                                }}
                             >
-                                {submitting ? "Booking..." : "Confirm appointment"}
+                                Add Service
                             </button>
                         </div>
-                    </form>
-                </section>
-            )}
 
-            {isManagement && (
-                <section className="appointment-panel">
-                    <div className="appointment-section-heading">
-                        <div>
-                            <h2>Appointment services</h2>
-                            <p>Configure the services customers can book.</p>
+                        <div className="warranty-table-wrap">
+                            <table className="warranty-table appointment-table">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Code</th>
+                                        <th>Duration</th>
+                                        <th>Description</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {services.map((service) => (
+                                        <tr key={service._id}>
+                                            <td data-label="Service">
+                                                <strong>{service.name}</strong>
+                                            </td>
+
+                                            <td data-label="Code">
+                                                {service.code}
+                                            </td>
+
+                                            <td data-label="Duration">
+                                                {service.durationMinutes} min
+                                            </td>
+
+                                            <td data-label="Description">
+                                                {service.description || "—"}
+                                            </td>
+
+                                            <td data-label="Status">
+                                                <span
+                                                    className={`warranty-status ${
+                                                        service.isActive
+                                                            ? "warranty-status-resolved"
+                                                            : "warranty-status-closed"
+                                                    }`}
+                                                >
+                                                    {service.isActive
+                                                        ? "Active"
+                                                        : "Inactive"}
+                                                </span>
+                                            </td>
+
+                                            <td data-label="Action">
+                                                <button
+                                                    type="button"
+                                                    className="appointment-text-btn"
+                                                    onClick={() => handleServiceStatus(service)}
+                                                    disabled={submitting}
+                                                >
+                                                    {service.isActive
+                                                        ? "Deactivate"
+                                                        : "Activate"}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+
+                                    {!services.length && (
+                                        <tr>
+                                            <td
+                                                colSpan="6"
+                                                className="appointment-table-empty"
+                                            >
+                                                No services found.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
                         </div>
+                    </section>
+                )}
+
+                {/* APPOINTMENT SLOTS */}
+                {isStaff && (
+                    <section className="customer-panel appointment-panel">
+                        <div className="customer-panel-heading">
+                            <div>
+                                <h2>Appointment Slots</h2>
+                                <p>
+                                    Create and manage appointment availability.
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="warranty-primary-action"
+                                onClick={() => {
+                                    resetMessages();
+                                    setShowSlotForm(true);
+                                }}
+                            >
+                                Create Slot
+                            </button>
+                        </div>
+
+                        <div className="warranty-table-wrap">
+                            <table className="warranty-table appointment-table">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Start</th>
+                                        <th>End</th>
+                                        <th>Technician</th>
+                                        <th>Capacity</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {slots.map((slot) => (
+                                        <tr key={slot._id}>
+                                            <td data-label="Service">
+                                                <strong>{slot.serviceType?.name || "—"}</strong>
+                                            </td>
+
+                                            <td data-label="Start">
+                                                {formatDateTime(slot.startAt)}
+                                            </td>
+
+                                            <td data-label="End">
+                                                {formatDateTime(slot.endAt)}
+                                            </td>
+
+                                            <td data-label="Technician">
+                                                {slot.assignedPersonnel?.fullName ||
+                                                    "Assigned technician"}
+                                            </td>
+
+                                            <td data-label="Capacity">
+                                                {slot.bookedCount} / {slot.capacity}
+                                            </td>
+
+                                            <td data-label="Status">
+                                                <span
+                                                    className={`warranty-status ${
+                                                        slot.status === "OPEN"
+                                                            ? "warranty-status-resolved"
+                                                            : "warranty-status-closed"
+                                                    }`}
+                                                >
+                                                    {slot.status}
+                                                </span>
+                                            </td>
+
+                                            <td data-label="Action">
+                                                <button
+                                                    type="button"
+                                                    className="appointment-text-btn"
+                                                    onClick={() => handleSlotStatus(slot)}
+                                                    disabled={submitting}
+                                                >
+                                                    {slot.status === "OPEN"
+                                                        ? "Close"
+                                                        : "Reopen"}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+
+                                    {!slots.length && (
+                                        <tr>
+                                            <td
+                                                colSpan="7"
+                                                className="appointment-table-empty"
+                                            >
+                                                No slots found.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                )}
+
+                {/* APPOINTMENT RECORDS */}
+                <section className="customer-panel appointment-panel">
+                    <div className="customer-panel-heading appointment-records-heading">
+                        <div>
+                            <h2>
+                                {isCustomer
+                                    ? "My Booking History"
+                                    : isTechnician
+                                        ? "My Appointment"
+                                        : "Appointment"}
+                            </h2>
+
+                            <p>
+                                {isCustomer
+                                    ? "Review your upcoming and previous appointments."
+                                    : "Review bookings and update attendance when appropriate."}
+                            </p>
+                        </div>
+
+                        <span className="warranty-total-count">
+                            {totalAppointments} appointment(s)
+                        </span>
+                    </div>
+
+                    <div className="warranty-claims-toolbar appointment-records-toolbar">
+                        <label className="warranty-field appointment-status-filter">
+                            <span>Status</span>
+                            <select
+                                value={statusFilter}
+                                onChange={(event) =>
+                                    setStatusFilter(event.target.value)
+                                }
+                            >
+                                <option value="">All statuses</option>
+                                <option value="BOOKED">Booked</option>
+                                <option value="CANCELLED">Cancelled</option>
+                                <option value="ATTENDED">Attended</option>
+                                <option value="NO_SHOW">Missed</option>
+                            </select>
+                        </label>
 
                         <button
                             type="button"
-                            className="appointment-primary-btn"
-                            onClick={() => setShowServiceForm((value) => !value)}
+                            className="warranty-secondary-button manager-refresh-button"
+                            onClick={refreshPage}
+                            disabled={loading}
                         >
-                            {showServiceForm ? "Close form" : "Add service"}
+                            Refresh
                         </button>
                     </div>
 
-
-                    {/* CREATE SERVICE MODAL */}
-                    {showServiceForm && (
-                        <div
-                            className="appointment-modal-backdrop"
-                            onMouseDown={(event) => {
-                                if (event.target === event.currentTarget) {
-                                    setShowServiceForm(false);
-                                }
-                            }}
-                        >
-                            <form
-                                className="appointment-modal"
-                                onSubmit={handleCreateService}
-                            >
-                                <div className="appointment-modal-header">
-                                    <div>
-                                        <span className="appointment-eyebrow">SERVICE CONFIGURATION</span>
-                                        <h2>Create appointment service</h2>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        aria-label="Close"
-                                        onClick={() => setShowServiceForm(false)}
-                                    >
-                                        ×
-                                    </button>
-                                </div>
-
-                                <label className="appointment-field">
-                                    <span>Service name</span>
-                                    <input
-                                        value={serviceForm.name}
-                                        onChange={(event) => setServiceForm({
-                                            ...serviceForm,
-                                            name: event.target.value,
-                                        })}
-                                        minLength={2}
-                                        maxLength={100}
-                                        required
-                                    />
-                                </label>
-
-                                <label className="appointment-field">
-                                    <span>Service code</span>
-                                    <input
-                                        value={serviceForm.code}
-                                        onChange={(event) => setServiceForm({
-                                            ...serviceForm,
-                                            code: event.target.value.toUpperCase(),
-                                        })}
-                                        minLength={2}
-                                        maxLength={30}
-                                        pattern="[A-Za-z0-9_-]+"
-                                        required
-                                    />
-                                </label>
-
-                                <label className="appointment-field">
-                                    <span>Duration (minutes)</span>
-                                    <input
-                                        type="number"
-                                        min="5"
-                                        max="480"
-                                        value={serviceForm.durationMinutes}
-                                        onChange={(event) => setServiceForm({
-                                            ...serviceForm,
-                                            durationMinutes: event.target.value,
-                                        })}
-                                        required
-                                    />
-                                </label>
-
-                                <label className="appointment-field">
-                                    <span>Description</span>
-                                    <textarea
-                                        rows={3}
-                                        maxLength={1000}
-                                        value={serviceForm.description}
-                                        onChange={(event) => setServiceForm({
-                                            ...serviceForm,
-                                            description: event.target.value,
-                                        })}
-                                    />
-                                </label>
-
-                                <div className="appointment-modal-actions">
-                                    <button
-                                        type="button"
-                                        className="appointment-secondary-btn"
-                                        onClick={() => setShowServiceForm(false)}
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        className="appointment-primary-btn"
-                                        disabled={submitting}
-                                    >
-                                        {submitting ? "Creating..." : "Create service"}
-                                    </button>
-                                </div>
-                            </form>
+                    {loading ? (
+                        <div className="warranty-loading">
+                            <span className="warranty-loader" />
+                            Loading appointments...
                         </div>
-                    )}
+                    ) : (
+                        <div className="warranty-table-wrap">
+                            <table className="warranty-table appointment-table">
+                                <thead>
+                                    <tr>
+                                        <th>Appointment</th>
+                                        {!isCustomer && <th>Customer</th>}
+                                        <th>Service</th>
+                                        <th>Schedule</th>
+                                        <th>Technician</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
 
-                    {/* CREATE SLOT MODAL */}
-                    {showSlotForm && (
-                        <div
-                            className="appointment-modal-backdrop"
-                            onMouseDown={(event) => {
-                                if (event.target === event.currentTarget) {
-                                    setShowSlotForm(false);
-                                }
-                            }}
-                        >
-                            <form
-                                className="appointment-modal"
-                                onSubmit={handleCreateSlot}
-                            >
-                                <div className="appointment-modal-header">
-                                    <div>
-                                        <span className="appointment-eyebrow">SCHEDULE CONFIGURATION</span>
-                                        <h2>Create appointment slot</h2>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        aria-label="Close"
-                                        onClick={() => setShowSlotForm(false)}
-                                    >
-                                        ×
-                                    </button>
-                                </div>
+                                <tbody>
+                                    {appointments.map((appointment) => {
+                                        const canAct =
+                                            appointment.status === "BOOKED";
 
-                                <label className="appointment-field">
-                                    <span>Service type</span>
-                                    <select
-                                        value={slotForm.serviceType}
-                                        onChange={(event) => setSlotForm({
-                                            ...slotForm,
-                                            serviceType: event.target.value,
-                                        })}
-                                        required
-                                    >
-                                        <option value="">Choose service</option>
-                                        {services
-                                            .filter((service) => service.isActive)
-                                            .map((service) => (
-                                                <option key={service._id} value={service._id}>
-                                                    {service.name}
-                                                </option>
-                                            ))}
-                                    </select>
-                                </label>
+                                        return (
+                                            <tr key={appointment._id}>
+                                                <td data-label="Appointment">
+                                                    <strong className="appointment-number">
+                                                        {appointment.appointmentNumber}
+                                                    </strong>
+                                                    <small>
+                                                        {appointment.deviceDescription}
+                                                    </small>
+                                                </td>
 
-                                {isManagement && (
-                                    <label className="appointment-field">
-                                        <span>Assigned technician ID</span>
-                                        <input
-                                            value={slotForm.assignedPersonnel}
-                                            onChange={(event) => setSlotForm({
-                                                ...slotForm,
-                                                assignedPersonnel: event.target.value,
-                                            })}
-                                            placeholder="Technician MongoDB ObjectId"
-                                            required
-                                        />
-                                        <small>
-                                            Enter the ID of an active Technician account.
-                                        </small>
-                                    </label>
-                                )}
+                                                {!isCustomer && (
+                                                    <td data-label="Customer">
+                                                        <strong className="appointment-customer-name">
+                                                            {appointment.customer?.fullName || "—"}
+                                                        </strong>
+                                                        <small className="appointment-customer-email">
+                                                            {appointment.customer?.email || ""}
+                                                        </small>
+                                                    </td>
+                                                )}
 
-                                <label className="appointment-field">
-                                    <span>Start date and time</span>
-                                    <input
-                                        type="datetime-local"
-                                        value={slotForm.startAt}
-                                        onChange={(event) => setSlotForm({
-                                            ...slotForm,
-                                            startAt: event.target.value,
-                                        })}
-                                        required
-                                    />
-                                </label>
+                                                <td data-label="Service">
+                                                    {appointment.serviceType?.name || "—"}
+                                                </td>
 
-                                <label className="appointment-field">
-                                    <span>End date and time</span>
-                                    <input
-                                        type="datetime-local"
-                                        value={slotForm.endAt}
-                                        onChange={(event) => setSlotForm({
-                                            ...slotForm,
-                                            endAt: event.target.value,
-                                        })}
-                                        required
-                                    />
-                                </label>
+                                                <td data-label="Schedule">
+                                                    {formatDateTime(
+                                                        appointment.slot?.startAt
+                                                    )}
+                                                </td>
 
-                                <label className="appointment-field">
-                                    <span>Slot capacity</span>
-                                    <input
-                                        type="number"
-                                        min="1"
-                                        max="1000"
-                                        value={slotForm.capacity}
-                                        onChange={(event) => setSlotForm({
-                                            ...slotForm,
-                                            capacity: event.target.value,
-                                        })}
-                                        required
-                                    />
-                                </label>
+                                                <td data-label="Technician">
+                                                    {appointment.assignedPersonnel?.fullName || "—"}
+                                                </td>
 
-                                <div className="appointment-modal-actions">
-                                    <button
-                                        type="button"
-                                        className="appointment-secondary-btn"
-                                        onClick={() => setShowSlotForm(false)}
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        className="appointment-primary-btn"
-                                        disabled={submitting}
-                                    >
-                                        {submitting ? "Saving..." : "Create slot"}
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    )}
+                                                <td data-label="Status">
+                                                    <span
+                                                        className={`warranty-status ${
+                                                            appointment.status === "BOOKED"
+                                                                ? "warranty-status-submitted"
+                                                                : appointment.status === "ATTENDED"
+                                                                    ? "warranty-status-resolved"
+                                                                    : "warranty-status-closed"
+                                                        }`}
+                                                    >
+                                                        {statusLabel[appointment.status] ||
+                                                            appointment.status}
+                                                    </span>
+                                                </td>
 
-                    <div className="appointment-service-list">
-                        {services.map((service) => (
-                            <article className="appointment-service-card" key={service._id}>
-                                <div>
-                                    <strong>{service.name}</strong>
-                                    <span>{service.code} · {service.durationMinutes} minutes</span>
-                                    {service.description && <p>{service.description}</p>}
-                                </div>
+                                                <td data-label="Actions">
+                                                    <div className="appointment-action-group">
+                                                        {canAct && (
+                                                            <>
+                                                                <button
+                                                                    type="button"
+                                                                    className="appointment-text-btn"
+                                                                    onClick={() =>
+                                                                        openReschedule(appointment)
+                                                                    }
+                                                                >
+                                                                    Reschedule
+                                                                </button>
 
-                                <div className="appointment-service-actions">
-                                    <span className={`appointment-status ${service.isActive ? "active" : "inactive"}`}>
-                                        {service.isActive ? "Active" : "Inactive"}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        className="appointment-text-btn"
-                                        onClick={() => handleServiceStatus(service)}
-                                    >
-                                        {service.isActive ? "Deactivate" : "Activate"}
-                                    </button>
-                                </div>
-                            </article>
-                        ))}
-                        {!services.length && <p className="appointment-muted">No services found.</p>}
-                    </div>
-                </section>
-            )}
+                                                                <button
+                                                                    type="button"
+                                                                    className="appointment-text-btn danger"
+                                                                    onClick={() => {
+                                                                        resetMessages();
+                                                                        setCancelTarget(appointment);
+                                                                        setActionNote("");
+                                                                    }}
+                                                                >
+                                                                    Cancel
+                                                                </button>
 
-            {isStaff && (
-                <section className="appointment-panel">
-                    <div className="appointment-section-heading">
-                        <div>
-                            <h2>Appointment slots</h2>
-                            <p>Create and manage appointment availability.</p>
-                        </div>
-
-                        <button
-                            type="button"
-                            className="appointment-primary-btn"
-                            onClick={() => setShowSlotForm((value) => !value)}
-                        >
-                            {showSlotForm ? "Close form" : "Create slot"}
-                        </button>
-                    </div>
-
-                    {showSlotForm && (
-                        <form className="appointment-form" onSubmit={handleCreateSlot}>
-                            <label className="appointment-field">
-                                <span>Service type</span>
-                                <select
-                                    value={slotForm.serviceType}
-                                    onChange={(event) => setSlotForm({
-                                        ...slotForm,
-                                        serviceType: event.target.value,
+                                                                {!isCustomer && (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="appointment-text-btn"
+                                                                        onClick={() => {
+                                                                            resetMessages();
+                                                                            setAttendanceTarget(appointment);
+                                                                            setActionNote("");
+                                                                        }}
+                                                                    >
+                                                                        Attendance
+                                                                    </button>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
                                     })}
+
+                                    {!appointments.length && (
+                                        <tr>
+                                            <td
+                                                colSpan={isCustomer ? "6" : "7"}
+                                                className="appointment-table-empty"
+                                            >
+                                                No appointments found.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </section>
+            </div>
+
+            
+            {/* CUSTOMER BOOKING MODAL */}
+            {isCustomer && showBookingForm && (
+                <div
+                    className="appointment-modal-backdrop"
+                    onMouseDown={(event) => {
+                        if (
+                            event.target === event.currentTarget &&
+                            !submitting
+                        ) {
+                            setShowBookingForm(false);
+                        }
+                    }}
+                >
+                    <form
+                        className="appointment-modal"
+                        onSubmit={handleBook}
+                    >
+                        <div className="appointment-modal-header">
+                            <div>
+                                <span className="appointment-eyebrow">
+                                    REPAIRLOOP SERVICES
+                                </span>
+                                <h2>Book an Appointment</h2>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="appointment-modal-close"
+                                aria-label="Close"
+                                onClick={() => setShowBookingForm(false)}
+                                disabled={submitting}
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <div className="appointment-modal-body">
+                            <div className="appointment-field">
+                                <label>Service type</label>
+                                <select
+                                    value={serviceFilter}
+                                    onChange={(event) => {
+                                        setServiceFilter(event.target.value);
+                                        setSelectedSlot("");
+                                    }}
+                                >
+                                    <option value="">
+                                        All available services
+                                    </option>
+
+                                    {services
+                                        .filter((service) => service.isActive)
+                                        .map((service) => (
+                                            <option
+                                                key={service._id}
+                                                value={service._id}
+                                            >
+                                                {service.name} (
+                                                {service.durationMinutes} min)
+                                            </option>
+                                        ))}
+                                </select>
+                            </div>
+
+                            <div className="appointment-field">
+                                <label>Available appointment slot</label>
+                                <select
+                                    value={selectedSlot}
+                                    onChange={(event) =>
+                                        setSelectedSlot(event.target.value)
+                                    }
                                     required
                                 >
-                                    <option value="">Choose service</option>
-                                    {services.filter((service) => service.isActive).map((service) => (
-                                        <option key={service._id} value={service._id}>
-                                            {service.name}
+                                    <option value="">Choose a slot</option>
+
+                                    {availableBookingSlots.map((slot) => (
+                                        <option
+                                            key={slot._id}
+                                            value={slot._id}
+                                        >
+                                            {slot.serviceType?.name || "Service"} —{" "}
+                                            {formatDateTime(slot.startAt)} —{" "}
+                                            {slot.capacity - slot.bookedCount} spot(s) left
                                         </option>
                                     ))}
                                 </select>
-                            </label>
+
+                                {!availableBookingSlots.length && (
+                                    <small>
+                                        No available slots found for the selected service.
+                                    </small>
+                                )}
+                            </div>
+
+                            <div className="appointment-field">
+                                <label>Describe your device problem</label>
+                                <textarea
+                                    value={description}
+                                    onChange={(event) =>
+                                        setDescription(event.target.value)
+                                    }
+                                    minLength={5}
+                                    maxLength={1000}
+                                    rows={4}
+                                    placeholder="Describe the device and the issue you want inspected..."
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div className="appointment-modal-actions">
+                            <button
+                                type="button"
+                                className="appointment-secondary-btn"
+                                onClick={() => setShowBookingForm(false)}
+                                disabled={submitting}
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="submit"
+                                className="appointment-primary-btn"
+                                disabled={submitting || !selectedSlot}
+                            >
+                                {submitting ? "Booking..." : "Confirm Appointment"}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
+
+            {/* CREATE SERVICE MODAL */}
+            {isManagement && showServiceForm && (
+                <div
+                    className="appointment-modal-backdrop"
+                    onMouseDown={(event) => {
+                        if (
+                            event.target === event.currentTarget &&
+                            !submitting
+                        ) {
+                            setShowServiceForm(false);
+                        }
+                    }}
+                >
+                    <form
+                        className="appointment-modal"
+                        onSubmit={handleCreateService}
+                    >
+                        <div className="appointment-modal-header">
+                            <div>
+                                <span className="appointment-eyebrow">
+                                    SERVICE CONFIGURATION
+                                </span>
+                                <h2>Create Appointment Service</h2>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="appointment-modal-close"
+                                aria-label="Close"
+                                onClick={() => setShowServiceForm(false)}
+                                disabled={submitting}
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <div className="appointment-modal-body">
+                            <div className="appointment-field">
+                                <label>Service name</label>
+                                <input
+                                    value={serviceForm.name}
+                                    onChange={(event) =>
+                                        setServiceForm({
+                                            ...serviceForm,
+                                            name: event.target.value,
+                                        })
+                                    }
+                                    minLength={2}
+                                    maxLength={100}
+                                    required
+                                />
+                            </div>
+
+                            <div className="appointment-field">
+                                <label>Service code</label>
+                                <input
+                                    value={serviceForm.code}
+                                    onChange={(event) =>
+                                        setServiceForm({
+                                            ...serviceForm,
+                                            code: event.target.value.toUpperCase(),
+                                        })
+                                    }
+                                    minLength={2}
+                                    maxLength={30}
+                                    pattern="[A-Za-z0-9_-]+"
+                                    required
+                                />
+                            </div>
+
+                            <div className="appointment-field">
+                                <label>Duration (minutes)</label>
+                                <input
+                                    type="number"
+                                    min="5"
+                                    max="480"
+                                    value={serviceForm.durationMinutes}
+                                    onChange={(event) =>
+                                        setServiceForm({
+                                            ...serviceForm,
+                                            durationMinutes: event.target.value,
+                                        })
+                                    }
+                                    required
+                                />
+                            </div>
+
+                            <div className="appointment-field">
+                                <label>Description</label>
+                                <textarea
+                                    rows={3}
+                                    maxLength={1000}
+                                    value={serviceForm.description}
+                                    onChange={(event) =>
+                                        setServiceForm({
+                                            ...serviceForm,
+                                            description: event.target.value,
+                                        })
+                                    }
+                                />
+                            </div>
+                        </div>
+
+                        <div className="appointment-modal-actions">
+                            <button
+                                type="button"
+                                className="appointment-secondary-btn"
+                                onClick={() => setShowServiceForm(false)}
+                                disabled={submitting}
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="submit"
+                                className="appointment-primary-btn"
+                                disabled={submitting}
+                            >
+                                {submitting ? "Creating..." : "Create Service"}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
+
+            {/* CREATE SLOT MODAL */}
+            {isStaff && showSlotForm && (
+                <div
+                    className="appointment-modal-backdrop"
+                    onMouseDown={(event) => {
+                        if (
+                            event.target === event.currentTarget &&
+                            !submitting
+                        ) {
+                            setShowSlotForm(false);
+                        }
+                    }}
+                >
+                    <form
+                        className="appointment-modal"
+                        onSubmit={handleCreateSlot}
+                    >
+                        <div className="appointment-modal-header">
+                            <div>
+                                <span className="appointment-eyebrow">
+                                    SCHEDULE CONFIGURATION
+                                </span>
+                                <h2>Create Appointment Slot</h2>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="appointment-modal-close"
+                                aria-label="Close"
+                                onClick={() => setShowSlotForm(false)}
+                                disabled={submitting}
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <div className="appointment-modal-body">
+                            <div className="appointment-field">
+                                <label>Service type</label>
+                                <select
+                                    value={slotForm.serviceType}
+                                    onChange={(event) =>
+                                        setSlotForm({
+                                            ...slotForm,
+                                            serviceType: event.target.value,
+                                        })
+                                    }
+                                    required
+                                >
+                                    <option value="">Choose service</option>
+
+                                    {services
+                                        .filter((service) => service.isActive)
+                                        .map((service) => (
+                                            <option
+                                                key={service._id}
+                                                value={service._id}
+                                            >
+                                                {service.name}
+                                            </option>
+                                        ))}
+                                </select>
+                            </div>
 
                             {isManagement && (
-                                <label className="appointment-field">
-                                    <span>Assigned technician ID</span>
+                                <div className="appointment-field">
+                                    <label>Assigned technician ID</label>
                                     <input
                                         value={slotForm.assignedPersonnel}
-                                        onChange={(event) => setSlotForm({
-                                            ...slotForm,
-                                            assignedPersonnel: event.target.value,
-                                        })}
+                                        onChange={(event) =>
+                                            setSlotForm({
+                                                ...slotForm,
+                                                assignedPersonnel: event.target.value,
+                                            })
+                                        }
                                         placeholder="Technician MongoDB ObjectId"
                                         required
                                     />
-                                    <small>Enter the ID of an active Technician account.</small>
-                                </label>
+                                    <small>
+                                        Enter the ID of an active Technician account.
+                                    </small>
+                                </div>
                             )}
 
-                            <label className="appointment-field">
-                                <span>Start date and time</span>
+                            <div className="appointment-field">
+                                <label>Start date and time</label>
                                 <input
                                     type="datetime-local"
                                     value={slotForm.startAt}
-                                    onChange={(event) => setSlotForm({
-                                        ...slotForm,
-                                        startAt: event.target.value,
-                                    })}
+                                    onChange={(event) =>
+                                        setSlotForm({
+                                            ...slotForm,
+                                            startAt: event.target.value,
+                                        })
+                                    }
                                     required
                                 />
-                            </label>
+                            </div>
 
-                            <label className="appointment-field">
-                                <span>End date and time</span>
+                            <div className="appointment-field">
+                                <label>End date and time</label>
                                 <input
                                     type="datetime-local"
                                     value={slotForm.endAt}
-                                    onChange={(event) => setSlotForm({
-                                        ...slotForm,
-                                        endAt: event.target.value,
-                                    })}
+                                    onChange={(event) =>
+                                        setSlotForm({
+                                            ...slotForm,
+                                            endAt: event.target.value,
+                                        })
+                                    }
                                     required
                                 />
-                            </label>
+                            </div>
 
-                            <label className="appointment-field">
-                                <span>Slot capacity</span>
+                            <div className="appointment-field">
+                                <label>Slot capacity</label>
                                 <input
                                     type="number"
                                     min="1"
                                     max="1000"
                                     value={slotForm.capacity}
-                                    onChange={(event) => setSlotForm({
-                                        ...slotForm,
-                                        capacity: event.target.value,
-                                    })}
+                                    onChange={(event) =>
+                                        setSlotForm({
+                                            ...slotForm,
+                                            capacity: event.target.value,
+                                        })
+                                    }
                                     required
                                 />
-                            </label>
-
-                            <div className="appointment-form-actions">
-                                <button
-                                    type="submit"
-                                    className="appointment-primary-btn"
-                                    disabled={submitting}
-                                >
-                                    Save slot
-                                </button>
                             </div>
-                        </form>
-                    )}
+                        </div>
 
-                    <div className="appointment-table-wrap">
-                        <table className="appointment-table">
-                            <thead>
-                                <tr>
-                                    <th>Service</th>
-                                    <th>Start</th>
-                                    <th>End</th>
-                                    <th>Technician</th>
-                                    <th>Capacity</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {slots.map((slot) => (
-                                    <tr key={slot._id}>
-                                        <td>{slot.serviceType?.name || "—"}</td>
-                                        <td>{formatDateTime(slot.startAt)}</td>
-                                        <td>{formatDateTime(slot.endAt)}</td>
-                                        <td>{slot.assignedPersonnel?.fullName || "Assigned technician"}</td>
-                                        <td>{slot.bookedCount} / {slot.capacity}</td>
-                                        <td>
-                                            <span className={`appointment-status ${slot.status === "OPEN" ? "active" : "inactive"}`}>
-                                                {slot.status}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <button
-                                                type="button"
-                                                className="appointment-text-btn"
-                                                onClick={() => handleSlotStatus(slot)}
-                                                disabled={slot.bookedCount > 0 && slot.status === "OPEN"}
-                                                title={slot.bookedCount > 0 ? "A slot with bookings cannot be closed." : ""}
-                                            >
-                                                {slot.status === "OPEN" ? "Close" : "Reopen"}
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                                {!slots.length && (
-                                    <tr><td colSpan="7" className="appointment-table-empty">No slots found.</td></tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+                        <div className="appointment-modal-actions">
+                            <button
+                                type="button"
+                                className="appointment-secondary-btn"
+                                onClick={() => setShowSlotForm(false)}
+                                disabled={submitting}
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="submit"
+                                className="appointment-primary-btn"
+                                disabled={submitting}
+                            >
+                                {submitting ? "Saving..." : "Create Slot"}
+                            </button>
+                        </div>
+                    </form>
+                </div>
             )}
 
-            <section className="appointment-panel">
-                <div className="appointment-section-heading">
-                    <div>
-                        <h2>{isCustomer ? "My booking history" : "Appointments"}</h2>
-                        <p>
-                            {isCustomer
-                                ? "Review your upcoming and previous appointments."
-                                : "Review bookings and update attendance when appropriate."}
-                        </p>
-                    </div>
-
-                    <label className="appointment-filter">
-                        <span>Status</span>
-                        <select
-                            value={statusFilter}
-                            onChange={(event) => setStatusFilter(event.target.value)}
-                        >
-                            <option value="">All statuses</option>
-                            <option value="BOOKED">Booked</option>
-                            <option value="CANCELLED">Cancelled</option>
-                            <option value="ATTENDED">Attended</option>
-                            <option value="NO_SHOW">Missed</option>
-                        </select>
-                    </label>
-                </div>
-
-                {loading ? (
-                    <div className="appointment-empty">Loading appointments...</div>
-                ) : (
-                    <div className="appointment-table-wrap">
-                        <table className="appointment-table">
-                            <thead>
-                                <tr>
-                                    <th>Appointment</th>
-                                    {!isCustomer && <th>Customer</th>}
-                                    <th>Service</th>
-                                    <th>Schedule</th>
-                                    <th>Technician</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {appointments.map((appointment) => {
-                                    const canAct = appointment.status === "BOOKED";
-
-                                    return (
-                                        <tr key={appointment._id}>
-                                            <td>
-                                                <strong>{appointment.appointmentNumber}</strong>
-                                                <small>{appointment.deviceDescription}</small>
-                                            </td>
-                                            {!isCustomer && (
-                                                <td>
-                                                    {appointment.customer?.fullName || "—"}
-                                                    <small>{appointment.customer?.email || ""}</small>
-                                                </td>
-                                            )}
-                                            <td>{appointment.serviceType?.name || "—"}</td>
-                                            <td>{formatDateTime(appointment.slot?.startAt)}</td>
-                                            <td>{appointment.assignedPersonnel?.fullName || "—"}</td>
-                                            <td>
-                                                <span className={`appointment-status ${appointment.status === "BOOKED" ? "active" : "inactive"}`}>
-                                                    {statusLabel[appointment.status] || appointment.status}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <div className="appointment-action-group">
-                                                    {canAct && (
-                                                        <>
-                                                            <button
-                                                                type="button"
-                                                                className="appointment-text-btn"
-                                                                onClick={() => openReschedule(appointment)}
-                                                            >
-                                                                Reschedule
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="appointment-text-btn danger"
-                                                                onClick={() => {
-                                                                    setCancelTarget(appointment);
-                                                                    setActionNote("");
-                                                                }}
-                                                            >
-                                                                Cancel
-                                                            </button>
-                                                            {!isCustomer && (
-                                                                <button
-                                                                    type="button"
-                                                                    className="appointment-text-btn"
-                                                                    onClick={() => {
-                                                                        setAttendanceTarget(appointment);
-                                                                        setActionNote("");
-                                                                    }}
-                                                                >
-                                                                    Attendance
-                                                                </button>
-                                                            )}
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-
-                                {!appointments.length && (
-                                    <tr>
-                                        <td colSpan={isCustomer ? "6" : "7"} className="appointment-table-empty">
-                                            No appointments found.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-            </section>
-
+            {/* CANCEL APPOINTMENT MODAL */}
             {cancelTarget && (
                 <div className="appointment-modal-backdrop">
-                    <form className="appointment-modal" onSubmit={handleCancel}>
+                    <form
+                        className="appointment-modal appointment-confirm-modal"
+                        onSubmit={handleCancel}
+                    >
                         <div className="appointment-modal-header">
-                            <h2>Cancel appointment</h2>
-                            <button type="button" onClick={() => setCancelTarget(null)}>×</button>
+                            <div>
+                                <span className="appointment-eyebrow">
+                                    APPOINTMENT ACTION
+                                </span>
+                                <h2>Cancel Appointment</h2>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="appointment-modal-close"
+                                aria-label="Close"
+                                onClick={() => setCancelTarget(null)}
+                                disabled={submitting}
+                            >
+                                ×
+                            </button>
                         </div>
-                        <p>Cancel {cancelTarget.appointmentNumber}?</p>
-                        <label className="appointment-field">
-                            <span>Reason (optional)</span>
-                            <textarea
-                                rows={3}
-                                maxLength={500}
-                                value={actionNote}
-                                onChange={(event) => setActionNote(event.target.value)}
-                            />
-                        </label>
+
+                        <div className="appointment-modal-body">
+                            <p>
+                                Cancel {cancelTarget.appointmentNumber}?
+                            </p>
+
+                            <div className="appointment-field">
+                                <label>Reason (optional)</label>
+                                <textarea
+                                    rows={3}
+                                    maxLength={500}
+                                    value={actionNote}
+                                    onChange={(event) =>
+                                        setActionNote(event.target.value)
+                                    }
+                                />
+                            </div>
+                        </div>
+
                         <div className="appointment-modal-actions">
-                            <button type="button" className="appointment-secondary-btn" onClick={() => setCancelTarget(null)}>Keep appointment</button>
-                            <button type="submit" className="appointment-danger-btn" disabled={submitting}>Confirm cancellation</button>
+                            <button
+                                type="button"
+                                className="appointment-secondary-btn"
+                                onClick={() => setCancelTarget(null)}
+                                disabled={submitting}
+                            >
+                                Keep Appointment
+                            </button>
+
+                            <button
+                                type="submit"
+                                className="appointment-primary-btn appointment-danger-btn"
+                                disabled={submitting}
+                            >
+                                {submitting ? "Cancelling..." : "Confirm Cancellation"}
+                            </button>
                         </div>
                     </form>
                 </div>
             )}
 
+            {/* RESCHEDULE APPOINTMENT MODAL */}
             {rescheduleTarget && (
                 <div className="appointment-modal-backdrop">
-                    <form className="appointment-modal" onSubmit={handleReschedule}>
+                    <form
+                        className="appointment-modal appointment-confirm-modal"
+                        onSubmit={handleReschedule}
+                    >
                         <div className="appointment-modal-header">
-                            <h2>Reschedule appointment</h2>
-                            <button type="button" onClick={() => setRescheduleTarget(null)}>×</button>
-                        </div>
-                        <p>Choose another available slot for {rescheduleTarget.appointmentNumber}.</p>
-                        <label className="appointment-field">
-                            <span>Replacement slot</span>
-                            <select
-                                value={replacementSlot}
-                                onChange={(event) => setReplacementSlot(event.target.value)}
-                                required
+                            <div>
+                                <span className="appointment-eyebrow">
+                                    APPOINTMENT ACTION
+                                </span>
+                                <h2>Reschedule Appointment</h2>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="appointment-modal-close"
+                                aria-label="Close"
+                                onClick={() => setRescheduleTarget(null)}
+                                disabled={submitting}
                             >
-                                <option value="">Choose a replacement</option>
-                                {filteredSlots.map((slot) => (
-                                    <option key={slot._id} value={slot._id}>
-                                        {formatDateTime(slot.startAt)} ·{" "}
-                                        {slot.capacity - slot.bookedCount} spot(s) left
+                                ×
+                            </button>
+                        </div>
+
+                        <div className="appointment-modal-body">
+                            <p>
+                                Choose another available slot for{" "}
+                                {rescheduleTarget.appointmentNumber}.
+                            </p>
+
+                            <div className="appointment-field">
+                                <label>Replacement slot</label>
+                                <select
+                                    value={replacementSlot}
+                                    onChange={(event) =>
+                                        setReplacementSlot(event.target.value)
+                                    }
+                                    required
+                                >
+                                    <option value="">
+                                        Choose a replacement
                                     </option>
-                                ))}
-                            </select>
-                        </label>
-                        <label className="appointment-field">
-                            <span>Note (optional)</span>
-                            <textarea
-                                rows={3}
-                                maxLength={500}
-                                value={actionNote}
-                                onChange={(event) => setActionNote(event.target.value)}
-                            />
-                        </label>
+
+                                    {filteredSlots.map((slot) => (
+                                        <option
+                                            key={slot._id}
+                                            value={slot._id}
+                                        >
+                                            {formatDateTime(slot.startAt)} ·{" "}
+                                            {slot.capacity - slot.bookedCount} spot(s) left
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="appointment-field">
+                                <label>Note (optional)</label>
+                                <textarea
+                                    rows={3}
+                                    maxLength={500}
+                                    value={actionNote}
+                                    onChange={(event) =>
+                                        setActionNote(event.target.value)
+                                    }
+                                />
+                            </div>
+                        </div>
+
                         <div className="appointment-modal-actions">
-                            <button type="button" className="appointment-secondary-btn" onClick={() => setRescheduleTarget(null)}>Back</button>
-                            <button type="submit" className="appointment-primary-btn" disabled={submitting || !replacementSlot}>Confirm reschedule</button>
+                            <button
+                                type="button"
+                                className="appointment-secondary-btn"
+                                onClick={() => setRescheduleTarget(null)}
+                                disabled={submitting}
+                            >
+                                Back
+                            </button>
+
+                            <button
+                                type="submit"
+                                className="appointment-primary-btn"
+                                disabled={submitting || !replacementSlot}
+                            >
+                                {submitting
+                                    ? "Rescheduling..."
+                                    : "Confirm Reschedule"}
+                            </button>
                         </div>
                     </form>
                 </div>
             )}
 
+            {/* RECORD ATTENDANCE MODAL */}
             {attendanceTarget && (
                 <div className="appointment-modal-backdrop">
-                    <form className="appointment-modal" onSubmit={handleAttendance}>
+                    <form
+                        className="appointment-modal appointment-confirm-modal"
+                        onSubmit={handleAttendance}
+                    >
                         <div className="appointment-modal-header">
-                            <h2>Record attendance</h2>
-                            <button type="button" onClick={() => setAttendanceTarget(null)}>×</button>
-                        </div>
-                        <p>{attendanceTarget.appointmentNumber}</p>
-                        <label className="appointment-field">
-                            <span>Attendance result</span>
-                            <select
-                                value={attendanceOutcome}
-                                onChange={(event) => setAttendanceOutcome(event.target.value)}
+                            <div>
+                                <span className="appointment-eyebrow">
+                                    APPOINTMENT ACTION
+                                </span>
+                                <h2>Record Attendance</h2>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="appointment-modal-close"
+                                aria-label="Close"
+                                onClick={() => setAttendanceTarget(null)}
+                                disabled={submitting}
                             >
-                                <option value="ATTENDED">Attended</option>
-                                <option value="NO_SHOW">Missed appointment</option>
-                            </select>
-                        </label>
-                        <label className="appointment-field">
-                            <span>Note (optional)</span>
-                            <textarea
-                                rows={3}
-                                maxLength={500}
-                                value={actionNote}
-                                onChange={(event) => setActionNote(event.target.value)}
-                            />
-                        </label>
+                                ×
+                            </button>
+                        </div>
+
+                        <div className="appointment-modal-body">
+                            <p>{attendanceTarget.appointmentNumber}</p>
+
+                            <div className="appointment-field">
+                                <label>Attendance result</label>
+                                <select
+                                    value={attendanceOutcome}
+                                    onChange={(event) =>
+                                        setAttendanceOutcome(event.target.value)
+                                    }
+                                >
+                                    <option value="ATTENDED">Attended</option>
+                                    <option value="NO_SHOW">
+                                        Missed appointment
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div className="appointment-field">
+                                <label>Note (optional)</label>
+                                <textarea
+                                    rows={3}
+                                    maxLength={500}
+                                    value={actionNote}
+                                    onChange={(event) =>
+                                        setActionNote(event.target.value)
+                                    }
+                                />
+                            </div>
+                        </div>
+
                         <div className="appointment-modal-actions">
-                            <button type="button" className="appointment-secondary-btn" onClick={() => setAttendanceTarget(null)}>Back</button>
-                            <button type="submit" className="appointment-primary-btn" disabled={submitting}>Save attendance</button>
+                            <button
+                                type="button"
+                                className="appointment-secondary-btn"
+                                onClick={() => setAttendanceTarget(null)}
+                                disabled={submitting}
+                            >
+                                Back
+                            </button>
+
+                            <button
+                                type="submit"
+                                className="appointment-primary-btn"
+                                disabled={submitting}
+                            >
+                                {submitting ? "Saving..." : "Save Attendance"}
+                            </button>
                         </div>
                     </form>
                 </div>

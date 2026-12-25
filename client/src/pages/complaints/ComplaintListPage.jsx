@@ -1,15 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { getSession } from "../../utils/authSession";
 import { getComplaints } from "../../services/complaintService";
+import ComplaintCreatePage from "./ComplaintCreatePage";
+import ComplaintDetailsPage from "./ComplaintDetailsPage";
+import SidebarIcon from "../../components/auth/dashboard/SidebarIcon";
 import "../../styles/invoicing.css";
 import "../../styles/f7-rebuild.css";
 import "../../styles/complaints.css";
 
-const STATUSES = ["Submitted", "Under Review", "Awaiting Customer",
-    "Resolved", "Rejected"];
+const STATUSES = [
+    "Submitted",
+    "Under Review",
+    "Awaiting Customer",
+    "Resolved",
+    "Rejected",
+];
 
-const CATEGORIES = ["Service Delay", "Agreed Work", "Invoice Charge", "Other"];
+const CATEGORIES = [
+    "Service Delay",
+    "Agreed Work",
+    "Invoice Charge",
+    "Other",
+];
 
 function formatDate(value) {
     if (!value) return "—";
@@ -32,6 +44,7 @@ function getStatusClass(status) {
 
 function getRepairCaseLabel(repairCase) {
     if (!repairCase) return "—";
+
     return (
         repairCase.caseNumber ||
         repairCase.repairCaseNumber ||
@@ -41,8 +54,7 @@ function getRepairCaseLabel(repairCase) {
 }
 
 export default function ComplaintListPage() {
-    const session = getSession();
-    const role = session?.user?.role;
+    const role = getSession()?.user?.role;
     const isCustomer = role === "Customer";
 
     const [complaints, setComplaints] = useState([]);
@@ -51,6 +63,8 @@ export default function ComplaintListPage() {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState("");
+    const [selectedComplaintId, setSelectedComplaintId] = useState("");
+    const [createOpen, setCreateOpen] = useState(false);
 
     const loadComplaints = useCallback(async (showRefresh = false) => {
         if (showRefresh) {
@@ -68,10 +82,13 @@ export default function ComplaintListPage() {
             if (categoryFilter) filters.category = categoryFilter;
 
             const response = await getComplaints(filters);
+
             setComplaints(
                 Array.isArray(response?.complaints)
                     ? response.complaints
-                    : []
+                    : Array.isArray(response?.data?.complaints)
+                        ? response.data.complaints
+                        : []
             );
         } catch (err) {
             setError(
@@ -87,27 +104,72 @@ export default function ComplaintListPage() {
         loadComplaints();
     }, [loadComplaints]);
 
-    const summary = useMemo(() => {
-        return {
-            total: complaints.length,
-            submitted: complaints.filter(
-                (item) => item.status === "Submitted"
-            ).length,
-            underReview: complaints.filter(
-                (item) => item.status === "Under Review"
-            ).length,
-            awaitingCustomer: complaints.filter(
-                (item) => item.status === "Awaiting Customer"
-            ).length,
-            resolved: complaints.filter(
-                (item) => item.status === "Resolved"
-            ).length,
-        };
-    }, [complaints]);
+    const summary = useMemo(() => ({
+        total: complaints.length,
+        submitted: complaints.filter(
+            (item) => item.status === "Submitted"
+        ).length,
+        underReview: complaints.filter(
+            (item) => item.status === "Under Review"
+        ).length,
+        awaitingCustomer: complaints.filter(
+            (item) => item.status === "Awaiting Customer"
+        ).length,
+        resolved: complaints.filter(
+            (item) => item.status === "Resolved"
+        ).length,
+    }), [complaints]);
+
+    const stats = [
+        {
+            title: "Total Complaints",
+            value: summary.total,
+            description: "All recorded complaints",
+            icon: "complaints",
+        },
+        {
+            title: "Submitted",
+            value: summary.submitted,
+            description: "Waiting for review",
+            icon: "intakeAssessment",
+        },
+        {
+            title: "Under Review",
+            value: summary.underReview,
+            description: "Currently being investigated",
+            icon: "repairInspection",
+        },
+        {
+            title: "Awaiting Customer",
+            value: summary.awaitingCustomer,
+            description: "Customer response required",
+            icon: "appointment",
+        },
+        {
+            title: "Resolved",
+            value: summary.resolved,
+            description: "Successfully resolved",
+            icon: "complaintResolution",
+        },
+    ];
+
+    const closeCreate = () => setCreateOpen(false);
+    const closeDetails = () => setSelectedComplaintId("");
+
+    const handleCreated = async () => {
+        setCreateOpen(false);
+        setStatusFilter("");
+        setCategoryFilter("");
+        await loadComplaints();
+    };
+
+    const handleComplaintUpdated = async () => {
+        await loadComplaints(true);
+    };
 
     return (
         <div className="farah-intake admin-intake repair-page f7-finance-page f14-page">
-            <header className="intake-page-header">
+            <header className="intake-page-header f14-page-header">
                 <div>
                     <p className="intake-eyebrow">
                         {isCustomer ? "CUSTOMER SUPPORT" : "SERVICE MANAGEMENT"}
@@ -124,118 +186,126 @@ export default function ComplaintListPage() {
                     </p>
                 </div>
 
-                <div className="f14-header-actions">
-                    <button
-                        type="button"
-                        className="repair-refresh-btn"
-                        onClick={() => loadComplaints(true)}
-                        disabled={loading || refreshing}
-                    >
-                        {refreshing ? "Refreshing..." : "Refresh"}
-                    </button>
-
-                    {isCustomer && (
-                        <Link
-                            to="/complaints/new"
-                            className="repair-primary-btn"
+                {isCustomer && (
+                    <div className="f14-header-actions">
+                        <button
+                            type="button"
+                            className="warranty-primary-action"
+                            onClick={() => setCreateOpen(true)}
                         >
                             Submit a Complaint
-                        </Link>
-                    )}
-                </div>
+                        </button>
+                    </div>
+                )}
             </header>
 
-            <section className="intake-stats">
-                <article className="intake-stat-card">
-                    <span>Total Complaints</span>
-                    <strong>{summary.total}</strong>
-                </article>
+            <section className="customer-stats-grid f14-stats-grid">
+                {stats.map((stat) => (
+                    <article
+                        className="customer-stat-card role-dashboard-card"
+                        key={stat.title}
+                    >
+                        <div className="customer-stat-heading">
+                            <div className="role-dashboard-card-icon">
+                                <SidebarIcon name={stat.icon} className="customer-stat-icon" />
+                            </div>
 
-                <article className="intake-stat-card">
-                    <span>Submitted</span>
-                    <strong>{summary.submitted}</strong>
-                </article>
+                            <span className="customer-stat-title">
+                                {stat.title}
+                            </span>
+                        </div>
 
-                <article className="intake-stat-card">
-                    <span>Under Review</span>
-                    <strong>{summary.underReview}</strong>
-                </article>
+                        <strong className="customer-stat-value">
+                            {loading ? "—" : stat.value}
+                        </strong>
 
-                <article className="intake-stat-card">
-                    <span>Awaiting Customer</span>
-                    <strong>{summary.awaitingCustomer}</strong>
-                </article>
-
-                <article className="intake-stat-card">
-                    <span>Resolved</span>
-                    <strong>{summary.resolved}</strong>
-                </article>
+                        <small className="customer-stat-description">
+                            {stat.description}
+                        </small>
+                    </article>
+                ))}
             </section>
 
-            <section className="intake-section repair-list-section">
-                <div className="intake-section-heading">
+            <section className="customer-panel f14-records-panel">
+                <div className="customer-panel-heading">
                     <div>
                         <h2>
-                            {isCustomer ? "Your Complaint History" : "Complaint Records"}
+                            {isCustomer
+                                ? "Your Complaint History"
+                                : "Complaint Records"}
                         </h2>
                         <p>
                             Track complaint progress and review case details.
                         </p>
                     </div>
 
-                    <span className="repair-record-count">
-                        {complaints.length} records
+                    <span className="warranty-total-count">
+                        {complaints.length} record(s)
                     </span>
                 </div>
 
-                <div className="f14-filter-row">
-                    <label>
-                        <span>Status</span>
-                        <select
-                            value={statusFilter}
-                            onChange={(event) =>
-                                setStatusFilter(event.target.value)
-                            }
-                        >
-                            <option value="">All statuses</option>
-                            {STATUSES.map((status) => (
-                                <option key={status} value={status}>
-                                    {status}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                <div className="warranty-claims-toolbar f14-claims-toolbar">
+                    <div className="f14-filter-controls">
+                        <label className="warranty-field">
+                            <span>Status</span>
+                            <select
+                                value={statusFilter}
+                                onChange={(event) =>
+                                    setStatusFilter(event.target.value)
+                                }
+                                disabled={loading || refreshing}
+                            >
+                                <option value="">All statuses</option>
+                                {STATUSES.map((status) => (
+                                    <option key={status} value={status}>
+                                        {status}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
 
-                    <label>
-                        <span>Category</span>
-                        <select
-                            value={categoryFilter}
-                            onChange={(event) =>
-                                setCategoryFilter(event.target.value)
-                            }
-                        >
-                            <option value="">All categories</option>
-                            {CATEGORIES.map((category) => (
-                                <option key={category} value={category}>
-                                    {category}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                        <label className="warranty-field">
+                            <span>Category</span>
+                            <select
+                                value={categoryFilter}
+                                onChange={(event) =>
+                                    setCategoryFilter(event.target.value)
+                                }
+                                disabled={loading || refreshing}
+                            >
+                                <option value="">All categories</option>
+                                {CATEGORIES.map((category) => (
+                                    <option key={category} value={category}>
+                                        {category}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="manager-refresh-button"
+                        onClick={() => loadComplaints(true)}
+                        disabled={loading || refreshing}
+                    >
+                        {refreshing ? "Refreshing…" : "Refresh"}
+                    </button>
                 </div>
 
                 {error && (
-                    <div className="repair-alert" role="alert">
+                    <div className="warranty-alert warranty-alert-error" role="alert">
                         {error}
                     </div>
                 )}
 
                 {loading ? (
-                    <div className="f14-feedback">
-                        Loading complaints...
+                    <div className="warranty-loading">
+                        <span className="warranty-loader" />
+                        Loading complaints…
                     </div>
                 ) : complaints.length === 0 ? (
-                    <div className="repair-empty">
+                    <div className="customer-dashboard-empty f14-empty-state">
                         <h3>No complaints found</h3>
                         <p>
                             {statusFilter || categoryFilter
@@ -245,20 +315,19 @@ export default function ComplaintListPage() {
                                     : "There are currently no complaints to review."}
                         </p>
 
-                        {isCustomer &&
-                            !statusFilter &&
-                            !categoryFilter && (
-                                <Link
-                                    to="/complaints/new"
-                                    className="repair-primary-btn"
-                                >
-                                    Submit Your First Complaint
-                                </Link>
-                            )}
+                        {isCustomer && !statusFilter && !categoryFilter && (
+                            <button
+                                type="button"
+                                className="warranty-primary-action"
+                                onClick={() => setCreateOpen(true)}
+                            >
+                                Submit Your First Complaint
+                            </button>
+                        )}
                     </div>
                 ) : (
-                    <div className="repair-table-wrapper">
-                        <table className="repair-table f7-data-table">
+                    <div className="warranty-table-wrap">
+                        <table className="warranty-table f14-complaints-table">
                             <thead>
                                 <tr>
                                     <th>Complaint</th>
@@ -275,9 +344,9 @@ export default function ComplaintListPage() {
                                 {complaints.map((complaint) => (
                                     <tr key={complaint._id}>
                                         <td>
-                                            <div className="repair-table-primary">
-                                                {complaint.complaintNumber}
-                                            </div>
+                                            <strong className="f14-complaint-number">
+                                                {complaint.complaintNumber || "Complaint"}
+                                            </strong>
                                             <span className="f14-table-subtitle">
                                                 {complaint.subject}
                                             </span>
@@ -293,9 +362,7 @@ export default function ComplaintListPage() {
                                         )}
 
                                         <td>
-                                            {getRepairCaseLabel(
-                                                complaint.repairCase
-                                            )}
+                                            {getRepairCaseLabel(complaint.repairCase)}
                                         </td>
 
                                         <td>{complaint.category}</td>
@@ -304,7 +371,7 @@ export default function ComplaintListPage() {
 
                                         <td>
                                             <span
-                                                className={`intake-status ${getStatusClass(
+                                                className={`warranty-status ${getStatusClass(
                                                     complaint.status
                                                 )}`}
                                             >
@@ -313,12 +380,15 @@ export default function ComplaintListPage() {
                                         </td>
 
                                         <td>
-                                            <Link
-                                                to={`/complaints/${complaint._id}`}
-                                                className="repair-table-action"
+                                            <button
+                                                type="button"
+                                                className="warranty-view-details"
+                                                onClick={() =>
+                                                    setSelectedComplaintId(complaint._id)
+                                                }
                                             >
                                                 View Details
-                                            </Link>
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}
@@ -327,6 +397,23 @@ export default function ComplaintListPage() {
                     </div>
                 )}
             </section>
+
+            {createOpen && (
+                <ComplaintCreatePage
+                    isModal
+                    onClose={closeCreate}
+                    onCreated={handleCreated}
+                />
+            )}
+
+            {selectedComplaintId && (
+                <ComplaintDetailsPage
+                    complaintId={selectedComplaintId}
+                    isModal
+                    onClose={closeDetails}
+                    onUpdated={handleComplaintUpdated}
+                />
+            )}
         </div>
     );
 }

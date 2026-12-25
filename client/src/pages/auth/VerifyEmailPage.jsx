@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-
 import AuthBranding from "../../components/auth/AuthBranding";
 import { verifyEmail, resendVerificationEmail, } from "../../services/authService";
-
 import "../../styles/auth.css";
 import "../../styles/auth-verification.css";
-
 import EmailIcon from "../../assets/icons/EmailIcon.svg";
 import Email from "../../assets/icons/Mail.svg";
 import SuccessIcon from "../../assets/icons/successIcon.svg"
@@ -15,7 +12,6 @@ import WarningImage from "../../assets/icons/expired.svg"
 
 const FeedbackMessage = ({ type, children }) => {
     if (!children) return null;
-
     return (
         <p className={`verification-feedback verification-feedback--${type}`}>
             {children}

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import CreateSupplierClaimDialog from "../components/CreateSupplierClaimDialog";
 import SupplierClaimDetailsDialog from "../components/SupplierClaimDetailsDialog";
+import SidebarIcon from "../components/auth/dashboard/SidebarIcon";
 
 import { getSession } from "../utils/authSession";
 import { createSupplierClaimService } from "../services/supplierClaimService";
@@ -12,6 +13,9 @@ import {
     claimLabel,
     formatClaimDate,
 } from "../utils/supplierClaimUtils";
+
+import "../styles/repair-warranty.css";
+import "../styles/supplier-claims-redesign.css";
 
 const PAGE_SIZE = 10;
 
@@ -23,65 +27,55 @@ const statusClass = {
     CLOSED: "repair-status--cancelled",
 };
 
+function StatCard({ title, value, description, icon, loading }) {
+    return (
+        <Link to="/supplier-claims" className="customer-stat-card role-dashboard-card">
+            <div className="customer-stat-heading">
+                <div className="role-dashboard-card-icon">
+                    <SidebarIcon name={icon} className="role-dashboard-icon" />
+                </div>
+                <span className="customer-stat-title">{title}</span>
+            </div>
+            <strong className="customer-stat-value">{loading ? "—" : value}</strong>
+            <small className="customer-stat-description">{description}</small>
+        </Link>
+    );
+}
+
 export default function SupplierClaimsPage() {
     const [token] = useState(() => getSession()?.token);
-
-    const api = useMemo(
-        () => createSupplierClaimService(token),
-        [token]
-    );
+    const api = useMemo(() => createSupplierClaimService(token), [token]);
 
     const [session, setSession] = useState(null);
     const [claims, setClaims] = useState([]);
     const [status, setStatus] = useState("");
     const [page, setPage] = useState(1);
-
-    const [pagination, setPagination] = useState({
-        total: 0,
-        pages: 0,
-    });
-
+    const [pagination, setPagination] = useState({ total: 0, pages: 0 });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [refresh, setRefresh] = useState(0);
-
     const [creating, setCreating] = useState(false);
     const [selectedClaimId, setSelectedClaimId] = useState(null);
 
     useEffect(() => {
         let active = true;
+        const params = { page, limit: PAGE_SIZE };
+        if (status) params.status = status;
 
-        const params = {
-            page,
-            limit: PAGE_SIZE,
-        };
-
-        if (status) {
-            params.status = status;
-        }
-
-        Promise.all([
-            api.getSession(),
-            api.listClaims(params),
-        ])
+        Promise.all([api.getSession(), api.listClaims(params)])
             .then(([sessionResult, claimsResult]) => {
                 if (!active) return;
-
                 setSession(sessionResult);
                 setClaims(claimsResult.data);
                 setPagination(claimsResult.pagination);
                 setError("");
             })
             .catch((requestError) => {
-                if (active) {
-                    setError(claimErrorMessage(requestError));
-                }
+                if (active) setError(claimErrorMessage(requestError));
             })
             .finally(() => {
-                if (active) {
-                    setLoading(false);
-                }
+                if (active) setLoading(false);
             });
 
         return () => {
@@ -103,380 +97,246 @@ export default function SupplierClaimsPage() {
         reload();
     };
 
-    const openClaims = claims.filter(
-        (claim) => !["CLOSED", "REJECTED"].includes(claim.status)
-    ).length;
+    const goToPage = (step) => {
+        setPage((value) => value + step);
+        setLoading(true);
+        setError("");
+    };
 
-    const approvedClaims = claims.filter(
-        (claim) => claim.status === "APPROVED"
-    ).length;
+    const canManage = session?.permissions?.canManageClaims;
+    const countBy = (test) => claims.filter(test).length;
 
-    const closedClaims = claims.filter(
-        (claim) => claim.status === "CLOSED"
-    ).length;
+    const stats = [
+        {
+            title: "Total Matching Claims",
+            value: pagination.total,
+            description: "Claims matching the filter",
+            icon: "supplierClaims",
+        },
+        {
+            title: "Active Claims",
+            value: countBy((c) => !["CLOSED", "REJECTED"].includes(c.status)),
+            description: "Active on this page",
+            icon: "dispatchTracking",
+        },
+        {
+            title: "Approved Claims",
+            value: countBy((c) => c.status === "APPROVED"),
+            description: "Approved on this page",
+            icon: "warrantyManagement",
+        },
+        {
+            title: "Closed Claims",
+            value: countBy((c) => c.status === "CLOSED"),
+            description: "Closed on this page",
+            icon: "complaintResolution",
+        },
+    ];
 
     return (
-        <section className="farah-intake admin-intake repair-page f4-workspace">
-            <header className="intake-page-header repair-page-header">
-                <div>
-                    <h1>Supplier Claims</h1>
-
-                    <p>
-                        Track defective parts, supplier decisions,
-                        returns, replacements and credits.
-                    </p>
-
-                    {session?.user && (
-                        <p className="intake-page-subtitle">
-                            Signed in as {session.user.fullName}
-                            {" · "}
-                            {session.user.role}
-                        </p>
-                    )}
-                </div>
-
-                {session?.permissions?.canManageClaims && (
-                    <button
-                        type="button"
-                        className="repair-primary-btn"
-                        disabled={loading || Boolean(error)}
-                        onClick={() => setCreating(true)}
-                    >
-                        + Create Claim
-                    </button>
-                )}
-            </header>
-
-            <div className="intake-stats">
-                <div className="intake-stat-card">
-                    <span>Total Matching Claims</span>
-                    <strong>{pagination.total}</strong>
-                </div>
-
-                <div className="intake-stat-card">
-                    <span>Active Claims on This Page</span>
-                    <strong>{openClaims}</strong>
-                </div>
-
-                <div className="intake-stat-card">
-                    <span>Approved on This Page</span>
-                    <strong>{approvedClaims}</strong>
-                </div>
-
-                <div className="intake-stat-card">
-                    <span>Closed on This Page</span>
-                    <strong>{closedClaims}</strong>
-                </div>
-            </div>
-
-            <section className="intake-assessment-card repair-list-card">
-                <div className="intake-section-heading repair-list-heading">
+        <div className="f11-page">
+            <div className="f11-inner">
+                <header className="f11-header">
                     <div>
-                        <h2>Claim Management</h2>
+                        <h1>Supplier Claims</h1>
                         <p>
-                            Filter claims by their current workflow status
-                            and review individual claim records.
+                            Track defective parts, supplier decisions,
+                            returns, replacements and credits.
                         </p>
                     </div>
 
-                    <button
-                        type="button"
-                        className="repair-secondary-btn"
-                        onClick={reload}
-                        disabled={loading}
-                    >
-                        Refresh
-                    </button>
-                </div>
-
-                <div className="repair-form-grid">
-                    <label className="repair-field">
-                        <span>Claim Status</span>
-
-                        <select
-                            id="supplier-claim-status"
-                            value={status}
-                            disabled={loading}
-                            onChange={(event) => {
-                                setStatus(event.target.value);
-                                setPage(1);
-                                setLoading(true);
-                                setError("");
-                            }}
-                        >
-                            <option value="">All statuses</option>
-
-                            {[
-                                "OPEN",
-                                "SUBMITTED",
-                                "APPROVED",
-                                "REJECTED",
-                                "CLOSED",
-                            ].map((value) => (
-                                <option key={value} value={value}>
-                                    {claimLabel(value)}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-
-                    <div className="repair-field">
-                        <span>Navigation</span>
-
-                        <div className="f4-heading-actions">
-                            <Link
-                                to="/dashboard"
-                                className="repair-secondary-btn"
-                            >
-                                Dashboard
-                            </Link>
-
-                            <Link
-                                to="/inventory"
-                                className="repair-secondary-btn"
-                            >
-                                Inventory
-                            </Link>
-
-                            <Link
-                                to="/purchase-orders"
-                                className="repair-secondary-btn"
-                            >
-                                Purchase Orders
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <div className="repair-alert f4-alert-info">
-                Supplier submissions and responses are recorded manually
-                for demonstration. This workflow does not contact suppliers
-                or process payments.
-            </div>
-
-            {message && (
-                <div
-                    className="repair-alert f4-alert-success"
-                    role="status"
-                >
-                    <span>{message}</span>
-
-                    <button
-                        type="button"
-                        className="f4-alert-close"
-                        aria-label="Dismiss notification"
-                        onClick={() => setMessage("")}
-                    >
-                        ×
-                    </button>
-                </div>
-            )}
-
-            {error && (
-                <div className="repair-alert f4-alert-error" role="alert">
-                    {error}
-                </div>
-            )}
-
-            <section className="intake-assessment-card repair-list-card">
-                <div className="intake-section-heading repair-list-heading">
-                    <div>
-                        <h2>Supplier Claim Records</h2>
-                        <p>
-                            {pagination.total} matching claims.
-                            {" "}Times shown in Bangladesh time.
-                        </p>
-                    </div>
-                </div>
-
-                {loading ? (
-                    <div className="intake-loading">
-                        <p>Loading supplier claims...</p>
-                    </div>
-                ) : error ? null : claims.length === 0 ? (
-                    <div className="repair-empty intake-empty">
-                        <h3>No supplier claims found</h3>
-                        <p>
-                            No claims match the selected status filter.
-                        </p>
-
-                        {session?.permissions?.canManageClaims && (
+                    <div className="f11-actions">
+                        {canManage && (
                             <button
                                 type="button"
                                 className="repair-primary-btn"
+                                disabled={loading || Boolean(error)}
                                 onClick={() => setCreating(true)}
                             >
-                                Create first claim
+                                + Create Claim
                             </button>
                         )}
                     </div>
-                ) : (
-                    <>
-                        <div className="repair-table-wrapper intake-table-wrapper">
-                            <table className="repair-table intake-case-table f4-request-table">
-                                <thead>
-                                    <tr>
-                                        <th>Claim / Date</th>
-                                        <th>Part / Supplier</th>
-                                        <th>Origin</th>
-                                        <th>Quantities</th>
-                                        <th>Resolution</th>
-                                        <th>Status</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
+                </header>
 
-                                <tbody>
-                                    {claims.map((claim) => (
-                                        <tr key={claim._id}>
-                                            <td>
-                                                <strong>
-                                                    {claim.claimNumber}
-                                                </strong>
+                <section className="customer-stats-grid">
+                    {stats.map((stat) => (
+                        <StatCard key={stat.title} {...stat} loading={loading} />
+                    ))}
+                </section>
 
-                                                <span className="f4-table-secondary">
-                                                    {formatClaimDate(
-                                                        claim.createdAt
-                                                    )}
-                                                </span>
-                                            </td>
+                <div className="repair-alert">
+                    Supplier submissions and responses are recorded manually
+                    for demonstration. This workflow does not contact suppliers
+                    or process payments.
+                </div>
 
-                                            <td>
-                                                <strong>
-                                                    {claim.part?.name ||
-                                                        "Part unavailable"}
-                                                </strong>
-
-                                                <span className="f4-table-secondary">
-                                                    {claim.supplierName}
-                                                </span>
-
-                                                <span className="f4-table-secondary">
-                                                    {claim.purchaseOrder
-                                                        ?.orderNumber || "—"}
-                                                </span>
-                                            </td>
-
-                                            <td>
-                                                {claimLabel(claim.origin)}
-                                            </td>
-
-                                            <td>
-                                                <div className="f11-quantity-list">
-                                                    <span>
-                                                        Claimed:{" "}
-                                                        {claim.quantity}
-                                                    </span>
-
-                                                    <span>
-                                                        Returned:{" "}
-                                                        {claim.returnedQuantity || 0}
-                                                    </span>
-
-                                                    <span>
-                                                        Replaced:{" "}
-                                                        {claim.replacementQuantity || 0}
-                                                    </span>
-
-                                                    <span>
-                                                        Credited:{" "}
-                                                        {claim.creditedQuantity || 0}
-                                                    </span>
-                                                </div>
-                                            </td>
-
-                                            <td>
-                                                <div className="f11-resolution-list">
-                                                    <span>
-                                                        Requested:{" "}
-                                                        {claimLabel(
-                                                            claim.requestedResolution
-                                                        )}
-                                                    </span>
-
-                                                    <span>
-                                                        Approved:{" "}
-                                                        {claimLabel(
-                                                            claim.approvedResolution
-                                                        )}
-                                                    </span>
-                                                </div>
-                                            </td>
-
-                                            <td>
-                                                <span
-                                                    className={`repair-status ${
-                                                        statusClass[claim.status] ||
-                                                        "repair-status--submitted"
-                                                    }`}
-                                                >
-                                                    {claimLabel(claim.status)}
-                                                </span>
-                                            </td>
-
-                                            <td>
-                                                <button
-                                                    type="button"
-                                                    className="repair-view-btn"
-                                                    onClick={() =>
-                                                        setSelectedClaimId(
-                                                            claim._id
-                                                        )
-                                                    }
-                                                >
-                                                    View Details
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        {pagination.pages > 1 && (
-                            <div className="f4-pagination">
-                                <span>
-                                    {pagination.total} claim(s)
-                                    {" · "}
-                                    Page {page} of {pagination.pages}
-                                </span>
-
-                                <div>
-                                    <button
-                                        type="button"
-                                        className="repair-secondary-btn"
-                                        disabled={loading || page <= 1}
-                                        onClick={() => {
-                                            setPage((value) => value - 1);
-                                            setLoading(true);
-                                            setError("");
-                                        }}
-                                    >
-                                        Previous
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        className="repair-secondary-btn"
-                                        disabled={
-                                            loading ||
-                                            page >= pagination.pages
-                                        }
-                                        onClick={() => {
-                                            setPage((value) => value + 1);
-                                            setLoading(true);
-                                            setError("");
-                                        }}
-                                    >
-                                        Next
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                    </>
+                {message && (
+                    <div className="repair-alert f4-alert-success" role="status">
+                        <span>{message}</span>
+                        <button
+                            type="button"
+                            aria-label="Dismiss notification"
+                            onClick={() => setMessage("")}
+                        >
+                            ×
+                        </button>
+                    </div>
                 )}
-            </section>
+
+                {error && (
+                    <div className="repair-alert f4-alert-error" role="alert">
+                        {error}
+                    </div>
+                )}
+
+                <section className="f11-panel">
+                    <div className="f11-panel-heading">
+                        <div>
+                            <h2>Supplier Claim Records</h2>
+                            <p>Times shown in Bangladesh time.</p>
+                        </div>
+                        <span className="f11-count">{pagination.total} claim(s)</span>
+                    </div>
+
+                    <div className="f11-toolbar">
+                        <label className="repair-field">
+                            <span>Claim Status</span>
+                            <select
+                                id="supplier-claim-status"
+                                value={status}
+                                disabled={loading}
+                                onChange={(event) => {
+                                    setStatus(event.target.value);
+                                    setPage(1);
+                                    setLoading(true);
+                                    setError("");
+                                }}
+                            >
+                                <option value="">All statuses</option>
+                                {["OPEN", "SUBMITTED", "APPROVED", "REJECTED", "CLOSED"].map((value) => (
+                                    <option key={value} value={value}>
+                                        {claimLabel(value)}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+
+                        <button
+                            type="button"
+                            className="manager-refresh-button"
+                            onClick={reload}
+                            disabled={loading}
+                        >
+                            {loading ? "Refreshing…" : "Refresh"}
+                        </button>
+                    </div>
+
+                    {loading ? (
+                        <div className="intake-loading">Loading supplier claims...</div>
+                    ) : error ? null : (
+                        <>
+                            {claims.length === 0 ? (
+                                <div className="intake-empty">
+                                    <h3>No supplier claims found</h3>
+                                    <p>No claims match the selected status filter.</p>
+                                    {canManage && (
+                                        <button
+                                            type="button"
+                                            className="repair-primary-btn"
+                                            onClick={() => setCreating(true)}
+                                        >
+                                            Create first claim
+                                        </button>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="f11-table-wrap">
+                                    <table className="f11-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Claim / Date</th>
+                                                <th>Part / Supplier</th>
+                                                <th>Origin</th>
+                                                <th>Quantities</th>
+                                                <th>Resolution</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {claims.map((claim) => (
+                                                <tr key={claim._id}>
+                                                    <td>
+                                                        <strong>{claim.claimNumber}</strong>
+                                                        <span className="f4-table-secondary">
+                                                            {formatClaimDate(claim.createdAt)}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <strong>{claim.part?.name || "Part unavailable"}</strong>
+                                                        <span className="f4-table-secondary">{claim.supplierName}</span>
+                                                        <span className="f4-table-secondary">
+                                                            {claim.purchaseOrder?.orderNumber || "—"}
+                                                        </span>
+                                                    </td>
+                                                    <td>{claimLabel(claim.origin)}</td>
+                                                    <td>
+                                                        <span>Claimed: {claim.quantity}</span>
+                                                        <span>Returned: {claim.returnedQuantity || 0}</span>
+                                                        <span>Replaced: {claim.replacementQuantity || 0}</span>
+                                                        <span>Credited: {claim.creditedQuantity || 0}</span>
+                                                    </td>
+                                                    <td>
+                                                        <span>Requested: {claimLabel(claim.requestedResolution)}</span>
+                                                        <span>Approved: {claimLabel(claim.approvedResolution)}</span>
+                                                    </td>
+                                                    <td>
+                                                        <span
+                                                            className={`repair-status ${statusClass[claim.status] || "repair-status--submitted"}`}
+                                                        >
+                                                            {claimLabel(claim.status)}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <button
+                                                            type="button"
+                                                            className="repair-view-btn"
+                                                            onClick={() => setSelectedClaimId(claim._id)}
+                                                        >
+                                                            View Details
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+
+                            <div className="f4-pagination">
+                                <button
+                                    type="button"
+                                    className="repair-secondary-btn"
+                                    disabled={loading || page <= 1}
+                                    onClick={() => goToPage(-1)}
+                                >
+                                    Previous
+                                </button>
+                                <span>Page {page} of {Math.max(1, pagination.pages)}</span>
+                                <button
+                                    type="button"
+                                    className="repair-secondary-btn"
+                                    disabled={loading || page >= pagination.pages}
+                                    onClick={() => goToPage(1)}
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        </>
+                    )}
+                </section>
+            </div>
 
             {creating && (
                 <CreateSupplierClaimDialog
@@ -498,6 +358,6 @@ export default function SupplierClaimsPage() {
                     onChanged={reload}
                 />
             )}
-        </section>
+        </div>
     );
 }

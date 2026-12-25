@@ -22,15 +22,11 @@ const initialPassword = {
 
 function updateStoredSessionUser(updatedUser) {
     const locations = [sessionStorage, localStorage];
-
     for (const storage of locations) {
         const storedUser = storage.getItem("repairloop_user");
-
         if (!storedUser) continue;
-
         try {
             const currentUser = JSON.parse(storedUser);
-
             storage.setItem(
                 "repairloop_user",
                 JSON.stringify({
@@ -45,11 +41,14 @@ function updateStoredSessionUser(updatedUser) {
 }
 
 function formatDate(value) {
-    if (!value) return "Not available";
+    if (!value) { 
+        return "Not available";
+    }
 
     const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return "Not available";
+    if (Number.isNaN(date.getTime())) {
+        return "Not available";
+    }
 
     return date.toLocaleDateString("en-GB", {
         day: "2-digit",
@@ -68,10 +67,7 @@ function getErrorMessage(error, fallback) {
 
 export default function SettingsPage() {
     const [profile, setProfile] = useState(initialProfile);
-    const [profileForm, setProfileForm] = useState({
-        fullName: "",
-        phone: "",
-    });
+    const [profileForm, setProfileForm] = useState({ fullName: "", phone: "" });
 
     const [passwordForm, setPasswordForm] = useState(initialPassword);
 
@@ -90,26 +86,21 @@ export default function SettingsPage() {
 
     useEffect(() => {
         let mounted = true;
-
         const loadSettings = async () => {
             try {
                 setLoading(true);
                 setLoadError("");
-
                 const response = await API.get("/settings");
                 const user = response.data?.user;
-
                 if (!user) {
                     throw new Error("Account information could not be loaded.");
                 }
 
-                if (!mounted) return;
+                if (!mounted) {
+                    return;
+                }
 
-                const account = {
-                    ...initialProfile,
-                    ...user,
-                };
-
+                const account = { ...initialProfile, ...user };
                 setProfile(account);
                 setProfileForm({
                     fullName: account.fullName || "",
@@ -130,7 +121,6 @@ export default function SettingsPage() {
         };
 
         loadSettings();
-
         return () => {
             mounted = false;
         };
@@ -138,7 +128,6 @@ export default function SettingsPage() {
 
     const handleProfileChange = (event) => {
         const { name, value } = event.target;
-
         setProfileForm((previous) => ({
             ...previous,
             [name]: value,
@@ -147,7 +136,6 @@ export default function SettingsPage() {
 
     const handlePasswordChange = (event) => {
         const { name, value } = event.target;
-
         setPasswordForm((previous) => ({
             ...previous,
             [name]: value,
@@ -156,13 +144,10 @@ export default function SettingsPage() {
 
     const handleProfileSubmit = async (event) => {
         event.preventDefault();
-
         setProfileMessage("");
         setProfileError("");
-
         try {
             setSavingProfile(true);
-
             const response = await API.patch("/settings/profile", {
                 fullName: profileForm.fullName.trim(),
                 phone: profileForm.phone.trim(),
@@ -283,7 +268,6 @@ export default function SettingsPage() {
         <div className="settings-page">
             <div className="settings-header">
                 <div>
-                    <span className="settings-eyebrow">ACCOUNT MANAGEMENT</span>
                     <h1>Account Settings</h1>
                     <p>
                         Manage your personal information, account details,
@@ -533,10 +517,11 @@ export default function SettingsPage() {
                                     </div>
                                 </div>
 
-                                <div className="settings-password-footer">
-                                    <Link to="/forgot-password">
-                                        Forgot your password?
-                                    </Link>
+                                <div className="settings-password-button">
+                                    <p className="settings-password-footer">
+                                        Forgot your password? {" "}
+                                        <a href="/forgot-password" data-discover="true">Reset</a>
+                                    </p>
 
                                     <button
                                         type="submit"
@@ -548,6 +533,7 @@ export default function SettingsPage() {
                                             : "Change Password"}
                                     </button>
                                 </div>
+                                
                             </form>
                         </>
                     )}

@@ -1,0 +1,1292 @@
+/* =========================================
+   REPAIR WARRANTY PAGE
+========================================= */
+
+.warranty-page {
+    min-height: 100%;
+    padding: 30px;
+    background: #FFF8F3;
+    color: #3E102A;
+    font-family: "Inter", sans-serif;
+}
+
+.warranty-page-inner {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.warranty-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+}
+
+.warranty-page-heading h1 {
+    margin: 0;
+    color: #3E102A;
+    font-size: 27px;
+    font-weight: 750;
+}
+
+.warranty-page-heading p {
+    margin: 8px 0 0;
+    color: #777777;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.warranty-header-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+}
+
+/* =========================================
+   BUTTON PATTERNS
+========================================= */
+
+.warranty-primary-action {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 22px;
+    padding: 11px 19px;
+    border: none;
+    border-radius: 9px;
+    background: #FF9D28;
+    color: #3E102A;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.warranty-primary-action:hover:not(:disabled) {
+    background: #F18A13;
+    transform: translateY(-1px);
+}
+
+.warranty-primary-action:disabled,
+.warranty-action-button:disabled,
+.warranty-pagination-button:disabled,
+.warranty-secondary-button:disabled,
+.warranty-danger-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.warranty-view-details {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border: 1px solid #f0e7e1;
+    border-radius: 10px;
+    background: transparent;
+    color: #3e102a;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.warranty-view-details:hover {
+    border-color: #ffbd75;
+    background: #fff8f3;
+}
+
+.warranty-secondary-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 40px;
+    padding: 10px 17px;
+    border: 1px solid #F0E7E1;
+    border-radius: 8px;
+    background: #FFF8F3;
+    color: #3E102A;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.warranty-secondary-button:hover:not(:disabled) {
+    background: #F0E7E1;
+}
+
+.warranty-danger-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 40px;
+    padding: 10px 17px;
+    border: 1px solid #E7B9B9;
+    border-radius: 8px;
+    background: #FFF0F0;
+    color: #A52B35;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.warranty-danger-button:hover:not(:disabled) {
+    background: #FBE0E0;
+}
+
+/* =========================================
+   CONTAINERS
+========================================= */
+
+.warranty-page .customer-panel {
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid #F0E7E1;
+    border-radius: 13px;
+    background: #FFFFFF;
+    box-shadow: 0 3px 12px rgba(62, 16, 42, 0.035);
+}
+
+.warranty-page .customer-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.warranty-page .customer-panel-heading h2 {
+    margin: 0;
+    color: #3E102A;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.warranty-page .customer-panel-heading p {
+    margin: 6px 0 0;
+    color: #81747A;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.warranty-total-count {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #FFD9C8;
+    color: #3E102A;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =========================================
+   CLAIMS TOOLBAR
+========================================= */
+
+.warranty-claims-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.warranty-claims-toolbar .warranty-field {
+    width: 260px;
+    max-width: 100%;
+}
+
+.warranty-claims-toolbar .manager-refresh-button {
+    flex-shrink: 0;
+}
+
+@media (max-width: 500px) {
+    .warranty-claims-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .warranty-claims-toolbar .warranty-field {
+        width: 100%;
+    }
+
+    .warranty-claims-toolbar .manager-refresh-button {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   FORM FIELDS
+========================================= */
+
+.warranty-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    color: #3E102A;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.warranty-field > span {
+    line-height: 1.4;
+}
+
+.warranty-field input,
+.warranty-field select,
+.warranty-field textarea {
+    width: 80%;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid #E8DCD5;
+    border-radius: 8px;
+    outline: none;
+    background: #FFFCFA;
+    color: #3E102A;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.warranty-field input,
+.warranty-field select {
+    min-height: 25px;
+}
+
+.warranty-field textarea {
+    min-height: 95px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.warranty-field input:focus,
+.warranty-field select:focus,
+.warranty-field textarea:focus {
+    border-color: #FF9D28;
+    box-shadow: 0 0 0 3px rgba(255, 157, 40, 0.12);
+}
+
+.warranty-field input:disabled,
+.warranty-field select:disabled,
+.warranty-field textarea:disabled {
+    background: #F5EFEB;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   TABLE
+========================================= */
+
+.warranty-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.warranty-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.warranty-table thead {
+    background: #FFF8F3;
+}
+
+.warranty-table th {
+    padding: 14px 13px;
+    border-bottom: 1px solid #F0E7E1;
+    color: #81747A;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.warranty-table td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #F3ECE7;
+    color: #3E102A;
+    font-size: 12px;
+    line-height: 1.5;
+    vertical-align: middle;
+}
+
+.warranty-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.warranty-table tbody tr:hover {
+    background: #FFFCFA;
+}
+
+.warranty-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.warranty-case-number {
+    color: #45142A;
+    font-weight: 750;
+}
+
+/* =========================================
+   STATUS
+========================================= */
+
+.warranty-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 150px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    background: #F0E7E1;
+    color: #5F4A53;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.warranty-status-submitted,
+.warranty-status-pending {
+    border-color: #F4D5A6;
+    background: #FFF4DF;
+    color: #93600D;
+}
+
+.warranty-status-followup,
+.warranty-status-received,
+.warranty-status-assessing {
+    border-color: #D9C5EA;
+    background: #F4EBFA;
+    color: #68418B;
+}
+
+.warranty-status-resolved,
+.warranty-status-covered,
+.warranty-status-repaired {
+    border-color: #B8DEC6;
+    background: #EAF7EE;
+    color: #287044;
+}
+
+.warranty-status-not-covered,
+.warranty-status-withdrawn,
+.warranty-status-unrepairable {
+    border-color: #E9C2C2;
+    background: #FFF0F0;
+    color: #A52B35;
+}
+
+.warranty-status-closed,
+.warranty-status-unsuccessful {
+    border-color: #D9D1D5;
+    background: #F2EEF0;
+    color: #65515A;
+}
+
+/* =========================================
+   PAGINATION
+========================================= */
+
+.warranty-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 22px;
+    color: #81747A;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.warranty-pagination-button {
+    min-height: 37px;
+    padding: 8px 15px;
+    border: 1px solid #F0E7E1;
+    border-radius: 8px;
+    background: #FFF8F3;
+    color: #3E102A;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.warranty-pagination-button:hover:not(:disabled) {
+    background: #FFD9C8;
+}
+
+.warranty-pagination-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.warranty-options-pagination {
+    justify-content: flex-start;
+    padding-top: 18px;
+    border-top: 1px solid #F0E7E1;
+}
+
+/* =========================================
+   CUSTOMER REQUEST FORM
+========================================= */
+
+.warranty-request-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.warranty-request-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.warranty-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.warranty-field-full {
+    grid-column: 1 / -1;
+}
+
+.warranty-information-box {
+    padding: 17px;
+    border: 1px solid #F0E7E1;
+    border-radius: 9px;
+    background: #FFFFFF;
+}
+
+.warranty-information-box h3,
+.warranty-information-box h4 {
+    margin: 0 0 10px;
+    color: #3E102A;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.warranty-information-box h4:not(:first-child) {
+    margin-top: 17px;
+}
+
+.warranty-information-box p {
+    margin: 6px 0;
+    color: #65545D;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.warranty-source-details {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.warranty-source-details .warranty-detail-grid {
+    margin-bottom: 12px;
+}
+
+.warranty-pre-wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.warranty-upload-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.warranty-upload-section h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.warranty-upload-section p {
+    margin: 6px 0 0;
+    color: #81747A;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.warranty-upload-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 40px;
+    padding: 10px 16px;
+    border: 1px solid #E8DCD5;
+    border-radius: 8px;
+    background: #FFF8F3;
+    color: #3E102A;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.warranty-upload-button:hover {
+    background: #FFD9C8;
+}
+
+.warranty-selected-files {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+}
+
+.warranty-selected-file {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #F0E7E1;
+    border-radius: 8px;
+    background: #FFFCFA;
+    font-size: 12px;
+}
+
+.warranty-selected-file span {
+    overflow-wrap: anywhere;
+}
+
+.warranty-selected-file button {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: #A52B35;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.warranty-form-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.warranty-unavailable-details {
+    padding-top: 14px;
+    border-top: 1px solid #F0E7E1;
+    color: #65545D;
+    font-size: 13px;
+}
+
+.warranty-unavailable-details summary {
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.warranty-unavailable-details p {
+    margin: 10px 0;
+}
+
+/* =========================================
+   CHECKBOXES
+========================================= */
+
+.warranty-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #55434D;
+    font-size: 12px;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.warranty-checkbox input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    accent-color: #FF9D28;
+    cursor: pointer;
+}
+
+.warranty-checkbox input:disabled {
+    cursor: not-allowed;
+}
+
+.warranty-work-items {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding: 16px;
+    border: 1px solid #F0E7E1;
+    border-radius: 9px;
+    background: #FFFCFA;
+}
+
+.warranty-work-items h4 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+/* =========================================
+   ALERTS
+========================================= */
+
+.warranty-alert {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 15px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.warranty-alert button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.warranty-alert-info {
+    border-color: #F0D8A8;
+    background: #FFF7E8;
+    color: #79571F;
+}
+
+.warranty-alert-success {
+    border-color: #B8DEC6;
+    background: #EAF7EE;
+    color: #287044;
+}
+
+.warranty-alert-error {
+    border-color: #E9C2C2;
+    background: #FFF0F0;
+    color: #A52B35;
+}
+
+.warranty-form-note {
+    margin: 0;
+    color: #81747A;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   LOADING
+========================================= */
+
+.warranty-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 35px 15px;
+    color: #81747A;
+    font-size: 13px;
+}
+
+.warranty-loader {
+    width: 19px;
+    height: 19px;
+    border: 2px solid #F0E7E1;
+    border-top-color: #FF9D28;
+    border-radius: 50%;
+    animation: warranty-spin 0.8s linear infinite;
+}
+
+@keyframes warranty-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   CLAIM DETAILS MODAL
+========================================= */
+
+.warranty-modal-backdrop {
+    position: fixed;
+    z-index: 1200;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background: rgba(39, 13, 27, 0.62);
+    backdrop-filter: blur(3px);
+}
+
+.warranty-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 950px;
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
+    border: 1px solid #F0E7E1;
+    border-radius: 15px;
+    background: #fff9f2;
+    box-shadow: 0 20px 65px rgba(24, 8, 17, 0.25);
+}
+
+.warranty-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 23px 26px;
+    border-bottom: 1px solid #F0E7E1;
+    background: #FFFFFF;
+}
+
+.warranty-modal-eyebrow {
+    color: #81747A;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.warranty-modal-header h2 {
+    margin: 7px 0 12px;
+    color: #3E102A;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.warranty-modal-close {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 35px;
+    height: 35px;
+    border: 1px solid #F0E7E1;
+    border-radius: 8px;
+    background: #FFF8F3;
+    color: #3E102A;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.warranty-modal-close:hover {
+    background: #FFD9C8;
+}
+
+.warranty-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 24px 26px;
+    overflow-y: auto;
+}
+
+.warranty-detail-section,
+.warranty-history-section {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px;
+    border: 1px solid #F0E7E1;
+    border-radius: 11px;
+    background: #FFFFFF;
+}
+
+.warranty-detail-section > h3,
+.warranty-history-section > h3 {
+    margin: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F0E7E1;
+    color: #3E102A;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.warranty-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.warranty-detail-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.warranty-detail-grid span {
+    color: #81747A;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.warranty-detail-grid strong {
+    color: #3E102A;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.warranty-resolution-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 13px 15px;
+    border-radius: 8px;
+    background: #FFF8F3;
+    color: #3E102A;
+    font-size: 13px;
+}
+
+.warranty-resolution-line strong {
+    font-weight: 750;
+}
+
+.warranty-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 15px 26px;
+    border-top: 1px solid #F0E7E1;
+    background: #FFFFFF;
+}
+
+/* =========================================
+   EVIDENCE
+========================================= */
+
+.warranty-evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.warranty-evidence-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.warranty-evidence-image-link {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 145px;
+    padding: 8px;
+    overflow: hidden;
+    border: 1px solid #F0E7E1;
+    border-radius: 9px;
+    background: #FFFCFA;
+}
+
+.warranty-evidence-image-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.warranty-evidence-item > span {
+    color: #65545D;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.warranty-evidence-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100px;
+    padding: 10px;
+    border: 1px solid #F0E7E1;
+    border-radius: 9px;
+    background: #FFFCFA;
+    color: #81747A;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* =========================================
+   FOLLOW-UP SECTION
+========================================= */
+
+.warranty-followup-section {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    padding: 21px;
+    border: 1px solid #F1C9B5;
+    border-radius: 11px;
+    background: #FFD9C8;
+}
+
+.warranty-followup-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid rgba(62, 16, 42, 0.12);
+}
+
+.warranty-followup-heading span:first-child {
+    color: #815B5F;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.warranty-followup-heading h3 {
+    margin: 5px 0 0;
+    color: #3E102A;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.warranty-followup-section .warranty-information-box {
+    border-color: rgba(62, 16, 42, 0.1);
+    background: rgba(255, 248, 243, 0.72);
+}
+
+.warranty-followup-note {
+    margin: 0;
+    color: #76534E;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.warranty-followup-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.warranty-followup-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid rgba(62, 16, 42, 0.16);
+    border-radius: 7px;
+    background: rgba(255, 248, 243, 0.75);
+    color: #3E102A;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.warranty-followup-links a:hover {
+    background: #FFF8F3;
+}
+
+/* =========================================
+   CLAIM ACTIONS
+========================================= */
+
+.warranty-action-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* =========================================
+   CLAIM HISTORY
+========================================= */
+
+.warranty-history-section > h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.warranty-history-section > h3 span {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 25px;
+    height: 25px;
+    padding: 0 7px;
+    border-radius: 20px;
+    background: #FFD9C8;
+    color: #3E102A;
+    font-size: 11px;
+}
+
+.warranty-history-section > p {
+    margin: 0;
+    color: #81747A;
+    font-size: 12px;
+}
+
+.warranty-history-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.warranty-history-item {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding: 4px 0 20px;
+}
+
+.warranty-history-item:not(:last-child)::after {
+    position: absolute;
+    top: 17px;
+    bottom: 0;
+    left: 6px;
+    width: 1px;
+    background: #E7D6CD;
+    content: "";
+}
+
+.warranty-history-dot {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    margin-top: 3px;
+    border: 3px solid #FFD9C8;
+    border-radius: 50%;
+    background: #4B102D;
+}
+
+.warranty-history-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.warranty-history-item strong {
+    color: #3E102A;
+    font-size: 13px;
+}
+
+.warranty-history-item time {
+    color: #81747A;
+    font-size: 11px;
+}
+
+.warranty-history-item p {
+    margin: 3px 0 0;
+    color: #65545D;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   ACTION DIALOGS
+========================================= */
+
+.warranty-action-backdrop {
+    position: fixed;
+    z-index: 1300;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(39, 13, 27, 0.68);
+}
+
+.warranty-action-dialog {
+    width: 100%;
+    max-width: 650px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    border: 1px solid #F0E7E1;
+    border-radius: 13px;
+    background: #FFFFFF;
+    box-shadow: 0 18px 55px rgba(24, 8, 17, 0.25);
+}
+
+.warranty-modal-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.warranty-modal-section {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    padding: 24px;
+}
+
+.warranty-modal-section > h3 {
+    margin: 0;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #F0E7E1;
+    color: #3E102A;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.warranty-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px 24px;
+    border-top: 1px solid #F0E7E1;
+    background: #FFF8F3;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+    .warranty-page {
+        padding: 24px;
+    }
+
+    .warranty-modal {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 650px) {
+    .warranty-page {
+        padding: 17px;
+    }
+
+    .warranty-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .warranty-header-actions {
+        width: 100%;
+    }
+
+    .warranty-header-actions .warranty-primary-action {
+        width: 100%;
+    }
+
+    .warranty-page .customer-panel {
+        padding: 17px;
+    }
+
+    .warranty-page .customer-panel-heading,
+    .warranty-filter-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .warranty-filter-heading .manager-refresh-button {
+        width: 100%;
+    }
+
+    .warranty-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .warranty-field-full {
+        grid-column: auto;
+    }
+
+    .warranty-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .warranty-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .warranty-modal {
+        max-height: 94vh;
+        border-radius: 15px 15px 0 0;
+    }
+
+    .warranty-modal-header {
+        padding: 18px;
+    }
+
+    .warranty-modal-body {
+        padding: 15px;
+    }
+
+    .warranty-detail-section,
+    .warranty-history-section,
+    .warranty-followup-section {
+        padding: 15px;
+    }
+
+    .warranty-modal-footer {
+        padding: 13px 18px;
+    }
+
+    .warranty-action-backdrop {
+        padding: 10px;
+    }
+
+    .warranty-modal-section {
+        padding: 18px;
+    }
+
+    .warranty-modal-actions {
+        padding: 13px 18px;
+    }
+
+    .warranty-modal-actions > button {
+        flex: 1;
+    }
+
+    .warranty-followup-links {
+        flex-direction: column;
+    }
+
+    .warranty-followup-links a {
+        justify-content: center;
+    }
+
+    .warranty-form-actions .warranty-primary-action {
+        width: 100%;
+    }
+
+    .warranty-bottom-links {
+        flex-direction: column;
+        gap: 12px;
+    }
+}

@@ -1,424 +1,548 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import TransportMap from "./TransportMap";
 
 const labels = {
-  RepairPickup: "Repair-device pickup",
-  RepairReturn: "Repair-device return",
-  LoanDelivery: "Loan-device delivery",
-  LoanCollection: "Loan-device collection",
+    RepairPickup: "Repair pickup",
+    RepairReturn: "Repair return",
+    LoanDelivery: "Loan delivery",
+    LoanCollection: "Loan collection",
 };
 
 const date = (value) =>
-  value ? new Date(value).toLocaleString("en-GB") : "Not recorded";
+    value ? new Date(value).toLocaleString("en-GB") : "Not recorded";
 
 const arrivalText = (task) =>
-  ["RepairPickup", "LoanCollection"].includes(task.type)
-    ? "The device has physically arrived at the repair centre."
-    : "The device has been physically handed over to the customer at the confirmed address.";
-
-const statusClass = (status) => {
-  const variants = {
-    Pending: "intake-status-pending",
-    Completed: "intake-status-completed",
-  };
-
-  return `intake-status ${variants[status] || ""}`.trim();
-};
+    ["RepairPickup", "LoanCollection"].includes(task.type)
+        ? "The device has physically arrived at the repair centre."
+        : "The device has been physically handed over to the customer at the confirmed address.";
 
 export default function TransportTaskCard({
-  task,
-  role,
-  staff,
-  busy,
-  onAction,
+    task,
+    role,
+    staff,
+    busy,
+    onAction,
 }) {
-  const manager = ["Manager", "Admin"].includes(role);
+    const manager = ["Manager", "Admin"].includes(role);
+    const pending = task.status === "Pending";
 
-  const [assignedId, setAssignedId] = useState(
-    task.assignedTo?._id || ""
-  );
-  const [dialog, setDialog] = useState("");
-  const [notes, setNotes] = useState("");
-  const [confirmed, setConfirmed] = useState(false);
-  const [dialogError, setDialogError] = useState("");
-
-  const pending = task.status === "Pending";
-
-  function open(kind) {
-    setNotes("");
-    setConfirmed(false);
-    setDialogError("");
-    setDialog(kind);
-  }
-
-  async function submit(event) {
-    event.preventDefault();
-
-    const kind = dialog;
-
-    const result = await onAction(
-      task,
-      kind,
-      kind === "cancel" ? { reason: notes } : { notes }
+    const [dialog, setDialog] = useState("");
+    const [assignedId, setAssignedId] = useState(
+        task.assignedTo?._id || ""
     );
+    const [notes, setNotes] = useState("");
+    const [confirmed, setConfirmed] = useState(false);
+    const [dialogError, setDialogError] = useState("");
 
-    if (result.ok) {
-      setDialog("");
-    } else {
-      setDialogError(result.message);
+    const history = Array.isArray(task.history) ? task.history : [];
+
+    function open(kind) {
+        setNotes("");
+        setConfirmed(false);
+        setDialogError("");
+
+        if (kind === "assignment") {
+            setAssignedId(task.assignedTo?._id || "");
+        }
+
+        setDialog(kind);
     }
-  }
 
-  return (
-    <>
-      <article className="repair-list-card">
-        <div className="repair-list-heading">
-          <div>
-            <h3>{labels[task.type]}</h3>
+    function close() {
+        if (busy) return;
+        setDialog("");
+        setDialogError("");
+    }
 
-            <span className={statusClass(task.status)}>
-              {task.status}
-            </span>
-          </div>
-        </div>
+    async function submit(event) {
+        event.preventDefault();
 
-        <div className="repair-assessment-card">
-          <h4 className="intake-section-heading">
-            Device and source
-          </h4>
-          <p>{task.deviceLabel}</p>
-          <p>{task.sourceLabel}</p>
-        </div>
+        const details =
+            dialog === "assignment"
+                ? { assignedTo: assignedId }
+                : dialog === "cancel"
+                    ? { reason: notes }
+                    : { notes };
 
-        <div className="repair-assessment-card">
-          <h4 className="intake-section-heading">
-            Contact and location
-          </h4>
+        const result = await onAction(task, dialog, details);
 
-          <p>
-            <strong>Contact:</strong> {task.contact.name} ·{" "}
-            {task.contact.phone}
-          </p>
+        if (result.ok) {
+            setDialog("");
+            setDialogError("");
+        } else {
+            setDialogError(result.message);
+        }
+    }
 
-          <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-            <strong>Confirmed address:</strong> {task.location.address}
-          </p>
+    const statusClass = `transport-status transport-status--${task.status.toLowerCase()}`;
 
-          <p>
-            <strong>Pin:</strong>{" "}
-            {task.location.latitude.toFixed(6)},{" "}
-            {task.location.longitude.toFixed(6)}
-          </p>
-
-          <button
-            type="button"
-            className="repair-secondary-btn"
-            onClick={() => setDialog("map")}
-          >
-            View saved pin
-          </button>
-        </div>
-
-        <div className="repair-assessment-card">
-          <h4 className="intake-section-heading">
-            Task details
-          </h4>
-
-          <p>
-            <strong>Assigned to:</strong>{" "}
-            {task.assignedTo?.fullName ||
-              "Awaiting manager assignment"}
-          </p>
-
-          <p>
-            <strong>Requested:</strong> {date(task.createdAt)}
-          </p>
-
-          {task.completedAt && (
-            <p>
-              <strong>Completed:</strong> {date(task.completedAt)}
-            </p>
-          )}
-
-          {task.cancelledAt && (
-            <p>
-              <strong>Cancelled:</strong> {date(task.cancelledAt)} ·{" "}
-              {task.cancellationReason}
-            </p>
-          )}
-        </div>
-
-        {pending && task.type === "LoanDelivery" && (
-          <div className="f4-alert-info">
-            F4 staff must record the loan issue, handover condition and
-            due date before this delivery can be completed.
-          </div>
-        )}
-
-        {task.type === "LoanCollection" && (
-          <div className="f4-alert-info">
-            Collection completion records arrival at the centre. F4
-            inspection and acceptance control when the device becomes
-            available again.
-          </div>
-        )}
-
-        {pending && manager && (
-          <form
-            className="repair-form-grid"
-            onSubmit={(event) => {
-              event.preventDefault();
-              onAction(task, "assignment", {
-                deliveryStaffId: assignedId,
-              });
-            }}
-          >
-            <div className="repair-field f4-field-full">
-              <label htmlFor={`staff-${task._id}`}>
-                Assign Delivery Staff
-              </label>
-
-              <select
-                id={`staff-${task._id}`}
-                value={assignedId}
-                disabled={busy}
-                required
-                onChange={(event) => setAssignedId(event.target.value)}
-              >
-                <option value="" disabled>
-                  Select Delivery Staff
-                </option>
-
-                {task.assignedTo &&
-                  !staff.some(
-                    (person) => person._id === task.assignedTo._id
-                  ) && (
-                    <option value={task.assignedTo._id} disabled>
-                      {task.assignedTo.fullName} · no longer eligible
-                    </option>
-                  )}
-
-                {staff.map((person) => (
-                  <option key={person._id} value={person._id}>
-                    {person.fullName}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <button
-                type="submit"
-                className="repair-primary-btn"
-                disabled={busy || !assignedId}
-              >
-                Assign
-              </button>
-
-              <button
-                type="button"
-                className="repair-secondary-btn"
-                disabled={busy}
-                onClick={() => open("cancel")}
-              >
-                Cancel task
-              </button>
-            </div>
-          </form>
-        )}
-
-        {pending && role === "Delivery Staff" && (
-          <button
-            type="button"
-            className="repair-primary-btn"
-            disabled={busy}
-            onClick={() => open("complete")}
-          >
-            Record completed handover
-          </button>
-        )}
-
-        <details>
-          <summary>Task history ({task.history.length})</summary>
-
-          <div>
-            {task.history.map((item, index) => (
-              <div key={index}>
-                <p>
-                  <strong>{item.action}</strong> · {date(item.at)}
-                </p>
-
-                {item.notes && (
-                  <p
-                    style={{
-                      whiteSpace: "pre-wrap",
-                      overflowWrap: "anywhere",
+    const viewModal =
+        dialog === "view"
+            ? createPortal(
+                <div
+                    className="warranty-modal-backdrop"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) {
+                            close();
+                        }
                     }}
-                  >
-                    {item.notes}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </details>
-      </article>
-
-      {dialog === "map" && (
-        <div
-          className="intake-modal-backdrop"
-          onClick={() => setDialog("")}
-        >
-          <section
-            className="repair-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`transport-map-title-${task._id}`}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="repair-modal-header">
-              <h3 id={`transport-map-title-${task._id}`}>
-                Saved location · {labels[task.type]}
-              </h3>
-
-              <button
-                type="button"
-                className="repair-modal-close"
-                onClick={() => setDialog("")}
-                aria-label="Close"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="repair-modal-content">
-              <TransportMap
-                latitude={task.location.latitude}
-                longitude={task.location.longitude}
-                readOnly
-              />
-
-              <p style={{ whiteSpace: "pre-wrap" }}>
-                {task.location.address}
-              </p>
-            </div>
-
-            <div className="repair-modal-footer">
-              <button
-                type="button"
-                className="repair-secondary-btn"
-                onClick={() => setDialog("")}
-              >
-                Close
-              </button>
-            </div>
-          </section>
-        </div>
-      )}
-
-      {["complete", "cancel"].includes(dialog) && (
-        <div
-          className="intake-modal-backdrop"
-          onClick={() => !busy && setDialog("")}
-        >
-          <section
-            className="repair-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`transport-action-title-${task._id}`}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <form onSubmit={submit}>
-              <div className="repair-modal-header">
-                <h3 id={`transport-action-title-${task._id}`}>
-                  {dialog === "cancel"
-                    ? "Cancel pending task"
-                    : "Confirm physical handover"}
-                </h3>
-
-                <button
-                  type="button"
-                  className="repair-modal-close"
-                  disabled={busy}
-                  onClick={() => setDialog("")}
-                  aria-label="Close"
                 >
-                  ×
-                </button>
-              </div>
+                    <section
+                        className="warranty-modal transport-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby={`transport-modal-${task._id}`}
+                    >
+                        <header className="warranty-modal-header">
+                            <div>
+                                <span className="warranty-modal-eyebrow">
+                                    TRANSPORT DETAILS
+                                </span>
+                                <h2 id={`transport-modal-${task._id}`}>
+                                    Task details
+                                </h2>
+                                <span className={statusClass}>
+                                    {task.status}
+                                </span>
+                            </div>
 
-              <div className="repair-modal-content">
-                {dialogError && (
-                  <div className="f4-alert-error">{dialogError}</div>
-                )}
+                            <button
+                                type="button"
+                                className="warranty-modal-close"
+                                onClick={close}
+                                aria-label="Close"
+                            >
+                                ×
+                            </button>
+                        </header>
 
-                {dialog === "complete" && (
-                  <>
-                    <div className="f4-alert-info">
-                      {arrivalText(task)}
+                        <div className="warranty-modal-body">
+                            <section className="warranty-detail-section">
+                                <h3>Task information</h3>
+
+                                <div className="warranty-detail-grid">
+                                    <div>
+                                        <span>Task type</span>
+                                        <strong>
+                                            {labels[task.type] || task.type}
+                                        </strong>
+                                    </div>
+                                    <div>
+                                        <span>Status</span>
+                                        <strong>{task.status}</strong>
+                                    </div>
+                                    <div>
+                                        <span>Device</span>
+                                        <strong>{task.deviceLabel}</strong>
+                                    </div>
+                                    <div>
+                                        <span>Source</span>
+                                        <strong>{task.sourceLabel}</strong>
+                                    </div>
+                                    <div>
+                                        <span>Contact name</span>
+                                        <strong>{task.contact.name}</strong>
+                                    </div>
+                                    <div>
+                                        <span>Phone</span>
+                                        <strong>{task.contact.phone}</strong>
+                                    </div>
+                                    <div>
+                                        <span>Assigned to</span>
+                                        <strong>
+                                            {task.assignedTo?.fullName ||
+                                                "Awaiting assignment"}
+                                        </strong>
+                                    </div>
+                                    <div>
+                                        <span>Requested</span>
+                                        <strong>{date(task.createdAt)}</strong>
+                                    </div>
+
+                                    {task.completedAt && (
+                                        <div>
+                                            <span>Completed</span>
+                                            <strong>{date(task.completedAt)}</strong>
+                                        </div>
+                                    )}
+
+                                    {task.cancelledAt && (
+                                        <div>
+                                            <span>Cancelled</span>
+                                            <strong>{date(task.cancelledAt)}</strong>
+                                        </div>
+                                    )}
+                                </div>
+                            </section>
+
+                            <section className="warranty-detail-section">
+                                <h3>Confirmed location</h3>
+
+                                <div className="warranty-information-box transport-location-details">
+                                    <p>{task.location.address}</p>
+                                    <span>
+                                        {Number(task.location.latitude).toFixed(6)}
+                                        ,{" "}
+                                        {Number(task.location.longitude).toFixed(6)}
+                                    </span>
+                                </div>
+
+                                <div className="transport-map-container">
+                                    <TransportMap
+                                        latitude={task.location.latitude}
+                                        longitude={task.location.longitude}
+                                        readOnly
+                                    />
+                                </div>
+                            </section>
+
+                            {task.cancellationReason && (
+                                <section className="warranty-detail-section">
+                                    <h3>Cancellation reason</h3>
+                                    <p className="transport-modal-description">
+                                        {task.cancellationReason}
+                                    </p>
+                                </section>
+                            )}
+
+                            {(task.type === "LoanDelivery" ||
+                                task.type === "LoanCollection") && (
+                                <div className="warranty-alert warranty-alert-info">
+                                    {task.type === "LoanDelivery"
+                                        ? "F4 staff must record the loan issue, handover condition and due date before this delivery can be completed."
+                                        : "Collection completion records arrival at the centre. F4 inspection and acceptance control when the device becomes available again."}
+                                </div>
+                            )}
+
+                            <section className="warranty-history-section">
+                                <h3>
+                                    Task history
+                                    <span>{history.length}</span>
+                                </h3>
+
+                                {!history.length ? (
+                                    <p>No history has been recorded yet.</p>
+                                ) : (
+                                    <div className="warranty-history-list">
+                                        {history.map((item, index) => (
+                                            <div
+                                                className="warranty-history-item"
+                                                key={
+                                                    item._id ||
+                                                    `${item.action}-${item.at}-${index}`
+                                                }
+                                            >
+                                                <span className="warranty-history-dot" />
+                                                <div>
+                                                    <strong>{item.action}</strong>
+                                                    <time>{date(item.at)}</time>
+                                                    {item.notes && (
+                                                        <p>{item.notes}</p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </section>
+                        </div>
+
+                        <footer className="warranty-modal-footer">
+                            <button
+                                type="button"
+                                className="warranty-secondary-button"
+                                onClick={close}
+                            >
+                                Close
+                            </button>
+                        </footer>
+                    </section>
+                </div>,
+                document.body
+            )
+            : null;
+
+    const actionTitle =
+        dialog === "assignment"
+            ? "Assign Delivery Staff"
+            : dialog === "cancel"
+                ? "Cancel transport task"
+                : "Confirm physical handover";
+
+    const actionModal =
+        dialog && dialog !== "view"
+            ? createPortal(
+                <div
+                    className="warranty-action-backdrop"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) {
+                            close();
+                        }
+                    }}
+                >
+                    <section
+                        className="warranty-action-dialog"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby={`transport-action-${task._id}`}
+                    >
+                        <form
+                            className="warranty-modal-form"
+                            onSubmit={submit}
+                        >
+                            <section className="warranty-modal-section">
+                                <span className="warranty-modal-eyebrow">
+                                    TRANSPORT ACTION
+                                </span>
+                                <h3 id={`transport-action-${task._id}`}>
+                                    {actionTitle}
+                                </h3>
+
+                                {dialogError && (
+                                    <div
+                                        className="warranty-alert warranty-alert-error"
+                                        role="alert"
+                                    >
+                                        {dialogError}
+                                    </div>
+                                )}
+
+                                {dialog === "assignment" && (
+                                    <>
+                                        <div className="warranty-information-box">
+                                            <h4>Assignment information</h4>
+                                            <p>
+                                                Select the Delivery Staff member
+                                                responsible for this transport task.
+                                            </p>
+                                        </div>
+
+                                        <label className="warranty-field">
+                                            <span>Delivery Staff</span>
+                                            <select
+                                                value={assignedId}
+                                                required
+                                                disabled={busy}
+                                                onChange={(event) =>
+                                                    setAssignedId(event.target.value)
+                                                }
+                                            >
+                                                <option value="" disabled>
+                                                    Select Delivery Staff
+                                                </option>
+
+                                                {task.assignedTo &&
+                                                    !staff.some(
+                                                        (person) =>
+                                                            person._id ===
+                                                            task.assignedTo._id
+                                                    ) && (
+                                                        <option
+                                                            value={task.assignedTo._id}
+                                                            disabled
+                                                        >
+                                                            {task.assignedTo.fullName} · no longer eligible
+                                                        </option>
+                                                    )}
+
+                                                {staff.map((person) => (
+                                                    <option
+                                                        key={person._id}
+                                                        value={person._id}
+                                                    >
+                                                        {person.fullName}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                    </>
+                                )}
+
+                                {dialog === "complete" && (
+                                    <>
+                                        <div className="warranty-information-box">
+                                            <h4>Handover confirmation</h4>
+                                            <p>{arrivalText(task)}</p>
+                                        </div>
+
+                                        <label className="warranty-checkbox">
+                                            <input
+                                                type="checkbox"
+                                                required
+                                                checked={confirmed}
+                                                disabled={busy}
+                                                onChange={(event) =>
+                                                    setConfirmed(event.target.checked)
+                                                }
+                                            />
+                                            <span>
+                                                I confirm this physical handover
+                                                is complete.
+                                            </span>
+                                        </label>
+                                    </>
+                                )}
+
+                                {(dialog === "complete" ||
+                                    dialog === "cancel") && (
+                                    <>
+                                        <h4>
+                                            {dialog === "cancel"
+                                                ? "Cancellation details"
+                                                : "Completion details"}
+                                        </h4>
+
+                                        <label className="warranty-field">
+                                            <span>
+                                                {dialog === "cancel"
+                                                    ? "Cancellation reason"
+                                                    : "Completion notes (optional)"}
+                                            </span>
+                                            <textarea
+                                                value={notes}
+                                                required={dialog === "cancel"}
+                                                maxLength={1000}
+                                                rows={4}
+                                                disabled={busy}
+                                                onChange={(event) =>
+                                                    setNotes(event.target.value)
+                                                }
+                                            />
+                                        </label>
+                                    </>
+                                )}
+                            </section>
+
+                            <footer className="warranty-modal-actions">
+                                <button
+                                    type="button"
+                                    className="warranty-secondary-button"
+                                    disabled={busy}
+                                    onClick={close}
+                                >
+                                    Close
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className={
+                                        dialog === "cancel"
+                                            ? "warranty-danger-button"
+                                            : "warranty-primary-action"
+                                    }
+                                    disabled={
+                                        busy ||
+                                        (dialog === "complete" && !confirmed) ||
+                                        (dialog === "assignment" && !assignedId)
+                                    }
+                                >
+                                    {busy
+                                        ? "Saving..."
+                                        : dialog === "assignment"
+                                            ? "Save assignment"
+                                            : dialog === "cancel"
+                                                ? "Confirm cancellation"
+                                                : "Confirm handover"}
+                                </button>
+                            </footer>
+                        </form>
+                    </section>
+                </div>,
+                document.body
+            )
+            : null;
+
+    return (
+        <>
+            <tr>
+                <td>
+                    <div className="transport-task-id">
+                        <strong>{labels[task.type] || task.type}</strong>
+                        <span>#{task._id.slice(-6).toUpperCase()}</span>
                     </div>
+                </td>
 
-                    <label className="repair-field">
-                      <span>
-                        <input
-                          type="checkbox"
-                          required
-                          checked={confirmed}
-                          disabled={busy}
-                          onChange={(event) =>
-                            setConfirmed(event.target.checked)
-                          }
-                        />{" "}
-                        I confirm this physical handover is complete.
-                      </span>
-                    </label>
-                  </>
+                <td>
+                    <div className="transport-device-cell">
+                        <strong>{task.deviceLabel}</strong>
+                        <span>{task.sourceLabel}</span>
+                    </div>
+                </td>
+
+                {manager && (
+                    <td>
+                        <span>{task.contact.name}</span>
+                        <small className="transport-cell-secondary">
+                            {task.contact.phone}
+                        </small>
+                    </td>
                 )}
 
-                <div className="repair-field">
-                  <label htmlFor={`transport-notes-${task._id}`}>
-                    {dialog === "cancel"
-                      ? "Cancellation reason"
-                      : "Completion notes (optional)"}
-                  </label>
+                {manager && (
+                    <td>
+                        {task.assignedTo?.fullName || (
+                            <span className="transport-unassigned">
+                                Unassigned
+                            </span>
+                        )}
+                    </td>
+                )}
 
-                  <textarea
-                    id={`transport-notes-${task._id}`}
-                    value={notes}
-                    required={dialog === "cancel"}
-                    maxLength={1000}
-                    rows={3}
-                    disabled={busy}
-                    onChange={(event) => setNotes(event.target.value)}
-                  />
-                </div>
-              </div>
+                <td>{date(task.createdAt)}</td>
 
-              <div className="repair-modal-footer">
-                <button
-                  type="button"
-                  className="repair-secondary-btn"
-                  disabled={busy}
-                  onClick={() => setDialog("")}
-                >
-                  Back
-                </button>
+                <td>
+                    <span className={statusClass}>{task.status}</span>
+                </td>
 
-                <button
-                  type="submit"
-                  className="repair-primary-btn"
-                  disabled={
-                    busy ||
-                    (dialog === "complete" && !confirmed)
-                  }
-                >
-                  {busy ? "Saving..." : "Confirm"}
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
-    </>
-  );
+                <td>
+                    <div className="transport-row-actions">
+                        <button
+                            type="button"
+                            className="warranty-view-details"
+                            onClick={() => open("view")}
+                        >
+                            View Details
+                        </button>
+
+                        {manager && pending && (
+                            <button
+                                type="button"
+                                className="warranty-primary-action"
+                                disabled={busy}
+                                onClick={() => open("assignment")}
+                            >
+                                Assign
+                            </button>
+                        )}
+
+                        {manager && pending && (
+                            <button
+                                type="button"
+                                className="warranty-danger-button"
+                                disabled={busy}
+                                onClick={() => open("cancel")}
+                            >
+                                Cancel
+                            </button>
+                        )}
+
+                        {role === "Delivery Staff" && pending && (
+                            <button
+                                type="button"
+                                className="warranty-primary-action"
+                                disabled={busy}
+                                onClick={() => open("complete")}
+                            >
+                                Complete
+                            </button>
+                        )}
+                    </div>
+                </td>
+            </tr>
+
+            {viewModal}
+            {actionModal}
+        </>
+    );
 }

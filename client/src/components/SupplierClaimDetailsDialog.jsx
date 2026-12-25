@@ -21,11 +21,11 @@ const actionLabels = {
 
 const getStatusClass = (status) => {
     const classes = {
-        OPEN: "repair-status--pending",
-        SUBMITTED: "repair-status--submitted",
-        APPROVED: "repair-status--approved",
-        REJECTED: "repair-status--rejected",
-        CLOSED: "repair-status--cancelled",
+        OPEN: "warranty-status-pending",
+        SUBMITTED: "warranty-status-submitted",
+        APPROVED: "warranty-status-covered",
+        REJECTED: "warranty-status-not-covered",
+        CLOSED: "warranty-status-closed",
     };
 
     return classes[status] || "";
@@ -33,22 +33,18 @@ const getStatusClass = (status) => {
 
 function DetailItem({ label, value }) {
     return (
-        <div className="f4-device-information">
-            <span className="repair-eyebrow">{label}</span>
-            <strong className="supplier-claim-detail-value">
-                {value ?? "-"}
-            </strong>
+        <div>
+            <span>{label}</span>
+            <strong>{value ?? "-"}</strong>
         </div>
     );
 }
 
 function InformationNote({ label, children }) {
     return (
-        <div className="f4-device-information">
-            <span className="repair-eyebrow">{label}</span>
-            <p className="supplier-claim-detail-value preserve-whitespace">
-                {children || "-"}
-            </p>
+        <div className="warranty-information-box">
+            <h4>{label}</h4>
+            <p className="warranty-pre-wrap">{children || "-"}</p>
         </div>
     );
 }
@@ -192,7 +188,7 @@ export default function SupplierClaimDetailsDialog({
     }
 
     const renderAlert = (text, type = "info") => (
-        <div className={`repair-alert f4-alert-${type}`} role="status">
+        <div className={`warranty-alert warranty-alert-${type === "warning" ? "info" : type}`} role="status">
             {text}
         </div>
     );
@@ -213,7 +209,7 @@ export default function SupplierClaimDetailsDialog({
     return (
         <>
             <div
-                className="repair-modal-backdrop"
+                className="warranty-modal-backdrop"
                 onMouseDown={(event) => {
                     if (
                         event.target === event.currentTarget &&
@@ -224,28 +220,23 @@ export default function SupplierClaimDetailsDialog({
                 }}
             >
                 <section
-                    className="repair-modal f4-editor-modal supplier-claim-details-modal"
+                    className="warranty-modal"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="supplier-claim-details-title"
                 >
-                    <header className="repair-modal-header">
+                    <header className="warranty-modal-header">
                         <div>
-                            <p className="repair-eyebrow">
+                            <p className="warranty-modal-eyebrow">
                                 Supplier Management
                             </p>
-                            <h2 id="supplier-claim-details-title">
-                                Supplier Claim Details
-                            </h2>
-                            <p>
-                                Review claim information, workflow actions and
-                                history.
-                            </p>
+                            <h2 id="supplier-claim-details-title">{claim?.claimNumber || "Supplier Claim Details"}</h2>
+{claim && (<span className={`warranty-status ${getStatusClass(claim.status)}`}>{claimLabel(claim.status)}</span>)}
                         </div>
 
                         <button
                             type="button"
-                            className="repair-modal-close"
+                            className="warranty-modal-close"
                             onClick={onClose}
                             disabled={Boolean(action)}
                             aria-label="Close dialog"
@@ -254,11 +245,11 @@ export default function SupplierClaimDetailsDialog({
                         </button>
                     </header>
 
-                    <div className="repair-modal-content">
+                    <div className="warranty-modal-body">
                         {error && renderAlert(error, "error")}
 
                         {message && (
-                            <div className="repair-alert f4-alert-success">
+                            <div className="warranty-alert warranty-alert-success">
                                 <span>{message}</span>
                                 <button
                                     type="button"
@@ -271,7 +262,7 @@ export default function SupplierClaimDetailsDialog({
                         )}
 
                         {loading ? (
-                            <div className="intake-loading">
+                            <div className="warranty-loading">
                                 Loading supplier claim...
                             </div>
                         ) : (
@@ -279,17 +270,17 @@ export default function SupplierClaimDetailsDialog({
                             !error && (
                                 <>
                                     {/* Claim overview */}
-                                    <section className="intake-assessment-card">
-                                        <div className="repair-list-heading">
+                                    <section className="warranty-detail-section">
+                                        <div className="warranty-resolution-line">
                                             <div>
-                                                <span className="repair-eyebrow">
+                                                <span className="warranty-modal-eyebrow">
                                                     Claim reference
                                                 </span>
                                                 <h3>{claim.claimNumber}</h3>
                                             </div>
 
                                             <span
-                                                className={`repair-status ${getStatusClass(
+                                                className={`warranty-status ${getStatusClass(
                                                     claim.status
                                                 )}`}
                                             >
@@ -297,7 +288,7 @@ export default function SupplierClaimDetailsDialog({
                                             </span>
                                         </div>
 
-                                        <div className="repair-form-grid">
+                                        <div className="warranty-detail-grid">
                                             <DetailItem
                                                 label="Part"
                                                 value={claim.part?.name || "-"}
@@ -344,12 +335,12 @@ export default function SupplierClaimDetailsDialog({
                                     </section>
 
                                     {/* Defect and evidence */}
-                                    <section className="intake-assessment-card">
-                                        <h3 className="intake-section-heading">
+                                    <section className="warranty-detail-section">
+                                        <h3>
                                             Defect and evidence
                                         </h3>
 
-                                        <div className="repair-form-grid">
+                                        <div className="warranty-detail-grid">
                                             <InformationNote label="Warranty terms">
                                                 {claim.warrantyTerms}
                                             </InformationNote>
@@ -365,12 +356,12 @@ export default function SupplierClaimDetailsDialog({
                                     </section>
 
                                     {/* Quantity and resolution */}
-                                    <section className="intake-assessment-card">
-                                        <h3 className="intake-section-heading">
+                                    <section className="warranty-detail-section">
+                                        <h3>
                                             Quantity and resolution
                                         </h3>
 
-                                        <div className="repair-form-grid">
+                                        <div className="warranty-detail-grid">
                                             {[
                                                 {
                                                     label: "Claim quantity",
@@ -431,8 +422,8 @@ export default function SupplierClaimDetailsDialog({
 
                                     {/* Supplier response */}
                                     {claim.supplierResponse && (
-                                        <section className="intake-assessment-card">
-                                            <h3 className="intake-section-heading">
+                                        <section className="warranty-detail-section">
+                                            <h3>
                                                 Latest supplier response
                                             </h3>
 
@@ -444,12 +435,12 @@ export default function SupplierClaimDetailsDialog({
 
                                     {/* Decision information */}
                                     {claim.decisionNote && (
-                                        <section className="intake-assessment-card">
-                                            <h3 className="intake-section-heading">
+                                        <section className="warranty-detail-section">
+                                            <h3>
                                                 Decision information
                                             </h3>
 
-                                            <div className="repair-form-grid">
+                                            <div className="warranty-detail-grid">
                                                 <InformationNote label="Decision notes">
                                                     {claim.decisionNote}
                                                 </InformationNote>
@@ -473,12 +464,12 @@ export default function SupplierClaimDetailsDialog({
 
                                     {/* Closure information */}
                                     {claim.status === "CLOSED" && (
-                                        <section className="intake-assessment-card">
-                                            <h3 className="intake-section-heading">
+                                        <section className="warranty-detail-section">
+                                            <h3>
                                                 Closure information
                                             </h3>
 
-                                            <div className="repair-form-grid">
+                                            <div className="warranty-detail-grid">
                                                 <InformationNote label="Closure notes">
                                                     {claim.closureNote}
                                                 </InformationNote>
@@ -501,18 +492,18 @@ export default function SupplierClaimDetailsDialog({
                                     )}
 
                                     {/* Available workflow actions */}
-                                    <section className="intake-assessment-card">
-                                        <h3 className="intake-section-heading">
+                                    <section className="warranty-detail-section">
+                                        <h3>
                                             Available actions
                                         </h3>
 
                                         {actions.length > 0 ? (
-                                            <div className="repair-action-row">
+                                            <div className="warranty-action-list">
                                                 {actions.map((item) => (
                                                     <button
                                                         key={item}
                                                         type="button"
-                                                        className="repair-primary-btn"
+                                                        className="warranty-primary-action"
                                                         onClick={() =>
                                                             setAction(item)
                                                         }
@@ -522,7 +513,7 @@ export default function SupplierClaimDetailsDialog({
                                                 ))}
                                             </div>
                                         ) : (
-                                            <div className="intake-empty">
+                                            <div className="warranty-form-note">
                                                 No workflow actions are
                                                 currently available for this
                                                 claim and your assigned
@@ -532,10 +523,10 @@ export default function SupplierClaimDetailsDialog({
                                     </section>
 
                                     {/* Claim history */}
-                                    <section className="intake-assessment-card">
-                                        <div className="repair-list-heading">
+                                    <section className="warranty-detail-section">
+                                        <div className="warranty-resolution-line">
                                             <div>
-                                                <h3 className="intake-section-heading">
+                                                <h3>
                                                     Claim history
                                                 </h3>
                                                 <p>
@@ -544,12 +535,12 @@ export default function SupplierClaimDetailsDialog({
                                                 </p>
                                             </div>
 
-                                            <span className="repair-eyebrow">
+                                            <span className="warranty-modal-eyebrow">
                                                 Bangladesh time
                                             </span>
                                         </div>
 
-                                        <label className="repair-field">
+                                        <label className="warranty-field">
                                             <span>History type</span>
                                             <select
                                                 value={historyType}
@@ -568,27 +559,26 @@ export default function SupplierClaimDetailsDialog({
                                             </select>
                                         </label>
 
-                                        <div className="supplier-claim-history-list">
+                                        <div className="warranty-history-list">
                                             {records.length === 0 && (
-                                                <div className="intake-empty">
+                                                <div className="warranty-form-note">
                                                     No records for this history
                                                     type.
                                                 </div>
                                             )}
 
                                             {records.map((record) => (
-                                                <article
-                                                    key={record._id}
-                                                    className="f4-device-information"
-                                                >
-                                                    <div className="repair-list-heading">
+                                                <article key={record._id} className="warranty-history-item">
+<span className="warranty-history-dot" />
+<div>
+                                                    <div className="warranty-resolution-line">
                                                         <strong>
                                                             {claimLabel(
                                                                 record.type
                                                             )}
                                                         </strong>
 
-                                                        <span className="repair-eyebrow">
+                                                        <span className="warranty-modal-eyebrow">
                                                             {formatClaimDate(
                                                                 record.createdAt
                                                             )}
@@ -654,10 +644,11 @@ export default function SupplierClaimDetailsDialog({
                                                         </p>
                                                     )}
 
-                                                    <p className="preserve-whitespace">
+                                                    <p className="warranty-pre-wrap">
                                                         {record.note}
                                                     </p>
-                                                </article>
+                                                </div>
+</article>
                                             ))}
                                         </div>
 
@@ -665,7 +656,7 @@ export default function SupplierClaimDetailsDialog({
                                             <div className="f4-pagination">
                                                 <button
                                                     type="button"
-                                                    className="repair-secondary-btn"
+                                                    className="warranty-secondary-button"
                                                     disabled={page <= 1}
                                                     onClick={() =>
                                                         changePage(page - 1)
@@ -680,7 +671,7 @@ export default function SupplierClaimDetailsDialog({
 
                                                 <button
                                                     type="button"
-                                                    className="repair-secondary-btn"
+                                                    className="warranty-secondary-button"
                                                     disabled={page >= pages}
                                                     onClick={() =>
                                                         changePage(page + 1)
@@ -696,10 +687,10 @@ export default function SupplierClaimDetailsDialog({
                         )}
                     </div>
 
-                    <footer className="repair-modal-footer">
+                    <footer className="warranty-modal-footer">
                         <button
                             type="button"
-                            className="repair-secondary-btn"
+                            className="warranty-secondary-button"
                             onClick={reload}
                             disabled={loading}
                         >
@@ -708,7 +699,7 @@ export default function SupplierClaimDetailsDialog({
 
                         <button
                             type="button"
-                            className="repair-primary-btn"
+                            className="warranty-primary-action"
                             onClick={onClose}
                         >
                             Close

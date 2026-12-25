@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import googleIcon  from "../../assets/icons/google.svg";
-
 import AuthBranding from "../../components/auth/AuthBranding";
 import { loginCustomer, loginWithGoogle, } from "../../services/authService";
 import { saveSession as saveAuthSession } from "../../utils/authSession";

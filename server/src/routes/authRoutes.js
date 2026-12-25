@@ -1,16 +1,16 @@
 const express = require("express");
+const router = express.Router();
 
+const { loginLimiter, registrationLimiter, recoveryLimiter,
+    verificationLimiter, } = require("../middleware/authRateLimit");
 const { registerCustomer, registerWithGoogle, loginCustomer,
     loginWithGoogle } = require("../controllers/authController");
 const { verifyEmail, resendVerificationEmail,
     changeVerificationEmail, } = require("../controllers/verificationController");
 const { forgotPassword, resendPasswordResetLink, validateResetToken,
     resetPassword, } = require("../controllers/passwordRecoveryController");
-const { loginLimiter, registrationLimiter, recoveryLimiter,
-    verificationLimiter, } = require("../middleware/authRateLimit");
 
-const router = express.Router();
-
+    
 router.post("/register", registrationLimiter, registerCustomer);
 router.post("/google", registrationLimiter, registerWithGoogle);
 router.post("/login", loginLimiter, loginCustomer);

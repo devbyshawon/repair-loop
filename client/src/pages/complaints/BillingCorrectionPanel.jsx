@@ -64,8 +64,8 @@ export default function BillingCorrectionPanel({ complaint, onApplied }) {
     };
 
     return (
-        <section className="f14-detail-card">
-            <div className="f14-detail-heading">
+        <section className="warranty-detail-section f14-detail-card">
+            <div className="warranty-detail-section-heading f14-detail-heading">
                 <div>
                     <h3>Billing Correction</h3>
                     <p className="f14-muted">
@@ -74,8 +74,11 @@ export default function BillingCorrectionPanel({ complaint, onApplied }) {
                 </div>
             </div>
 
-            <form className="f14-form" onSubmit={handleSubmit}>
-                <div className="f14-form-field">
+            <form
+                className="f14-form warranty-modal-form"
+                onSubmit={handleSubmit}
+            >
+                <div className="f14-form-field warranty-field">
                     <label htmlFor="f14-adjustment-type">
                         Adjustment Type
                     </label>
@@ -94,7 +97,7 @@ export default function BillingCorrectionPanel({ complaint, onApplied }) {
                     </select>
                 </div>
 
-                <div className="f14-form-field">
+                <div className="f14-form-field warranty-field">
                     <label htmlFor="f14-adjustment-amount">
                         Amount
                     </label>
@@ -111,14 +114,14 @@ export default function BillingCorrectionPanel({ complaint, onApplied }) {
                     />
                 </div>
 
-                <div className="f14-form-field">
+                <div className="f14-form-field warranty-field">
                     <label htmlFor="f14-adjustment-reason">
                         Correction Reason
                     </label>
                     <textarea
                         id="f14-adjustment-reason"
-                        rows="4"
-                        maxLength="2000"
+                        rows={4}
+                        maxLength={2000}
                         placeholder="Explain why this billing correction is being applied..."
                         value={reason}
                         onChange={(event) => setReason(event.target.value)}
@@ -128,21 +131,21 @@ export default function BillingCorrectionPanel({ complaint, onApplied }) {
                 </div>
 
                 {error && (
-                    <div className="f14-feedback f14-feedback-error">
+                    <div className="warranty-alert warranty-alert-error" role="alert">
                         {error}
                     </div>
                 )}
 
                 {success && (
-                    <div className="f14-feedback f14-feedback-success">
+                    <div className="warranty-alert warranty-alert-info" role="status">
                         {success}
                     </div>
                 )}
 
-                <div className="f14-form-actions">
+                <div className="warranty-modal-actions">
                     <button
                         type="submit"
-                        className="repair-primary-btn"
+                        className="warranty-primary-action"
                         disabled={saving}
                     >
                         {saving ? "Applying..." : "Apply Billing Correction"}

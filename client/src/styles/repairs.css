@@ -144,7 +144,7 @@
     font-size: 11px;
     font-weight: 650;
     white-space: nowrap;
-    margin: 0px 0px;
+    margin: 0;
 }
 
 /* Submitted */
@@ -519,7 +519,6 @@
     }
 }
 
-
 /* =========================================
    REPAIR CASE DETAILS MODAL
 ========================================= */
@@ -800,9 +799,8 @@
     }
 }
 
-
 /* =========================================
-   CUSTOMER F1 â€” SUCCESS FEEDBACK
+   CUSTOMER F1 — SUCCESS FEEDBACK
 ========================================= */
 
 .repair-success {
@@ -818,7 +816,7 @@
 }
 
 /* =========================================
-   CUSTOMER F1 â€” QUOTATION DECISION
+   CUSTOMER F1 — QUOTATION DECISION
 ========================================= */
 
 .repair-customer-decision {
@@ -932,7 +930,7 @@
 }
 
 /* =========================================
-   CUSTOMER F1 â€” STATUS FALLBACKS
+   CUSTOMER F1 — STATUS FALLBACKS
 ========================================= */
 
 .repair-status--unknown {
@@ -967,7 +965,7 @@
 }
 
 /* =========================================
-   CUSTOMER F1 â€” RESPONSIVE DECISION AREA
+   CUSTOMER F1 — RESPONSIVE DECISION AREA
 ========================================= */
 
 @media (max-width: 600px) {
@@ -985,11 +983,10 @@
     }
 }
 
-
 /* =========================================
-   REPAIRLOOP â€” NO HORIZONTAL PAGE/TABLE SCROLL
-   Shared by Customer and staff F1 workspaces.
+   REPAIRLOOP — SHARED PAGE LAYOUT
 ========================================= */
+
 .repair-page {
     box-sizing: border-box;
     width: 100%;
@@ -1024,7 +1021,7 @@
     word-break: normal;
 }
 
-/* The staff table has two additional columns, so give them deliberate widths. */
+/* Staff intake table */
 .farah-intake.admin-intake .intake-table-wrapper {
     width: 100%;
     max-width: 100%;
@@ -1047,19 +1044,39 @@
 }
 
 .farah-intake.admin-intake .intake-case-table th:nth-child(1),
-.farah-intake.admin-intake .intake-case-table td:nth-child(1) { width: 13%; }
+.farah-intake.admin-intake .intake-case-table td:nth-child(1) {
+    width: 13%;
+}
+
 .farah-intake.admin-intake .intake-case-table th:nth-child(2),
-.farah-intake.admin-intake .intake-case-table td:nth-child(2) { width: 16%; }
+.farah-intake.admin-intake .intake-case-table td:nth-child(2) {
+    width: 16%;
+}
+
 .farah-intake.admin-intake .intake-case-table th:nth-child(3),
-.farah-intake.admin-intake .intake-case-table td:nth-child(3) { width: 17%; }
+.farah-intake.admin-intake .intake-case-table td:nth-child(3) {
+    width: 17%;
+}
+
 .farah-intake.admin-intake .intake-case-table th:nth-child(4),
-.farah-intake.admin-intake .intake-case-table td:nth-child(4) { width: 14%; }
+.farah-intake.admin-intake .intake-case-table td:nth-child(4) {
+    width: 14%;
+}
+
 .farah-intake.admin-intake .intake-case-table th:nth-child(5),
-.farah-intake.admin-intake .intake-case-table td:nth-child(5) { width: 14%; }
+.farah-intake.admin-intake .intake-case-table td:nth-child(5) {
+    width: 14%;
+}
+
 .farah-intake.admin-intake .intake-case-table th:nth-child(6),
-.farah-intake.admin-intake .intake-case-table td:nth-child(6) { width: 14%; }
+.farah-intake.admin-intake .intake-case-table td:nth-child(6) {
+    width: 14%;
+}
+
 .farah-intake.admin-intake .intake-case-table th:nth-child(7),
-.farah-intake.admin-intake .intake-case-table td:nth-child(7) { width: 12%; }
+.farah-intake.admin-intake .intake-case-table td:nth-child(7) {
+    width: 12%;
+}
 
 .farah-intake.admin-intake .intake-case-table th {
     white-space: normal;
@@ -1073,7 +1090,7 @@
     overflow-wrap: anywhere;
 }
 
-/* Quotation line items also wrap instead of creating a nested horizontal scroller. */
+/* Quotation line items */
 .farah-intake.admin-intake .admin-case-content .quote-table {
     width: 100%;
     max-width: 100%;
@@ -1094,10 +1111,201 @@
     overflow-wrap: anywhere;
 }
 
-/* On narrow screens, render each repair row as a labelled card. */
+/* =========================================
+   SHARED CUSTOMER REPAIR TABLE
+   Matches Dashboard > Recent Repair Requests
+========================================= */
+
+.customer-repairs-table-wrap {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    border: 1px solid #F0E7E1;
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+.customer-repairs-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    text-align: left;
+}
+
+.customer-repairs-table th {
+    padding: 13px 12px;
+    background: #FFF8F3;
+    color: #806D70;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: normal;
+}
+
+.customer-repairs-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #F0E7E1;
+    color: #3E102A;
+    font-size: 13px;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.customer-repairs-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.customer-repairs-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.customer-repairs-table tbody tr:hover {
+    background: #FFFCFA;
+}
+
+.customer-repairs-table .repair-case-number {
+    color: #4B102D;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.customer-repairs-table .repair-device-cell {
+    color: #604451;
+}
+
+.customer-repairs-table .repair-date-cell {
+    color: #806D70;
+    font-size: 12px;
+}
+
+.customer-repairs-table .repair-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Five-column customer table widths */
+.customer-repairs-table .repair-col-case {
+    width: 20%;
+}
+
+.customer-repairs-table .repair-col-device {
+    width: 27%;
+}
+
+.customer-repairs-table .repair-col-status {
+    width: 19%;
+}
+
+.customer-repairs-table .repair-col-date {
+    width: 19%;
+}
+
+.customer-repairs-table .repair-col-action {
+    width: 15%;
+}
+
+/* Additional staff intake table columns */
+.customer-repairs-table .repair-col-customer {
+    width: 16%;
+}
+
+.customer-repairs-table .repair-col-technician {
+    width: 14%;
+}
+
+.customer-repairs-table .repair-view-btn {
+    border: 0;
+    border-radius: 7px;
+    padding: 7px 11px;
+    background: #FFF0E6;
+    color: #8B4A12;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.customer-repairs-table .repair-view-btn:hover {
+    background: #FFD9C8;
+}
+
+/* Status colors: both existing double-hyphen and
+   Dashboard-compatible single-hyphen class names. */
+
+.repair-status--submitted,
+.repair-status-submitted,
+.repair-status--received,
+.repair-status-received {
+    background: #E8F1FF;
+    color: #2563A6;
+}
+
+.repair-status--assessing,
+.repair-status-assessing,
+.repair-status--pending,
+.repair-status-pending,
+.repair-status--awaiting-approval,
+.repair-status-awaiting-approval {
+    background: #FFF0D9;
+    color: #8B4A12;
+}
+
+.repair-status--approved,
+.repair-status-approved,
+.repair-status--accepted,
+.repair-status-accepted {
+    background: #E5F5E9;
+    color: #237A3B;
+}
+
+.repair-status--completed,
+.repair-status-completed {
+    background: #DDF5E5;
+    color: #176B38;
+}
+
+.repair-status--in-progress,
+.repair-status-in-progress {
+    background: #F0E9FF;
+    color: #7042A0;
+}
+
+.repair-status--rejected,
+.repair-status-rejected,
+.repair-status--expired,
+.repair-status-expired {
+    background: #FCE8E8;
+    color: #B42318;
+}
+
+.repair-status--cancelled,
+.repair-status-cancelled,
+.repair-status--superseded,
+.repair-status-superseded,
+.repair-status--unknown,
+.repair-status-unknown {
+    background: #F0E7E1;
+    color: #777777;
+}
+
+/* =========================================
+   RESPONSIVE REPAIR TABLES
+========================================= */
+
 @media (max-width: 760px) {
     .repair-page .repair-table-wrapper,
-    .farah-intake.admin-intake .intake-table-wrapper {
+    .farah-intake.admin-intake .intake-table-wrapper,
+    .customer-repairs-table-wrap {
         overflow: visible;
     }
 
@@ -1106,11 +1314,18 @@
     .repair-page .repair-table tbody,
     .repair-page .repair-table tr,
     .repair-page .repair-table th,
-    .repair-page .repair-table td {
+    .repair-page .repair-table td,
+    .customer-repairs-table,
+    .customer-repairs-table thead,
+    .customer-repairs-table tbody,
+    .customer-repairs-table tr,
+    .customer-repairs-table th,
+    .customer-repairs-table td {
         display: block;
     }
 
-    .repair-page .repair-table thead {
+    .repair-page .repair-table thead,
+    .customer-repairs-table thead {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -1122,12 +1337,14 @@
         border: 0;
     }
 
-    .repair-page .repair-table tbody {
+    .repair-page .repair-table tbody,
+    .customer-repairs-table tbody {
         display: grid;
         gap: 14px;
     }
 
-    .repair-page .repair-table tbody tr {
+    .repair-page .repair-table tbody tr,
+    .customer-repairs-table tbody tr {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         overflow: hidden;
@@ -1136,7 +1353,8 @@
         background: #FFFFFF;
     }
 
-    .repair-page .repair-table tbody td {
+    .repair-page .repair-table tbody td,
+    .customer-repairs-table tbody td {
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -1148,7 +1366,8 @@
         overflow-wrap: anywhere;
     }
 
-    .repair-page .repair-table tbody td::before {
+    .repair-page .repair-table tbody td::before,
+    .customer-repairs-table tbody td::before {
         color: #806D70;
         font-size: 10px;
         font-weight: 700;
@@ -1156,31 +1375,82 @@
         text-transform: uppercase;
     }
 
-    .repair-page:not(.farah-intake) .repair-table tbody td:nth-child(1)::before { content: "Case Number"; }
-    .repair-page:not(.farah-intake) .repair-table tbody td:nth-child(2)::before { content: "Device"; }
-    .repair-page:not(.farah-intake) .repair-table tbody td:nth-child(3)::before { content: "Status"; }
-    .repair-page:not(.farah-intake) .repair-table tbody td:nth-child(4)::before { content: "Submitted On"; }
-    .repair-page:not(.farah-intake) .repair-table tbody td:nth-child(5)::before { content: "Action"; }
+    /* Five-column customer repair table */
+    .customer-repairs-table:not(.intake-case-table)
+    tbody td:nth-child(1)::before {
+        content: "Case Number";
+    }
 
-    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(1)::before { content: "Case Number"; }
-    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(2)::before { content: "Customer"; }
-    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(3)::before { content: "Device"; }
-    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(4)::before { content: "Technician"; }
-    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(5)::before { content: "Status"; }
-    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(6)::before { content: "Submitted"; }
-    .farah-intake.admin-intake .intake-case-table tbody td:nth-child(7)::before { content: "Action"; }
+    .customer-repairs-table:not(.intake-case-table)
+    tbody td:nth-child(2)::before {
+        content: "Device";
+    }
+
+    .customer-repairs-table:not(.intake-case-table)
+    tbody td:nth-child(3)::before {
+        content: "Status";
+    }
+
+    .customer-repairs-table:not(.intake-case-table)
+    tbody td:nth-child(4)::before {
+        content: "Submitted";
+    }
+
+    .customer-repairs-table:not(.intake-case-table)
+    tbody td:nth-child(5)::before {
+        content: "Action";
+    }
+
+    /* Seven-column staff intake table */
+    .customer-repairs-table.intake-case-table
+    tbody td:nth-child(1)::before {
+        content: "Case Number";
+    }
+
+    .customer-repairs-table.intake-case-table
+    tbody td:nth-child(2)::before {
+        content: "Customer";
+    }
+
+    .customer-repairs-table.intake-case-table
+    tbody td:nth-child(3)::before {
+        content: "Device";
+    }
+
+    .customer-repairs-table.intake-case-table
+    tbody td:nth-child(4)::before {
+        content: "Technician";
+    }
+
+    .customer-repairs-table.intake-case-table
+    tbody td:nth-child(5)::before {
+        content: "Status";
+    }
+
+    .customer-repairs-table.intake-case-table
+    tbody td:nth-child(6)::before {
+        content: "Submitted";
+    }
+
+    .customer-repairs-table.intake-case-table
+    tbody td:nth-child(7)::before {
+        content: "Action";
+    }
 
     .farah-intake.admin-intake .intake-case-table tbody td {
         width: auto;
     }
 
-    .repair-page .repair-table tbody td:last-child {
+    .repair-page .repair-table tbody td:last-child,
+    .customer-repairs-table tbody td:last-child {
         border-bottom: 0;
     }
 
-    .repair-page .repair-table .repair-status {
+    .repair-page .repair-table .repair-status,
+    .customer-repairs-table .repair-status {
         min-width: 0;
         max-width: 100%;
         width: fit-content;
     }
 }
+

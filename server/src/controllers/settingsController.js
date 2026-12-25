@@ -1,4 +1,3 @@
-
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 
@@ -54,7 +53,6 @@ const getMySettings = async (req, res, next) => {
 const updateMyProfile = async (req, res, next) => {
     try {
         const { fullName, phone } = req.body;
-
         if (fullName === undefined && phone === undefined) {
             return res.status(400).json({
                 success: false,
@@ -73,7 +71,6 @@ const updateMyProfile = async (req, res, next) => {
             }
 
             const normalizedName = fullName.trim();
-
             if (normalizedName.length < 2 || normalizedName.length > 100) {
                 return res.status(400).json({
                     success: false,
@@ -93,7 +90,6 @@ const updateMyProfile = async (req, res, next) => {
             }
 
             const normalizedPhone = phone.trim();
-
             if (normalizedPhone && !isValidPhone(normalizedPhone)) {
                 return res.status(400).json({
                     success: false,
@@ -223,8 +219,4 @@ const changeMyPassword = async (req, res, next) => {
     }
 };
 
-module.exports = {
-    getMySettings,
-    updateMyProfile,
-    changeMyPassword,
-};
+module.exports = { getMySettings, updateMyProfile, changeMyPassword, };
