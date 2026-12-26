@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import API from "../../services/authService";
 
 function statusClass(status) {
     const map = {
@@ -25,19 +26,16 @@ function MyLoanRequests({ token, refreshKey }) {
             setError("");
 
             try {
-                const response = await fetch(
-                    "http://localhost:5001/api/loan-requests/mine",
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                        signal: controller.signal,
-                    }
-                );
+                const response = await API.get("/loan-requests/mine", {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                    signal: controller.signal,
+                });
 
-                const data = await response.json();
+                const data = response.data;
 
-                if (!response.ok || !data.success) {
+                if (!data.success) {
                     throw new Error(
                         data.message || "Unable to load your requests."
                     );
@@ -49,7 +47,9 @@ function MyLoanRequests({ token, refreshKey }) {
             } catch (err) {
                 if (!controller.signal.aborted) {
                     setError(
-                        err.message || "Unable to connect to the server."
+                        err.response?.data?.message ||
+                        err.message ||
+                        "Unable to connect to the server."
                     );
                 }
             } finally {

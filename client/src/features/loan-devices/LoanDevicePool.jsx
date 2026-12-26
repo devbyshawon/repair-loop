@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-
-const API_URL = "http://localhost:5001/api/loan-devices";
+import API from "../../services/authService";
 
 const categories = ["Smartphone", "Laptop", "Tablet", "Other"];
 
@@ -19,18 +18,19 @@ function LoanDevicePool({ onRequest }) {
             setLoading(true);
             setError("");
 
-            const params = new URLSearchParams({ status: "Available" });
-
-            if (category) params.set("category", category);
-            if (search) params.set("search", search);
-
             try {
-                const response = await fetch(`${API_URL}?${params}`, {
+                const response = await API.get("/loan-devices", {
+                    params: {
+                        status: "Available",
+                        ...(category && { category }),
+                        ...(search && { search }),
+                    },
                     signal: controller.signal,
                 });
-                const data = await response.json();
 
-                if (!response.ok || !data.success) {
+                const data = response.data;
+
+                if (!data.success) {
                     throw new Error(data.message || "Unable to load devices.");
                 }
 
@@ -39,7 +39,11 @@ function LoanDevicePool({ onRequest }) {
                 }
             } catch (err) {
                 if (!controller.signal.aborted) {
-                    setError(err.message || "Unable to connect to the server.");
+                    setError(
+                        err.response?.data?.message ||
+                        err.message ||
+                        "Unable to connect to the server."
+                    );
                 }
             } finally {
                 if (!controller.signal.aborted) {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import API from "../../services/authService";
 
 const PAGE_SIZE = 10;
 
@@ -44,19 +45,20 @@ function MyLoanAgreements({ token }) {
             setError("");
 
             try {
-                const response = await fetch(
-                    `http://localhost:5001/api/loan-agreements/mine?page=${page}&limit=${PAGE_SIZE}`,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                        signal: controller.signal,
-                    }
-                );
+                const response = await API.get("/loan-agreements/mine", {
+                    params: {
+                        page,
+                        limit: PAGE_SIZE,
+                    },
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                    signal: controller.signal,
+                });
 
-                const data = await response.json();
+                const data = response.data;
 
-                if (!response.ok || !data.success) {
+                if (!data.success) {
                     throw new Error(
                         data.message || "Unable to load your agreements."
                     );
@@ -94,10 +96,10 @@ function MyLoanAgreements({ token }) {
         setNotice("");
 
         try {
-            const response = await fetch(
-                `http://localhost:5001/api/loan-agreements/${agreementId}/return-request`,
+            const response = await API.post(
+                `/loan-agreements/${agreementId}/return-request`,
+                {},
                 {
-                    method: "POST",
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
@@ -105,9 +107,9 @@ function MyLoanAgreements({ token }) {
                 }
             );
 
-            const data = await response.json();
+            const data = response.data;
 
-            if (!response.ok || !data.success) {
+            if (!data.success) {
                 throw new Error(
                     data.message || "Unable to request a return."
                 );
@@ -120,7 +122,9 @@ function MyLoanAgreements({ token }) {
         } catch (err) {
             if (!controller.signal.aborted) {
                 setActionError(
-                    err.message || "Unable to connect to the server."
+                    err.response?.data?.message ||
+                    err.message ||
+                    "Unable to connect to the server."
                 );
             }
         } finally {
