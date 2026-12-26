@@ -1,13 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, } from "react-router-dom";
-
 import AuthBranding from "../../components/auth/AuthBranding";
 import { forgotPassword, resendPasswordResetLink, validateResetToken, 
     resetPassword, } from "../../services/authService";
-
-import "../../styles/auth.css";
 import "../../styles/auth-password-reset.css";
-
 import UnLockIcon from "../../assets/icons/forgetPass.svg";
 import EmailIcon from "../../assets/icons/EmailIcon.svg";
 import Email from "../../assets/icons/Mail.svg"
@@ -18,7 +14,6 @@ import { PasswordVisibilityIcon } from "../../components/auth/PasswordVisibility
 
 const ResetFeedback = ({ message, type }) => {
     if (!message) return null;
-
     return (
         <div
             className={`password-reset-feedback password-reset-feedback--${type}`}
@@ -170,7 +165,7 @@ export const ForgotPasswordPage = () => {
 
 export const ResetEmailSentPage = () => {
     const location = useLocation();
-    const [email, setEmail] = useState(location.state?.email || "");
+    const [email] = useState(location.state?.email || "");
     const [feedback, setFeedback] = useState(
         location.state?.emailSent === false
             ? "We couldn't send the email right now. Please try again."
@@ -555,7 +550,7 @@ export const ResetPasswordPage = () => {
                                             )
                                         }
                                         aria-label={
-                                            showPassword
+                                            showConfirmPassword
                                                 ? "Hide confirm password"
                                                 : "Show confirm password"
                                         }

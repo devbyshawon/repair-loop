@@ -1,0 +1,1620 @@
+
+/* =========================================
+   REPAIRLOOP â€” FEATURE 1 ADMIN WORKSPACE
+   Shared Dashboard Design System
+========================================= */
+
+.farah-intake.admin-intake {
+    --rl-burgundy: #4B102D;
+    --rl-orange: #FF9D28;
+    --rl-page: #FFF8F3;
+    --rl-text: #3E102A;
+    --rl-muted: #81747A;
+    --rl-border: #F0E7E1;
+    --rl-white: #FFFFFF;
+    --rl-active: #FFD9C8;
+
+    width: 100%;
+    min-width: 0;
+    color: var(--rl-text);
+    font-family: Inter, sans-serif;
+}
+
+.admin-intake *,
+.admin-intake *::before,
+.admin-intake *::after {
+    box-sizing: border-box;
+}
+
+.admin-intake button,
+.admin-intake input,
+.admin-intake textarea,
+.admin-intake select {
+    font: inherit;
+}
+
+.admin-intake button {
+    cursor: pointer;
+}
+
+.admin-intake button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+/* Page heading */
+
+.admin-intake .intake-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 26px;
+}
+
+.admin-intake .intake-page-header h1 {
+    margin: 0 0 8px;
+    color: var(--rl-text);
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.admin-intake .intake-page-header > div > p:last-child {
+    margin: 0;
+    color: var(--rl-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.admin-intake .intake-eyebrow {
+    margin: 0 0 8px;
+    color: #A56A30;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1.15px;
+}
+
+/* Buttons */
+
+.admin-intake .intake-primary-button,
+.admin-intake .intake-secondary-button,
+.admin-intake .intake-view-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 650;
+    transition: background .18s ease, border-color .18s ease;
+}
+
+.admin-intake .intake-primary-button {
+    border: 1px solid var(--rl-orange);
+    background: var(--rl-orange);
+    color: var(--rl-text);
+}
+
+.admin-intake .intake-primary-button:hover:not(:disabled) {
+    border-color: #F28D16;
+    background: #F28D16;
+}
+
+.admin-intake .intake-secondary-button,
+.admin-intake .intake-view-button {
+    border: 1px solid var(--rl-border);
+    background: var(--rl-white);
+    color: var(--rl-text);
+}
+
+.admin-intake .intake-secondary-button:hover:not(:disabled),
+.admin-intake .intake-view-button:hover:not(:disabled) {
+    border-color: var(--rl-orange);
+    background: var(--rl-page);
+}
+
+.admin-intake .intake-view-button {
+    min-height: 34px;
+    padding: 7px 11px;
+    white-space: nowrap;
+}
+
+/* Summary cards */
+
+.admin-intake .intake-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.admin-intake .intake-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid var(--rl-border);
+    border-radius: 12px;
+    background: var(--rl-white);
+    box-shadow: 0 2px 9px rgba(62, 16, 42, .035);
+}
+
+.admin-intake .intake-stat-card span {
+    color: var(--rl-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-intake .intake-stat-card strong {
+    color: var(--rl-burgundy);
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.admin-intake .intake-stat-card small {
+    color: var(--rl-muted);
+    font-size: 11px;
+}
+
+/* Main cards */
+
+.admin-intake .intake-case-card,
+.admin-intake .intake-case-summary,
+.admin-intake .intake-assessment-card,
+.admin-intake .intake-assignment-card,
+.admin-intake .panel,
+.admin-intake .form-card,
+.admin-intake .ai-card,
+.admin-intake .quotes {
+    min-width: 0;
+    padding: 23px;
+    border: 1px solid var(--rl-border);
+    border-radius: 12px;
+    background: var(--rl-white);
+    box-shadow: 0 2px 9px rgba(62, 16, 42, .035);
+}
+
+.admin-intake .intake-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.admin-intake .intake-section-heading h2 {
+    margin: 0 0 6px;
+    color: var(--rl-text);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.admin-intake .intake-section-heading p {
+    margin: 0;
+    color: var(--rl-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Case table */
+
+.admin-intake .intake-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-intake .intake-case-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--rl-white);
+}
+
+.admin-intake .intake-case-table th,
+.admin-intake .intake-case-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--rl-border);
+    text-align: left;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.admin-intake .intake-case-table th {
+    background: var(--rl-page);
+    color: #6F5360;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-intake .intake-case-table td {
+    color: #55434C;
+}
+
+.admin-intake .intake-case-table td strong {
+    color: var(--rl-text);
+    font-weight: 700;
+}
+
+.admin-intake .intake-case-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-intake .intake-case-table tbody tr:hover {
+    background: #FFFCF9;
+}
+
+/* Status labels */
+
+.admin-intake .intake-status,
+.admin-intake .intake-assignment-status,
+.admin-intake .status,
+.admin-intake .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 10px;
+    border-radius: 30px;
+    background: #F3EDF0;
+    color: #5E3448;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.admin-intake .intake-status-awaiting-approval,
+.admin-intake .intake-status-submitted,
+.admin-intake .intake-status-pending {
+    background: #FFF0D8;
+    color: #87500D;
+}
+
+.admin-intake .intake-status-completed,
+.admin-intake .intake-status-accepted {
+    background: #EAF7F0;
+    color: #27805A;
+}
+
+.admin-intake .intake-status-rejected,
+.admin-intake .intake-status-unrepairable {
+    background: #FFF0F0;
+    color: #9B3434;
+}
+
+.admin-intake .intake-assignment-status.assigned {
+    background: #EAF7F0;
+    color: #27805A;
+}
+
+.admin-intake .intake-assignment-status.unassigned {
+    background: #FFF0D8;
+    color: #87500D;
+}
+
+.admin-intake .intake-status-current {
+    padding: 8px 13px;
+}
+
+/* Empty and loading states */
+
+.admin-intake .intake-empty,
+.admin-intake .intake-loading {
+    padding: 38px 20px;
+    color: var(--rl-muted);
+    text-align: center;
+}
+
+.admin-intake .intake-empty h3 {
+    margin: 0 0 8px;
+    color: var(--rl-text);
+    font-size: 17px;
+}
+
+.admin-intake .intake-empty p {
+    margin: 0 0 18px;
+    font-size: 13px;
+}
+
+/* Alerts and feedback */
+
+.admin-intake .intake-alert,
+.admin-intake .notice {
+    margin: 14px 0;
+    padding: 13px 15px;
+    border: 1px solid #EAC8C8;
+    border-radius: 8px;
+    background: #FFF0F0;
+    color: #963D3D;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.admin-intake .intake-success,
+.admin-intake .saved-info {
+    margin: 14px 0;
+    padding: 12px 15px;
+    border: 1px solid #B9DFC8;
+    border-radius: 8px;
+    background: #EDF8F0;
+    color: #24643B;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Case details */
+
+.admin-intake .intake-assessment-page {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.admin-intake .intake-case-summary {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 0;
+}
+
+.admin-intake .intake-case-summary h2 {
+    margin: 0 0 8px;
+    color: var(--rl-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.admin-intake .intake-case-summary p {
+    margin: 5px 0;
+    color: var(--rl-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Assessment form */
+
+.admin-intake .intake-form-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 23px 0 17px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--rl-border);
+}
+
+.admin-intake .intake-step-number {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 33px;
+    height: 33px;
+    border-radius: 8px;
+    background: #FFF0DF;
+    color: #9B5415;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.admin-intake .intake-form-section h3 {
+    margin: 0 0 5px;
+    color: var(--rl-text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.admin-intake .intake-form-section p {
+    margin: 0;
+    color: var(--rl-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.admin-intake .intake-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.admin-intake .intake-assessment-card form label,
+.admin-intake .intake-field,
+.admin-intake .form-card label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    margin-bottom: 14px;
+    color: var(--rl-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-intake .intake-assessment-card input:not([type="checkbox"]),
+.admin-intake .intake-assessment-card select,
+.admin-intake .intake-assessment-card textarea,
+.admin-intake .intake-field input,
+.admin-intake .intake-field select,
+.admin-intake .intake-field textarea,
+.admin-intake .form-card input:not([type="checkbox"]),
+.admin-intake .form-card select,
+.admin-intake .form-card textarea,
+.admin-intake .ai-card input:not([type="checkbox"]),
+.admin-intake .ai-card select,
+.admin-intake .ai-card textarea,
+.admin-intake .quotes input,
+.admin-intake .quotes select,
+.admin-intake .quotes textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 41px;
+    padding: 10px 12px;
+    border: 1px solid #E8DDD7;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--rl-text);
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.admin-intake textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.admin-intake input:focus,
+.admin-intake select:focus,
+.admin-intake textarea:focus {
+    outline: none;
+    border-color: var(--rl-orange);
+    box-shadow: 0 0 0 3px rgba(255, 157, 40, .12);
+}
+
+.admin-intake input[type="checkbox"] {
+    width: 17px;
+    min-height: 17px;
+    accent-color: var(--rl-orange);
+}
+
+.admin-intake .intake-checkbox,
+.admin-intake label.check {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    margin: 17px 0;
+    color: var(--rl-text);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.admin-intake .intake-form-actions,
+.admin-intake .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Technician assignment */
+
+.admin-intake .intake-assignment-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+}
+
+.admin-intake .intake-assignment-controls .intake-field {
+    flex: 1;
+    margin: 0;
+}
+
+/* New case form */
+
+.admin-intake .form-card {
+    margin-top: 0;
+}
+
+.admin-intake .form-card .step {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 22px 0 17px;
+}
+
+.admin-intake .form-card .step:first-of-type {
+    margin-top: 0;
+}
+
+.admin-intake .form-card .step i {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 31px;
+    height: 31px;
+    border-radius: 8px;
+    background: #FFF0DF;
+    color: #9B5415;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 750;
+}
+
+.admin-intake .form-card .step h2 {
+    margin: 0;
+    color: var(--rl-text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.admin-intake .form-card .grid {
+    display: grid;
+    gap: 14px;
+}
+
+.admin-intake .form-card .grid.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-intake .form-card .grid.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-intake .form-card .wide {
+    grid-column: 1 / -1;
+}
+
+.admin-intake .form-card small {
+    color: var(--rl-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.admin-intake .form-card .primary,
+.admin-intake .ai-card .primary,
+.admin-intake .quotes .primary {
+    min-height: 39px;
+    padding: 10px 15px;
+    border: 1px solid var(--rl-orange);
+    border-radius: 8px;
+    background: var(--rl-orange);
+    color: var(--rl-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-intake .form-card .secondary,
+.admin-intake .ai-card .secondary,
+.admin-intake .quotes .secondary {
+    min-height: 39px;
+    padding: 10px 15px;
+    border: 1px solid var(--rl-border);
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--rl-text);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.admin-intake .text-btn {
+    border: 0;
+    background: transparent;
+    color: var(--rl-burgundy);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.admin-intake .text-btn:hover {
+    color: #A04422;
+}
+
+/* AI and quotation panels */
+
+.admin-intake .ai-card,
+.admin-intake .quotes {
+    margin-top: 0;
+    color: var(--rl-text);
+}
+
+.admin-intake .ai-card h2,
+.admin-intake .ai-card h3,
+.admin-intake .quotes h2,
+.admin-intake .quotes h3 {
+    color: var(--rl-text);
+    font-family: Inter, sans-serif;
+    font-weight: 700;
+}
+
+.admin-intake .ai-card p,
+.admin-intake .quotes p {
+    color: #6F5C65;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.admin-intake .ai-card label,
+.admin-intake .quotes label {
+    color: var(--rl-text);
+    font-size: 12px;
+}
+
+.admin-intake .suggestion,
+.admin-intake .quote-version {
+    margin-top: 17px;
+    padding: 17px;
+    border: 1px solid var(--rl-border);
+    border-radius: 10px;
+    background: #FFFCF9;
+}
+
+.admin-intake .analysis-upload {
+    margin-top: 16px;
+}
+
+.admin-intake .quote-table {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 14px;
+}
+
+.admin-intake .quote-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-intake .quote-table th,
+.admin-intake .quote-table td {
+    padding: 11px;
+    border-bottom: 1px solid var(--rl-border);
+    text-align: left;
+    font-size: 11px;
+}
+
+.admin-intake .quote-table th {
+    background: var(--rl-page);
+    color: #6F5360;
+    font-weight: 700;
+}
+
+.admin-intake .form-card.compact {
+    border-color: var(--rl-border);
+    background: #ffffff;
+}
+
+/* Create case modal */
+
+.admin-intake .intake-modal-backdrop {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(35, 12, 25, .58);
+    backdrop-filter: blur(3px);
+}
+
+.admin-intake .intake-create-modal {
+    display: flex;
+    flex-direction: column;
+    width: min(900px, 100%);
+    max-height: min(90vh, 900px);
+    overflow: hidden;
+    border: 1px solid var(--rl-border);
+    border-radius: 15px;
+    background: var(--rl-page);
+    box-shadow: 0 20px 70px rgba(35, 12, 25, .25);
+}
+
+.admin-intake .intake-modal-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 25px;
+    border-bottom: 1px solid var(--rl-border);
+    background: #FFFFFF;
+}
+
+.admin-intake .intake-modal-header h2 {
+    margin: 0 0 6px;
+    color: var(--rl-text);
+    font-size: 20px;
+    font-weight: 750;
+}
+
+.admin-intake .intake-modal-header p:last-child {
+    margin: 0;
+    color: var(--rl-muted);
+    font-size: 12px;
+}
+
+.admin-intake .intake-modal-close {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 35px;
+    height: 35px;
+    border: 1px solid var(--rl-border);
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--rl-text);
+    font-size: 23px;
+    line-height: 1;
+}
+
+.admin-intake .intake-modal-close:hover {
+    border-color: var(--rl-orange);
+    background: var(--rl-page);
+}
+
+.admin-intake .intake-modal-body {
+    min-height: 0;
+    padding: 20px 24px 25px;
+    overflow-y: auto;
+}
+
+.admin-intake .intake-modal-body .form-card {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Responsive */
+
+@media (max-width: 1050px) {
+    .admin-intake .intake-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-intake .form-card .grid.three {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    .admin-intake .intake-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-intake .intake-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-intake .intake-case-summary {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-intake .intake-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .admin-intake .intake-stat-card {
+        padding: 14px;
+    }
+
+    .admin-intake .intake-stat-card strong {
+        font-size: 23px;
+    }
+
+    .admin-intake .intake-case-card,
+    .admin-intake .intake-case-summary,
+    .admin-intake .intake-assessment-card,
+    .admin-intake .intake-assignment-card,
+    .admin-intake .panel,
+    .admin-intake .form-card,
+    .admin-intake .ai-card,
+    .admin-intake .quotes {
+        padding: 16px;
+    }
+
+    .admin-intake .form-card .grid.three,
+    .admin-intake .form-card .grid.two {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-intake .intake-assignment-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-intake .intake-form-actions,
+    .admin-intake .form-actions {
+        flex-direction: column;
+    }
+
+    .admin-intake .intake-form-actions button,
+    .admin-intake .form-actions button {
+        width: 100%;
+    }
+
+    .admin-intake .intake-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .admin-intake .intake-create-modal {
+        width: 100%;
+        max-height: 94vh;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .admin-intake .intake-modal-header {
+        padding: 18px;
+    }
+
+    .admin-intake .intake-modal-body {
+        padding: 17px;
+    }
+}
+
+
+/* =========================================
+   ADMIN F1 â€” REPAIRLOOP DESIGN CONSISTENCY
+========================================= */
+
+.admin-intake {
+    background: #FFF8F3;
+    color: #3E102A;
+    font-family: "Inter", sans-serif;
+}
+
+/* Page header */
+
+.admin-intake .intake-page-header {
+    margin-bottom: 28px;
+}
+
+.admin-intake .intake-page-header h1 {
+    color: #3E102A;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.admin-intake .intake-page-header > div > p:not(.repair-eyebrow) {
+    color: #777777;
+    font-size: 14px;
+}
+
+/* Statistics */
+
+.admin-intake .intake-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 26px;
+}
+
+.admin-intake .intake-stat-card {
+    padding: 22px;
+    border: 1px solid #F0E7E1;
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 18px rgba(62, 16, 42, 0.035);
+}
+
+.admin-intake .intake-stat-card span {
+    display: block;
+    color: #806D70;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-intake .intake-stat-card strong {
+    display: block;
+    margin: 12px 0 5px;
+    color: #3E102A;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.admin-intake .intake-stat-card small {
+    color: #999999;
+    font-size: 11px;
+}
+
+/* Cases table */
+
+.admin-intake .intake-case-card {
+    background: #FFFFFF;
+    border: 1px solid #F0E7E1;
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 4px 18px rgba(62, 16, 42, 0.035);
+}
+
+.admin-intake .intake-section-heading h2 {
+    color: #3E102A;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.admin-intake .intake-section-heading p:not(.repair-eyebrow) {
+    color: #777777;
+    font-size: 13px;
+}
+
+.admin-intake .intake-case-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.admin-intake .intake-case-table th {
+    padding: 15px 13px;
+    background: #FFF8F3;
+    color: #806D70;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-intake .intake-case-table td {
+    padding: 17px 13px;
+    border-bottom: 1px solid #F0E7E1;
+    color: #3E102A;
+    font-size: 13px;
+}
+
+.admin-intake .intake-case-table td strong {
+    color: #4B102D;
+}
+
+.admin-intake .intake-assignment-status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.admin-intake .intake-assignment-status.assigned {
+    background: #E5F5E9;
+    color: #237A3B;
+}
+
+.admin-intake .intake-assignment-status.unassigned {
+    background: #FFF0D9;
+    color: #8B4A12;
+}
+
+/* Empty state */
+
+.admin-intake .intake-empty {
+    padding: 55px 20px;
+    text-align: center;
+    color: #806D70;
+}
+
+.admin-intake .intake-empty h3 {
+    color: #3E102A;
+}
+
+/* Alerts */
+
+.admin-intake .intake-alert {
+    padding: 12px 15px;
+    border-left: 3px solid #C9524D;
+    border-radius: 5px;
+    background: #FFF0ED;
+    color: #842029;
+    font-size: 13px;
+}
+
+.admin-intake .intake-success {
+    padding: 12px 15px;
+    border: 1px solid #b9dfc8;
+    border-radius: 9px;
+    background: #edf8f0;
+    color: #24643b;
+    font-size: 13px;
+}
+
+/* =========================================
+   ADMIN F1 â€” CREATE CASE MODAL
+========================================= */
+
+.admin-intake .repair-modal {
+    width: min(100%, 960px);
+    max-height: min(90vh, 850px);
+}
+
+.admin-intake .repair-modal form {
+    min-height: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.admin-intake .repair-modal form .repair-modal-content {
+    flex: 1;
+    min-height: 280px;
+    overflow-y: auto;
+}
+
+.admin-intake .repair-modal .repair-field input,
+.admin-intake .repair-modal .repair-field select,
+.admin-intake .repair-modal .repair-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.admin-intake .repair-modal .repair-field input[type="file"] {
+    padding: 10px;
+}
+
+.admin-intake .repair-modal .repair-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+}
+
+.admin-intake .repair-modal .repair-field {
+    margin-bottom: 20px;
+}
+
+/* Photo preview */
+
+.admin-intake .repair-details-photo img {
+    display: block;
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+}
+
+.admin-intake .repair-details-photo button {
+    margin: 0 10px 10px;
+}
+
+/* =========================================
+   ADMIN F1 â€” VIEW CASE MODAL
+========================================= */
+
+.admin-intake .admin-case-modal {
+    width: min(100%, 1100px);
+    max-height: 92vh;
+}
+
+.admin-intake .admin-case-content {
+    padding: 26px 34px;
+}
+
+.admin-intake .admin-case-content .intake-assessment-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* Assessment overview */
+
+.admin-intake .intake-case-summary,
+.admin-intake .intake-assessment-card,
+.admin-intake .intake-assignment-card,
+.admin-intake .admin-case-content .panel,
+.admin-intake .admin-case-content .ai-card {
+    padding: 22px;
+    border: 1px solid #F0E7E1;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: none;
+}
+
+.admin-intake .intake-case-summary h2,
+.admin-intake .intake-assessment-card h2,
+.admin-intake .intake-assignment-card h2,
+.admin-intake .admin-case-content .panel h2,
+.admin-intake .admin-case-content .ai-card h2 {
+    color: #3E102A;
+    font-size: 18px;
+}
+
+.admin-intake .intake-assessment-card {
+    padding: 22px;
+    border: 1px solid #F0E7E1;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: none;
+}
+
+/* Match Intake & Diagnosis fieldset with Quotation & Customer Decision */
+.admin-intake .intake-assessment-card fieldset {
+    display: block;
+    min-inline-size: 0;
+    width: 100%;
+    margin: 0;
+    padding: 22px;
+    border: 1px solid #F0E7E1;
+    border-radius: 12px;
+    background: #FFFFFF;
+    box-shadow: none;
+}
+
+/* Keep the checkbox and its text horizontally aligned */
+.admin-intake .intake-assessment-card form label.intake-checkbox {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+    text-align: left;
+}
+
+.admin-intake .intake-assessment-card form label.intake-checkbox input[type="checkbox"] {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.admin-intake .intake-assessment-card form label.intake-checkbox span {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.admin-intake .intake-case-summary p,
+.admin-intake .admin-case-content p {
+    color: #66545D;
+}
+
+/* Assessment fields */
+
+.admin-intake .intake-form-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin: 25px 0 18px;
+}
+
+.admin-intake .intake-step-number {
+    display: grid;
+    flex: 0 0 36px;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #FFD9C8;
+    color: #4B102D;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-intake .intake-form-section h3 {
+    margin: 0 0 5px;
+    color: #4B102D;
+    font-size: 16px;
+}
+
+.admin-intake .intake-form-section p {
+    margin: 0;
+    color: #806D70;
+    font-size: 12px;
+}
+
+.admin-intake .intake-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 22px;
+}
+
+.admin-intake .intake-form-grid label,
+.admin-intake .intake-assignment-controls label,
+.admin-intake .admin-case-content .ai-card label,
+.admin-intake .admin-case-content .quotes label {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 18px;
+    color: #3E102A;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-intake .intake-form-grid input,
+.admin-intake .intake-form-grid textarea,
+.admin-intake .intake-assignment-controls select,
+.admin-intake .admin-case-content .ai-card input,
+.admin-intake .admin-case-content .ai-card select,
+.admin-intake .admin-case-content .ai-card textarea,
+.admin-intake .admin-case-content .quotes input,
+.admin-intake .admin-case-content .quotes select,
+.admin-intake .admin-case-content .quotes textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid #E5DCD7;
+    border-radius: 9px;
+    outline: none;
+    background: #FFFFFF;
+    color: #3E102A;
+    font: 400 14px "Inter", sans-serif;
+}
+
+.admin-intake .intake-form-grid textarea,
+.admin-intake .admin-case-content textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.admin-intake .intake-form-grid input:focus,
+.admin-intake .intake-form-grid textarea:focus,
+.admin-intake .intake-assignment-controls select:focus,
+.admin-intake .admin-case-content input:focus,
+.admin-intake .admin-case-content select:focus,
+.admin-intake .admin-case-content textarea:focus {
+    border-color: #FF9D28;
+    box-shadow: 0 0 0 3px rgba(255, 157, 40, 0.12);
+}
+
+/* Assignment */
+
+.admin-intake .intake-assignment-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.admin-intake .intake-assignment-controls label {
+    flex: 1;
+}
+
+.admin-intake .intake-checkbox,
+.admin-intake .admin-case-content .check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0;
+    color: #4B102D;
+    font-size: 13px;
+}
+
+.admin-intake .intake-checkbox input,
+.admin-intake .admin-case-content .check input {
+    accent-color: #FF9D28;
+}
+
+/* Assessment buttons */
+
+.admin-intake .intake-form-actions,
+.admin-intake .admin-case-content .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.admin-intake .admin-case-content button.primary,
+.admin-intake .admin-case-content button.secondary,
+.admin-intake .admin-case-content button.text-btn {
+    min-height: 40px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-intake .admin-case-content button.primary {
+    border: 1px solid #FF9D28;
+    background: #FF9D28;
+    color: #3E102A;
+}
+
+.admin-intake .admin-case-content button.secondary {
+    border: 1px solid #F0E7E1;
+    background: #FFFFFF;
+    color: #4B102D;
+}
+
+.admin-intake .admin-case-content button.text-btn {
+    border: 0;
+    background: transparent;
+    color: #C66F12;
+}
+
+/* AI and quotation content */
+
+.admin-intake .admin-case-content .suggestion,
+.admin-intake .admin-case-content .quote-version {
+    margin-top: 18px;
+    padding: 18px;
+    border: 1px solid #F0E7E1;
+    border-radius: 10px;
+    background: #FFFDFC;
+}
+
+.admin-intake .admin-case-content .quote-version h3 {
+    color: #4B102D;
+}
+
+.admin-intake .admin-case-content .eyebrow {
+    color: #FF9D28;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.admin-intake .admin-case-content .pill,
+.admin-intake .admin-case-content .status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #FFF0D9;
+    color: #8B4A12;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.admin-intake .admin-case-content .quote-table {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-intake .admin-case-content .quote-table table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.admin-intake .admin-case-content .quote-table th {
+    padding: 12px;
+    background: #FFF8F3;
+    color: #806D70;
+    font-size: 12px;
+    text-align: left;
+}
+
+.admin-intake .admin-case-content .quote-table td {
+    padding: 12px;
+    border-bottom: 1px solid #F0E7E1;
+    color: #3E102A;
+    font-size: 12px;
+}
+
+.admin-intake .admin-case-content .notice {
+    padding: 12px 15px;
+    border-radius: 8px;
+    background: #FFF0ED;
+    color: #842029;
+    font-size: 13px;
+}
+
+.admin-intake .admin-case-content .saved-info {
+    padding: 12px;
+    border-radius: 8px;
+    background: #edf8f0;
+    color: #24643b;
+    font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .admin-intake .intake-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .admin-intake .intake-case-card {
+        padding: 17px;
+    }
+
+    .admin-intake .repair-modal {
+        max-height: 95vh;
+    }
+
+    .admin-intake .repair-modal-header,
+    .admin-intake .admin-case-content {
+        padding: 20px;
+    }
+
+    .admin-intake .repair-modal .repair-form-grid,
+    .admin-intake .intake-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .admin-intake .intake-assignment-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-intake .intake-stats {
+        gap: 12px;
+    }
+
+    .admin-intake .intake-stat-card {
+        padding: 16px;
+    }
+
+    .admin-intake .intake-stat-card strong {
+        font-size: 25px;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-intake .intake-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* =========================================
+   REPAIRLOOP â€” STAFF F1 MATCHES CUSTOMER F1
+   Keep the statistics board as the only extra
+   block above the standard repair-request list.
+========================================= */
+.farah-intake.admin-intake.repair-page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 34px;
+    background: #FFF8F3;
+    color: #3E102A;
+    font-family: "Inter", sans-serif;
+}
+
+.farah-intake.admin-intake .intake-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.farah-intake.admin-intake .intake-page-header h1 {
+    margin: 0;
+    color: #3E102A;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: normal;
+}
+
+.farah-intake.admin-intake .intake-page-header > div > p:last-child {
+    margin: 8px 0 0;
+    color: #777777;
+    font-size: 14px;
+    line-height: normal;
+}
+
+/* The four summary cards are the only additional staff-page section. */
+.farah-intake.admin-intake .intake-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin: 0 0 26px;
+}
+
+.farah-intake.admin-intake .intake-stat-card {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #F0E7E1;
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 18px rgba(62, 16, 42, .035);
+}
+
+.farah-intake.admin-intake .intake-stat-card span {
+    display: block;
+    color: #806D70;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.farah-intake.admin-intake .intake-stat-card strong {
+    display: block;
+    margin: 12px 0 5px;
+    color: #3E102A;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.farah-intake.admin-intake .intake-stat-card small {
+    color: #999999;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Match Customer My Repair Requests list-card dimensions and treatment. */
+.farah-intake.admin-intake .intake-case-card {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 26px;
+    border: 1px solid #F0E7E1;
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 18px rgba(62, 16, 42, .035);
+}
+
+.farah-intake.admin-intake .intake-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.farah-intake.admin-intake .intake-section-heading h2 {
+    margin: 12px 0px;
+    color: #3E102A;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.farah-intake.admin-intake .intake-section-heading p:not(.repair-eyebrow) {
+    margin: 8px 0 0;
+    color: #777777;
+    font-size: 14px;
+    line-height: normal;
+}
+
+.farah-intake.admin-intake .intake-section-heading .repair-refresh-btn {
+    flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+    .farah-intake.admin-intake .intake-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .farah-intake.admin-intake.repair-page {
+        padding: 22px 16px;
+    }
+
+    .farah-intake.admin-intake .intake-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .farah-intake.admin-intake .intake-case-card {
+        padding: 17px;
+    }
+
+    .farah-intake.admin-intake .intake-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .farah-intake.admin-intake .intake-stats {
+        gap: 12px;
+    }
+
+    .farah-intake.admin-intake .intake-stat-card {
+        padding: 16px;
+    }
+
+    .farah-intake.admin-intake .intake-stat-card strong {
+        font-size: 25px;
+    }
+}
+
+@media (max-width: 480px) {
+    .farah-intake.admin-intake .intake-stats {
+        grid-template-columns: 1fr;
+    }
+}

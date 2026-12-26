@@ -1,26 +1,55 @@
 const TOKEN_KEY = "repairloop_token";
 const USER_KEY = "repairloop_user";
 
+const LEGACY_TOKEN_KEY = "repairloopToken";
+const LEGACY_USER_KEY = "repairloopUser";
+
+const normalizeUser = (user) => {
+    if (!user || typeof user !== "object" || Array.isArray(user)) {
+        return null;
+    }
+
+    const userId = user.id || user._id;
+
+    if (!userId || !user.role) {
+        return null;
+    }
+
+    const normalizedId = String(userId);
+
+    return {
+        ...user,
+        id: normalizedId,
+        _id: normalizedId,
+    };
+};
+
+const clearStorageKeys = (storage) => {
+    storage.removeItem(TOKEN_KEY);
+    storage.removeItem(USER_KEY);
+    storage.removeItem(LEGACY_TOKEN_KEY);
+    storage.removeItem(LEGACY_USER_KEY);
+};
+
 export const saveSession = (token, user, rememberMe = false) => {
-    if (!token || !user || !user.role) {
+    const normalizedUser = normalizeUser(user);
+
+    if (!token || typeof token !== "string" || !normalizedUser) {
         throw new Error("Invalid authentication session.");
     }
 
-    [localStorage, sessionStorage].forEach((storage) => {
-        storage.removeItem("repairloopToken");
-        storage.removeItem("repairloopUser");
-        storage.removeItem(TOKEN_KEY);
-        storage.removeItem(USER_KEY);
-    });
+    clearStorageKeys(localStorage);
+    clearStorageKeys(sessionStorage);
 
     const storage = rememberMe ? localStorage : sessionStorage;
 
     storage.setItem(TOKEN_KEY, token);
-    storage.setItem(USER_KEY, JSON.stringify(user));
+    storage.setItem(USER_KEY, JSON.stringify(normalizedUser));
 };
 
 export const getSession = () => {
     const storageLocations = [sessionStorage, localStorage];
+
     for (const storage of storageLocations) {
         const token = storage.getItem(TOKEN_KEY);
         const userData = storage.getItem(USER_KEY);
@@ -30,33 +59,28 @@ export const getSession = () => {
         }
 
         if (!token || !userData) {
-            storage.removeItem(TOKEN_KEY);
-            storage.removeItem(USER_KEY);
+            clearStorageKeys(storage);
             continue;
         }
 
         try {
-            const user = JSON.parse(userData);
+            const parsedUser = JSON.parse(userData);
+            const user = normalizeUser(parsedUser);
 
-            if (user && user.id && user.role) {
+            if (user) {
                 return { token, user };
             }
         } catch (error) {
             console.error("Invalid stored user session:", error);
         }
 
-        storage.removeItem(TOKEN_KEY);
-        storage.removeItem(USER_KEY);
+        clearStorageKeys(storage);
     }
 
     return null;
 };
 
 export const clearSession = () => {
-    [localStorage, sessionStorage].forEach((storage) => {
-        storage.removeItem(TOKEN_KEY);
-        storage.removeItem(USER_KEY);
-        storage.removeItem("repairloopToken");
-        storage.removeItem("repairloopUser");
-    });
+    clearStorageKeys(localStorage);
+    clearStorageKeys(sessionStorage);
 };

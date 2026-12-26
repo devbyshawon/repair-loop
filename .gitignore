@@ -25,5 +25,7 @@ npm-debug.log*
 
 # Test coverage
 coverage/
+.vercel
+.env*
 
-svg/
+repair-loop/
