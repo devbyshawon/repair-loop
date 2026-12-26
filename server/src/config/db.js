@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const connectDB = async () => {
   try {
     const connection = await mongoose.connect(process.env.MONGO_URI, {
-      dbName: 'repairloop_demo'
+      dbName: process.env.MONGO_DB_NAME || "repairloop_demo",
     });
 
     console.log(

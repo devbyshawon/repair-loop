@@ -6,6 +6,15 @@
     min-width: 0;
 }
 
+.f14-page > .warranty-detail-section,
+.f14-page > .warranty-alert {
+    margin-bottom: 20px;
+}
+
+.f14-page a.warranty-secondary-button {
+    text-decoration: none;
+}
+
 .f14-page-header {
     align-items: center;
 }
@@ -120,6 +129,7 @@
 
 /* Retain the existing F14 status colors on F16 status pills. */
 
+.f14-page .f14-status-submitted,
 .f14-complaints-table .f14-status-submitted,
 .f14-details-modal .f14-status-submitted {
     background: #F2ECFA;
@@ -127,6 +137,7 @@
     border: 1px solid #E3D8F3;
 }
 
+.f14-page .f14-status-under-review,
 .f14-complaints-table .f14-status-under-review,
 .f14-details-modal .f14-status-under-review {
     background: #FFF5D9;
@@ -134,6 +145,7 @@
     border: 1px solid #F3E6B9;
 }
 
+.f14-page .f14-status-awaiting-customer,
 .f14-complaints-table .f14-status-awaiting-customer,
 .f14-details-modal .f14-status-awaiting-customer {
     background: #FFF0E2;
@@ -141,6 +153,7 @@
     border: 1px solid #F3D5B9;
 }
 
+.f14-page .f14-status-resolved,
 .f14-complaints-table .f14-status-resolved,
 .f14-details-modal .f14-status-resolved {
     background: #E8F6ED;
@@ -148,6 +161,7 @@
     border: 1px solid #CDEBD8;
 }
 
+.f14-page .f14-status-rejected,
 .f14-complaints-table .f14-status-rejected,
 .f14-details-modal .f14-status-rejected {
     background: #FCEBEC;
@@ -162,6 +176,222 @@
 
 .f14-empty-state .warranty-primary-action {
     margin-top: 12px;
+}
+
+/* =========================================
+   F14 — SECTION HEADINGS & SHARED DETAILS
+========================================= */
+
+.f14-page .warranty-detail-section-heading,
+.f14-details-modal .warranty-detail-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F0E7E1;
+}
+
+.f14-page .warranty-detail-section-heading h3,
+.f14-details-modal .warranty-detail-section-heading h3 {
+    margin: 0;
+    color: #3E102A;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.f14-page .warranty-detail-section-heading p,
+.f14-details-modal .warranty-detail-section-heading p {
+    margin: 4px 0 0;
+    color: #81747A;
+    font-size: 13px;
+}
+
+.f14-page .f14-detail-card,
+.f14-details-body .f14-detail-card {
+    margin: 0;
+}
+
+.f14-page .f14-detail-heading,
+.f14-details-body .f14-detail-heading {
+    align-items: flex-start;
+}
+
+.f14-page .f14-description,
+.f14-details-body .f14-description {
+    margin-top: 4px;
+}
+
+.f14-page .f14-description h4,
+.f14-details-body .f14-description h4 {
+    margin: 0 0 8px;
+    color: #3E102A;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.f14-page .f14-description h4:not(:first-child),
+.f14-details-body .f14-description h4:not(:first-child) {
+    margin-top: 18px;
+}
+
+.f14-page .f14-description p,
+.f14-details-body .f14-description p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.f14-muted {
+    margin: 0;
+    color: #81747A;
+    font-size: 13px;
+}
+
+.f14-required {
+    color: #A52B35;
+}
+
+.f14-selected-case {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+}
+
+.f14-selected-case strong {
+    color: #3E102A;
+    font-size: 12px;
+}
+
+.f14-selected-case span {
+    color: #65545D;
+}
+
+.f14-request-message {
+    color: #3E102A;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.f14-file-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.f14-file-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #F0E7E1;
+    border-radius: 8px;
+    background: #FFFCFA;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.f14-file-list li span {
+    overflow-wrap: anywhere;
+}
+
+.f14-file-list li button {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: #A52B35;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.f14-evidence-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.f14-evidence-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 14px;
+    border: 1px solid #F0E7E1;
+    border-radius: 9px;
+    background: #FFFCFA;
+}
+
+.f14-evidence-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.f14-evidence-item strong {
+    color: #3E102A;
+    font-size: 13px;
+}
+
+.f14-evidence-item span {
+    color: #81747A;
+    font-size: 12px;
+}
+
+.f14-evidence-item button {
+    flex-shrink: 0;
+}
+
+.f14-timeline-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.f14-timeline-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.f14-timeline-heading span {
+    color: #81747A;
+    font-size: 11px;
+}
+
+.f14-timeline-content p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.f14-timeline-content small {
+    color: #81747A;
+    font-size: 11px;
+}
+
+.f14-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.f14-page .warranty-modal-actions,
+.f14-details-body .warranty-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    border-radius: 8px;
 }
 
 /* =========================================
@@ -223,57 +453,6 @@
     min-width: 0;
 }
 
-.f14-details-body .warranty-detail-section h3 {
-    color: #3E102A;
-}
-
-.f14-details-body .f14-detail-card {
-    margin: 0;
-}
-
-.f14-details-body .f14-detail-heading {
-    align-items: flex-start;
-}
-
-.f14-details-body .f14-description {
-    margin-top: 20px;
-}
-
-.f14-details-body .f14-description h4 {
-    margin: 0 0 8px;
-    color: #3E102A;
-    font-size: 14px;
-    font-weight: 700;
-}
-
-.f14-details-body .f14-description h4:not(:first-child) {
-    margin-top: 18px;
-}
-
-.f14-details-body .f14-description p {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.f14-details-body .f14-form {
-    width: 100%;
-}
-
-.f14-details-body .warranty-modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-}
-
-.f14-details-body .f14-evidence-item {
-    gap: 16px;
-}
-
-.f14-details-body .f14-evidence-item > div {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
 .f14-create-modal .warranty-modal-section > h3 {
     margin: 0 0 6px;
     color: #3E102A;
@@ -293,22 +472,28 @@
     gap: 18px;
 }
 
-.f14-create-modal .warranty-modal-form > .warranty-modal-section {
+.f14-create-modal .warranty-modal-form > .warranty-modal-section,
+.f14-page .f14-form-section .warranty-modal-section {
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
 
+.f14-page .f14-form-field,
 .f14-create-modal .f14-form-field,
 .f14-details-modal .f14-form-field {
     min-width: 0;
 }
 
+.f14-page .f14-form-field label,
 .f14-create-modal .f14-form-field label,
 .f14-details-modal .f14-form-field label {
     color: #3E102A;
 }
 
+.f14-page .f14-form-field input,
+.f14-page .f14-form-field select,
+.f14-page .f14-form-field textarea,
 .f14-create-modal .f14-form-field input,
 .f14-create-modal .f14-form-field select,
 .f14-create-modal .f14-form-field textarea,
@@ -320,9 +505,11 @@
     box-sizing: border-box;
 }
 
+.f14-page .f14-form-field small,
 .f14-create-modal .f14-form-field small,
 .f14-details-modal .f14-form-field small {
     color: #81747A;
+    font-weight: 400;
 }
 
 .f14-create-modal .warranty-modal-footer,
@@ -332,6 +519,71 @@
 
 .f14-details-modal .warranty-modal-close {
     flex-shrink: 0;
+}
+
+/* =========================================
+   F14 — CREATE FORM CARD & STANDALONE
+========================================= */
+
+.f14-form-section {
+    width: 100%;
+    padding: 24px;
+    background: #FFFFFF;
+    border: 1px solid #F0E7E1;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(62, 16, 42, 0.04);
+    box-sizing: border-box;
+}
+
+.f14-form-section .warranty-modal-section {
+    padding: 0;
+}
+
+.f14-standalone-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #F0E7E1;
+}
+
+.f14-create-form-card {
+    width: 100%;
+    padding: 24px;
+    background: #FFFFFF;
+    border: 1px solid #F0E7E1;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(62, 16, 42, 0.04);
+    box-sizing: border-box;
+}
+
+.f14-create-form-card .f14-form-section,
+.f14-create-form-card .warranty-modal-section {
+    background: transparent;
+    padding: 0;
+}
+
+.f14-create-form-card input,
+.f14-create-form-card select,
+.f14-create-form-card textarea {
+    background: #FFFFFF;
+}
+
+.f14-create-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 26px;
+    border-top: 1px solid #F0E7E1;
+    background: #fff;
+    flex-shrink: 0;
+}
+
+.f14-create-modal-footer button {
+    font-family: "Inter", sans-serif;
 }
 
 /* =========================================
@@ -397,6 +649,22 @@
         max-width: none;
         max-height: calc(100vh - 20px);
     }
+
+    .f14-evidence-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 640px) {
+    .f14-form-section,
+    .f14-create-form-card {
+        padding: 16px;
+    }
+
+    .f14-create-modal-footer {
+        padding: 14px 16px;
+    }
 }
 
 @media (max-width: 480px) {
@@ -404,58 +672,17 @@
         grid-template-columns: 1fr;
     }
 
-    .f14-details-body .warranty-modal-actions {
+    .f14-page .warranty-modal-actions,
+    .f14-details-body .warranty-modal-actions,
+    .f14-standalone-actions {
         flex-direction: column;
+        align-items: stretch;
     }
 
-    .f14-details-body .warranty-modal-actions button {
+    .f14-page .warranty-modal-actions button,
+    .f14-details-body .warranty-modal-actions button,
+    .f14-standalone-actions button,
+    .f14-standalone-actions a {
         width: 100%;
-    }
-}
-
-.f14-create-form-card {
-    width: 100%;
-    padding: 24px;
-    background: #FFFFFF;
-    border: 1px solid #F0E7E1;
-    border-radius: 14px;
-    box-shadow: 0 2px 8px rgba(62, 16, 42, 0.04);
-}
-
-.f14-create-form-card .f14-form-section,
-.f14-create-form-card .warranty-modal-section {
-    background: transparent;
-}
-
-.f14-create-form-card input,
-.f14-create-form-card select,
-.f14-create-form-card textarea {
-    background: #FFFFFF;
-}
-
-@media (max-width: 640px) {
-    .f14-create-form-card {
-        padding: 16px;
-    }
-}
-
-.f14-create-modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 12px;
-    padding: 18px 26px;
-    border-top: 1px solid #F0E7E1;
-    background: #fff;
-    flex-shrink: 0;
-}
-
-.f14-create-modal-footer button {
-    font-family: "Inter", sans-serif;
-}
-
-@media (max-width: 640px) {
-    .f14-create-modal-footer {
-        padding: 14px 16px;
     }
 }

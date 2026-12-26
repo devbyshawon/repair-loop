@@ -66,13 +66,28 @@ const checkF3OrderAllowance = async (
         );
     }
 
+    const selectedOfferId =
+            offer.selectedOfferId ||
+            new mongoose.Types.ObjectId(offer.reference.slice(3));
+
+    const requirementFilter = {
+        _id: offer.requirementId,
+        status: "selected",
+        selectedOfferId,
+        requiredQuantity: offer.requiredQuantity,
+    };
+
+    if (offer.partMatchMethod === "EXPLICIT") {
+        requirementFilter.part = offer.part._id;
+    } else {
+        requirementFilter.$or = [
+            { part: null },
+            { part: { $exists: false } },
+        ];
+    }
+
     const requirement = await SupplierRequirement.findOneAndUpdate(
-        {
-            _id: offer.requirementId,
-            status: "selected",
-            selectedOfferId: offer.reference.slice(3),
-            requiredQuantity: offer.requiredQuantity,
-        },
+        requirementFilter,
         {
             $inc: { purchaseOrderRevision: 1 },
         },

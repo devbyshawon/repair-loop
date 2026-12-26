@@ -24,7 +24,7 @@ function createExecutionRouter(Model = CaseRecord, Users = User, { partsService 
     const matchingVersion = record.__v === undefined ? { __v: { $exists: false } } : { __v: version(record) };
     const updated = await Model.findOneAndUpdate(
       { _id: record._id, ...scope(user), ...matchingVersion },
-      { $set: patch, $inc: { __v: 1 } }, { new: true, runValidators: true },
+      { $set: patch, $inc: { __v: 1 } }, { returnDocument: "after", runValidators: true },
     ).select(fields).lean();
     if (!updated) fail('This case changed or was reassigned. Refresh before saving again.', 409);
     return updated;

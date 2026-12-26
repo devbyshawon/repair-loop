@@ -8,8 +8,7 @@ import {
     submitCustomerResponse,
     resolveComplaint,
 } from "../../services/complaintService";
-import "../../styles/invoicing.css";
-import "../../styles/f7-rebuild.css";
+import "../../styles/repair-warranty.css";
 import "../../styles/complaints.css";
 import BillingCorrectionPanel from "./BillingCorrectionPanel";
 
@@ -299,7 +298,7 @@ export default function ComplaintDetailsPage({
                         Close
                     </button>
                 ) : (
-                    <Link to="/complaints" className="repair-table-action">
+                    <Link to="/complaints" className="warranty-secondary-button">
                         Back to Complaints
                     </Link>
                 )}
@@ -431,7 +430,7 @@ export default function ComplaintDetailsPage({
                         <h3>Supporting Evidence</h3>
                         <p>Files submitted with this complaint.</p>
                     </div>
-                    <span className="repair-record-count">
+                    <span className="warranty-total-count">
                         {evidence.length} files
                     </span>
                 </div>
@@ -744,7 +743,7 @@ export default function ComplaintDetailsPage({
                         <h3>Activity Timeline</h3>
                         <p>Chronological history of this complaint.</p>
                     </div>
-                    <span className="repair-record-count">
+                    <span className="warranty-total-count">
                         {activity.length} activities
                     </span>
                 </div>
@@ -842,7 +841,7 @@ export default function ComplaintDetailsPage({
     }
 
     return (
-        <div className="farah-intake admin-intake repair-page f7-finance-page f14-page">
+        <div className="farah-intake admin-intake repair-page f14-page">
             <header className="intake-page-header">
                 <div>
                     <p className="intake-eyebrow">

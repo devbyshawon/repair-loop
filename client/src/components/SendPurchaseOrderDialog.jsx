@@ -1,17 +1,20 @@
 import { useState } from "react";
+import {
+    Alert,
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Stack,
+    Typography,
+} from "@mui/material";
 
 import {
     formatPurchaseMoney,
+    purchaseButtonStyle,
     purchaseErrorMessage,
 } from "../utils/purchaseOrderUtils";
-
-function Notice({ type = "info", children }) {
-    return (
-        <div className={`purchase-notice ${type}`} role="status">
-            {children}
-        </div>
-    );
-}
 
 export default function SendPurchaseOrderDialog({
     api,
@@ -65,93 +68,65 @@ export default function SendPurchaseOrderDialog({
     };
 
     return (
-        <div className="purchase-modal-backdrop">
-            <section
-                className="purchase-dialog"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="send-purchase-title"
-            >
-                <header className="purchase-dialog-header">
-                    <div>
-                        <div className="purchase-eyebrow">Supplier communication</div>
-                        <h2 id="send-purchase-title">Send Purchase Order</h2>
-                        <p>Review the order information before sending.</p>
-                    </div>
-                    <button
-                        type="button"
-                        className="purchase-dialog-close"
-                        onClick={onClose}
-                        disabled={sending}
-                        aria-label="Close dialog"
-                    >
-                        ×
-                    </button>
-                </header>
+        <Dialog
+            open
+            fullWidth
+            maxWidth="sm"
+            onClose={() => {
+                if (!sending) onClose();
+            }}
+        >
+            <DialogTitle>Send Purchase Order</DialogTitle>
 
-                <div className="purchase-dialog-content">
+            <DialogContent dividers>
+                <Stack spacing={2}>
                     {error && (
-                        <Notice type="error">{error}</Notice>
+                        <Alert severity="error">{error}</Alert>
                     )}
 
-                    <Notice type="info">
-                        This demonstration order will be emailed through Resend to the
-                        test inbox configured on the server. It will not be sent to a
-                        real supplier.
-                    </Notice>
+                    <Alert severity="info">
+                        This demonstration order will be emailed through
+                        Resend to the test inbox configured on the server.
+                        It will not be sent to a real supplier.
+                    </Alert>
 
-                    <div className="purchase-detail-card">
-                        <h3>Order details</h3>
-                        <dl className="purchase-detail-list">
-                            <div>
-                                <dt>Order</dt>
-                                <dd>{order.orderNumber}</dd>
-                            </div>
-                            <div>
-                                <dt>Part</dt>
-                                <dd>{order.part?.name || "Unavailable"}</dd>
-                            </div>
-                            <div>
-                                <dt>Supplier</dt>
-                                <dd>{order.selectedOffer.supplierName}</dd>
-                            </div>
-                            <div>
-                                <dt>Quantity</dt>
-                                <dd>{order.orderedQuantity}</dd>
-                            </div>
-                            <div>
-                                <dt>Total</dt>
-                                <dd>{formatPurchaseMoney(order.totalMinor)}</dd>
-                            </div>
-                        </dl>
-                    </div>
-
-                    <p className="purchase-summary">
-                        Sending an email does not change inventory. Resend acceptance
-                        confirms submission to the provider; it does not guarantee
-                        inbox delivery.
-                    </p>
-                </div>
-
-                <footer className="purchase-dialog-footer">
-                    <button
-                        type="button"
-                        className="purchase-secondary-btn"
-                        disabled={sending}
-                        onClick={onClose}
+                    <Typography
+                        variant="body2"
+                        sx={{ overflowWrap: "anywhere" }}
                     >
-                        Close
-                    </button>
-                    <button
-                        type="button"
-                        className="purchase-primary-btn"
-                        disabled={sending || attempted}
-                        onClick={handleSend}
-                    >
-                        {sending ? "Sending..." : "Send Email"}
-                    </button>
-                </footer>
-            </section>
-        </div>
+                        Order: {order.orderNumber}
+                        <br />
+                        Part: {order.part?.name || "Unavailable"}
+                        <br />
+                        Supplier: {order.selectedOffer.supplierName}
+                        <br />
+                        Quantity: {order.orderedQuantity}
+                        <br />
+                        Total: {formatPurchaseMoney(order.totalMinor)}
+                    </Typography>
+
+                    <Typography variant="body2">
+                        Sending an email does not change inventory.
+                        Resend acceptance confirms submission to the
+                        provider; it does not guarantee inbox delivery.
+                    </Typography>
+                </Stack>
+            </DialogContent>
+
+            <DialogActions>
+                <Button disabled={sending} onClick={onClose}>
+                    Close
+                </Button>
+
+                <Button
+                    variant="contained"
+                    sx={purchaseButtonStyle}
+                    disabled={sending || attempted}
+                    onClick={handleSend}
+                >
+                    {sending ? "Sending..." : "Send Email"}
+                </Button>
+            </DialogActions>
+        </Dialog>
     );
 }

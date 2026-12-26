@@ -1,6 +1,13 @@
+/* =========================================
+   REPAIRLOOP — FULL-PAGE DASHBOARD LAYOUT
+   The document keeps normal vertical scrolling.
+========================================= */
+
 .dashboard-shell {
+    width: 100%;
     min-height: 100vh;
     display: flex;
+    align-items: stretch;
     background: #fff9f2;
     color: #3e102a;
     font-family: Inter, sans-serif;
@@ -8,12 +15,14 @@
 
 .dashboard-sidebar {
     width: 300px;
-    min-height: 95vh;
+    min-height: 100vh;
+    height: auto;
     padding: 28px 19px 22px;
     background: #4b102d;
     color: #fff;
     display: flex;
     flex-direction: column;
+    align-self: stretch;
     flex-shrink: 0;
 }
 
@@ -36,10 +45,6 @@
     margin-top: 5px;
 }
 
-.dashboard-nav-link {
-    color: #ffffff;
-}
-
 .dashboard-nav-icon {
     width: 25px;
     height: 25px;
@@ -53,7 +58,6 @@
     stroke: currentColor;
     transition: color 0.2s ease;
 }
-
 
 .dashboard-nav-link {
     min-height: 30px;
@@ -86,7 +90,7 @@
 .dashboard-sidebar-footer {
     margin-top: auto;
     padding: 20px 12px 0;
-    border-top: 1px solid rgba(255,255,255,.25);
+    border-top: 1px solid rgba(255, 255, 255, .25);
 }
 
 .dashboard-sidebar-profile {
@@ -97,8 +101,7 @@
     min-width: 0;
 }
 
-.dashboard-avatar,
-.customer-header-avatar {
+.dashboard-avatar {
     width: 46px;
     height: 46px;
     flex-shrink: 0;
@@ -149,8 +152,13 @@
 .dashboard-main {
     flex: 1;
     min-width: 0;
+    max-width: 100%;
     padding: 38px 40px;
 }
+
+/* =========================================
+   SHARED F1-F16 DASHBOARD UTILITIES
+========================================= */
 
 .dashboard-page {
     max-width: 1200px;
@@ -172,7 +180,7 @@
     background: white;
     border: 1px solid #f0e7e1;
     border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(62,16,42,.04);
+    box-shadow: 0 3px 12px rgba(62, 16, 42, .04);
 }
 
 .dashboard-button {
@@ -206,30 +214,6 @@
     margin-bottom: 16px;
 }
 
-.dashboard-table-wrap {
-    overflow-x: auto;
-}
-
-.dashboard-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-}
-
-.dashboard-table th,
-.dashboard-table td {
-    padding: 13px;
-    border-bottom: 1px solid #f0e7e1;
-    text-align: left;
-    white-space: nowrap;
-    font-size: 13px;
-}
-
-.dashboard-table th {
-    background: #fff8f3;
-    color: #4b102d;
-}
-
 .dashboard-message {
     padding: 12px 14px;
     margin-bottom: 18px;
@@ -238,12 +222,9 @@
     color: #75410b;
 }
 
-.dashboard-error {
-    background: #fff0f0;
-    color: #a32626;
-}
-
-/* Customer dashboard */
+/* =========================================
+   CUSTOMER DASHBOARD
+========================================= */
 
 .customer-dashboard {
     width: 100%;
@@ -278,419 +259,6 @@
     align-items: center;
     gap: 25px;
 }
-
-.customer-notification {
-    position: relative;
-    width: 38px;
-    height: 42px;
-    border: 0;
-    background: transparent;
-    color: #3e102a;
-    cursor: pointer;
-}
-
-.customer-notification .customer-placeholder-icon {
-    font-size: 27px;
-}
-
-.notification-dot {
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #ff9d28;
-}
-
-.customer-header-profile {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    border: 0;
-    background: transparent;
-    color: #3e102a;
-    cursor: pointer;
-    text-align: left;
-}
-
-.customer-header-avatar {
-    width: 48px;
-    height: 48px;
-}
-
-.customer-header-user-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.customer-header-user-copy strong {
-    font-size: 15px;
-}
-
-.customer-header-user-copy small {
-    font-size: 13px;
-    color: #858080;
-}
-
-.customer-profile-chevron {
-    font-size: 20px;
-    margin-left: 3px;
-}
-
-.customer-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-    margin-bottom: 30px;
-}
-
-.customer-stat-card {
-    min-height: 132px;
-    padding: 20px 22px 15px;
-    border: 1px solid #eee8e1;
-    border-radius: 16px;
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(62,16,42,.025);
-}
-
-.customer-placeholder-icon {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    color: #f3a43c;
-    font-size: 25px;
-    line-height: 1;
-}
-
-.customer-stat-card > p {
-    margin: 13px 0 6px;
-    color: #858080;
-    font-size: 15px;
-}
-
-.customer-stat-card > strong {
-    color: #3e102a;
-    font-size: 29px;
-    line-height: 1;
-    font-weight: 750;
-}
-
-.customer-dashboard-content {
-    display: grid;
-    grid-template-columns: minmax(0, 1.75fr) minmax(300px, .95fr);
-    gap: 20px;
-    align-items: start;
-}
-
-.customer-panel {
-    padding: 20px 22px;
-    border: 1px solid #eee8e1;
-    border-radius: 16px;
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(62,16,42,.025);
-}
-
-.customer-panel h2 {
-    margin: 0;
-    color: #3e102a;
-    font-size: 20px;
-    font-weight: 700;
-}
-
-.customer-panel-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 20px;
-}
-
-.customer-text-action {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: #f09a25;
-    font-size: 14px;
-    font-weight: 650;
-    cursor: pointer;
-}
-
-.customer-repairs-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-}
-
-.customer-repairs-table {
-    width: 100%;
-    border-collapse: collapse;
-    color: #493b42;
-}
-
-.customer-repairs-table thead {
-    background: #fff9f2;
-}
-
-.customer-repairs-table th {
-    padding: 12px 14px;
-    color: #898080;
-    text-align: left;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.customer-repairs-table td {
-    padding: 16px 14px;
-    border-bottom: 1px solid #eeeae6;
-    font-size: 13px;
-    white-space: nowrap;
-}
-
-.customer-repairs-table tbody tr:last-child td {
-    border-bottom: 0;
-}
-
-.repair-status {
-    display: inline-block;
-    min-width: 100px;
-    padding: 5px 10px;
-    border-radius: 20px;
-    text-align: center;
-    font-size: 12px;
-    font-weight: 650;
-}
-
-.repair-status-in-progress {
-    background: #fff5e5;
-    color: #a86608;
-}
-
-.repair-status-completed {
-    background: #eaf7f0;
-    color: #27805a;
-}
-
-.repair-status-pending {
-    background: #fff0eb;
-    color: #7b3041;
-}
-
-.customer-dashboard-right-column {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.appointment-panel h2 {
-    margin-bottom: 17px;
-}
-
-.appointment-date {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 15px;
-}
-
-.appointment-panel p {
-    margin: 5px 0;
-    color: #858080;
-    font-size: 13px;
-}
-
-.appointment-panel p b {
-    color: #777;
-}
-
-.appointment-action {
-    margin-top: 2px;
-}
-
-.quick-actions-panel h2 {
-    margin-bottom: 12px;
-}
-
-.quick-action-button {
-    width: 100%;
-    min-height: 43px;
-    margin-top: 9px;
-    padding: 9px 12px;
-    border: 1px solid #f5a32e;
-    border-radius: 10px;
-    background: #fff;
-    color: #3e102a;
-    font-size: 14px;
-    font-weight: 650;
-    cursor: pointer;
-    transition: background .2s;
-}
-
-.quick-action-button:hover {
-    background: #fff4e6;
-}
-
-.quick-action-button.primary {
-    background: #ff9d28;
-    border-color: #ff9d28;
-}
-
-@media (min-width: 1500px) {
-    .dashboard-sidebar {
-        width: 19%;
-        max-width: 385px;
-    }
-}
-
-@media (max-width: 1100px) {
-    .dashboard-main {
-        padding: 28px 24px;
-    }
-
-    .customer-stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .customer-dashboard-content {
-        grid-template-columns: 1fr;
-    }
-
-    .customer-dashboard-right-column {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 760px) {
-    .dashboard-shell {
-        flex-direction: column;
-    }
-
-    .dashboard-sidebar {
-        width: 100%;
-        min-height: auto;
-        padding: 14px 16px;
-    }
-
-    .dashboard-brand {
-        height: auto;
-        padding: 5px 8px 16px;
-    }
-
-    .dashboard-brand img {
-        width: 175px;
-    }
-
-    .dashboard-nav {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 7px;
-        margin-top: 10px;
-    }
-
-    .dashboard-nav-link {
-        min-height: 42px;
-        padding: 9px 11px;
-        font-size: 13px;
-    }
-
-    .dashboard-nav-icon {
-        width: auto;
-        min-width: 18px;
-        font-size: 17px;
-    }
-
-    .dashboard-sidebar-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-top: 14px;
-        padding: 13px 5px 0;
-    }
-
-    .dashboard-sidebar-profile {
-        margin: 0;
-    }
-
-    .dashboard-avatar {
-        width: 38px;
-        height: 38px;
-    }
-
-    .dashboard-logout {
-        font-size: 14px;
-    }
-
-    .dashboard-main {
-        padding: 24px 16px;
-    }
-
-    .customer-dashboard-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .customer-dashboard-header h1 {
-        font-size: 26px;
-    }
-
-    .customer-header-actions {
-        align-self: flex-end;
-    }
-
-    .customer-stats-grid {
-        gap: 12px;
-    }
-
-    .customer-stat-card {
-        min-height: 115px;
-        padding: 15px;
-    }
-
-    .customer-stat-card > strong {
-        font-size: 24px;
-    }
-
-    .customer-dashboard-right-column {
-        display: flex;
-    }
-
-    .customer-panel {
-        padding: 17px 14px;
-    }
-}
-
-/* =========================================
-   REPAIRLOOP â€” FULL-PAGE DASHBOARD LAYOUT
-   The document keeps normal vertical scrolling.
-========================================= */
-.dashboard-shell {
-    width: 100%;
-    min-height: 100vh;
-    align-items: stretch;
-}
-
-.dashboard-sidebar {
-    align-self: stretch;
-    min-height: 100vh;
-    height: auto;
-}
-
-.dashboard-main {
-    min-width: 0;
-    max-width: 100%;
-}
-
-@media (max-width: 760px) {
-    .dashboard-sidebar {
-        align-self: stretch;
-        min-height: 0;
-        height: auto;
-    }
-}
-
-
-/* Customer dashboard additions */
 
 .customer-primary-action {
     display: inline-flex;
@@ -736,12 +304,378 @@
     margin: 0 0 12px;
 }
 
+/* =========================================
+   CUSTOMER STAT CARDS
+========================================= */
+
+.customer-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.customer-stat-card {
+    min-height: 132px;
+    padding: 20px 22px 15px;
+    border: 1px solid #eee8e1;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(62, 16, 42, .025);
+}
+
+.customer-stat-card > p {
+    margin: 13px 0 6px;
+    color: #858080;
+    font-size: 15px;
+}
+
+.customer-stat-card > strong {
+    color: #3e102a;
+    font-size: 29px;
+    line-height: 1;
+    font-weight: 750;
+}
+
+.role-dashboard-card {
+    text-decoration: none;
+    color: #3E102A;
+}
+
+.role-dashboard-card-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff0e6;
+    border-radius: 12px;
+    margin-bottom: 14px;
+}
+
+.role-dashboard-icon {
+    width: 25px;
+    height: 25px;
+    color: #4B102D;
+    flex-shrink: 0;
+}
+
+.role-dashboard-card span {
+    font-weight: 600;
+}
+
+.role-dashboard-quick-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: #4B102D;
+}
+
+.customer-stat-card.role-dashboard-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 20px 18px;
+    text-decoration: none;
+    color: #3E102A;
+    background: #ffffff;
+    border: 1px solid #F0E7E1;
+    border-radius: 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.customer-stat-card.role-dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(75, 16, 45, 0.07);
+}
+
+.customer-stat-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+.customer-stat-heading .role-dashboard-card-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    margin: 0;
+}
+
+.customer-stat-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #3E102A;
+}
+
+.customer-stat-value {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 34px;
+    line-height: 1.2;
+    font-weight: 750;
+    color: #4B102D;
+}
+
+.customer-stat-description {
+    display: block;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #858080;
+}
+
+/* =========================================
+   DASHBOARD CONTENT & PANELS
+========================================= */
+
+.customer-dashboard-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(300px, .95fr);
+    gap: 20px;
+    align-items: start;
+}
+
 .customer-dashboard-main-column {
     display: flex;
     flex-direction: column;
     gap: 20px;
     min-width: 0;
 }
+
+.customer-dashboard-right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.customer-panel {
+    padding: 20px 22px;
+    border: 1px solid #eee8e1;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(62, 16, 42, .025);
+}
+
+.customer-panel h2 {
+    margin: 0;
+    color: #3e102a;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.customer-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.customer-panel-heading > div {
+    min-width: 0;
+}
+
+.customer-panel-heading .customer-text-action {
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+.customer-text-action {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f09a25;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+/* =========================================
+   RECENT REPAIR TABLE
+========================================= */
+
+.customer-repairs-table-wrap {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.customer-repairs-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+    color: #493b42;
+}
+
+.customer-repairs-table thead {
+    background: #fff9f2;
+}
+
+.customer-repairs-table .repair-col-case {
+    width: 27%;
+}
+
+.customer-repairs-table .repair-col-device {
+    width: 29%;
+}
+
+.customer-repairs-table .repair-col-status {
+    width: 23%;
+}
+
+.customer-repairs-table .repair-col-date {
+    width: 21%;
+}
+
+.customer-repairs-table th {
+    padding: 15px 12px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    color: #817B78;
+    background: #FFF8F0;
+}
+
+.customer-repairs-table thead th {
+    background: #FFF8F0;
+    border: none;
+    overflow: hidden;
+}
+
+.customer-repairs-table thead th:first-child {
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+}
+
+.customer-repairs-table thead th:last-child {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+
+.customer-repairs-table td {
+    padding: 19px 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid #F0E7E1;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #514A4C;
+    white-space: nowrap;
+    overflow-wrap: anywhere;
+}
+
+.customer-repairs-table th:first-child,
+.customer-repairs-table td:first-child {
+    padding-left: 16px;
+}
+
+.customer-repairs-table th:last-child,
+.customer-repairs-table td:last-child {
+    padding-right: 12px;
+}
+
+.customer-repairs-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.customer-repairs-table td.repair-device-cell {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.5;
+    min-width: 0;
+}
+
+.repair-case-number {
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.repair-device-cell {
+    overflow-wrap: anywhere;
+}
+
+.repair-date-cell {
+    font-size: 12px !important;
+    color: #777174 !important;
+}
+
+/* =========================================
+   REPAIR STATUS PILLS
+========================================= */
+
+.repair-status {
+    display: inline-block;
+    min-width: 100px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.customer-repairs-table .repair-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    padding: 5px 5px;
+    border-radius: 30px;
+    font-size: 10px;
+    line-height: 1.35;
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    border: 1px solid transparent;
+}
+
+.repair-status-in-progress {
+    background: #fff5e5;
+    color: #a86608;
+}
+
+.repair-status-submitted {
+    color: #7252A0;
+    background: #F2ECFA;
+    border-color: #E3D8F3;
+}
+
+.repair-status-under-diagnosis,
+.repair-status-quality-check {
+    color: #94651A;
+    background: #FFF5D9;
+    border-color: #F3E6B9;
+}
+
+.repair-status-ready-for-return,
+.repair-status-completed,
+.repair-status-delivered {
+    color: #24764A;
+    background: #E8F6ED;
+    border-color: #CDEBD8;
+}
+
+.repair-status-pending {
+    color: #98611B;
+    background: #FFF3DF;
+    border-color: #F2E0BD;
+}
+
+.repair-status-cancelled,
+.repair-status-rejected {
+    color: #A33E43;
+    background: #FCEBEC;
+    border-color: #F4D4D6;
+}
+
+/* =========================================
+   INVOICES, APPOINTMENTS & QUICK LINKS
+========================================= */
 
 .customer-invoice-summary {
     display: grid;
@@ -820,340 +754,22 @@
     font-weight: 650;
 }
 
-.customer-quick-links {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    margin-top: 17px;
-}
-
-.customer-quick-links a {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 11px 12px;
-    border: 1px solid #f0e7e1;
-    border-radius: 10px;
-    color: #3e102a;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background .2s ease, border-color .2s ease;
-}
-
-.customer-quick-links a:hover {
-    border-color: #ffbd75;
-    background: #fff8f3;
-}
-
-.customer-quick-links a span {
-    display: inline-flex;
-    width: 28px;
-    height: 28px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    background: #fff0e2;
-    color: #8a4315;
-    font-weight: 750;
-}
-
-@media (max-width: 760px) {
-    .customer-dashboard-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .customer-primary-action {
-        width: 100%;
-    }
-
-    .customer-invoice-summary {
-        grid-template-columns: 1fr;
-    }
-}
-
-.role-dashboard-card {
-    text-decoration: none;
-    color: #3E102A;
-}
-
-.role-dashboard-card-icon {
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #fff0e6;
-    border-radius: 12px;
-    margin-bottom: 14px;
-}
-
-.role-dashboard-icon {
-    width: 25px;
-    height: 25px;
-    color: #4B102D;
-    flex-shrink: 0;
-}
-
-.role-dashboard-card-title {
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.role-dashboard-card span {
-    font-weight: 600;
-}
-
-.role-dashboard-card-action {
-    display: block;
-    margin-top: 12px;
-    color: #B65C16;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-/* Customer quick action SVG icons */
-
-.role-dashboard-quick-icon {
-    width: 20px;
-    height: 20px;
-    color: #4B102D;
-    flex-shrink: 0;
-}
-
-/* Keep SVG icons aligned in quick links */
-
-.customer-quick-links a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-
-/* =========================================
-   CUSTOMER STAT CARDS
-========================================= */
-
-.customer-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
-}
-
-.customer-stat-card.role-dashboard-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    min-width: 0;
-    padding: 20px 18px;
-    text-decoration: none;
-    color: #3E102A;
-    background: #ffffff;
-    border: 1px solid #F0E7E1;
-    border-radius: 20px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.customer-stat-card.role-dashboard-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(75, 16, 45, 0.07);
-}
-
-.customer-stat-heading {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    margin-bottom: 18px;
-}
-
-.customer-stat-heading .role-dashboard-card-icon {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    margin: 0;
-}
-
-.customer-stat-title {
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.4;
-    color: #3E102A;
-}
-
-.customer-stat-value {
-    display: block;
-    margin-bottom: 5px;
-    font-size: 34px;
-    line-height: 1.2;
-    font-weight: 750;
-    color: #4B102D;
-}
-
-.customer-stat-description {
-    display: block;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #858080;
-}
-
-/* =========================================
-   RECENT REPAIR TABLE
-========================================= */
-
-.customer-repairs-table-wrap {
-    width: 100%;
-    overflow-x: hidden;
-}
-
-.customer-repairs-table {
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed;
-    border-collapse: collapse;
-}
-
-.customer-repairs-table .repair-col-case {
-    width: 27%;
-}
-
-.customer-repairs-table .repair-col-device {
-    width: 29%;
-}
-
-.customer-repairs-table .repair-col-status {
-    width: 23%;
-}
-
-.customer-repairs-table .repair-col-date {
-    width: 21%;
-}
-
-.customer-repairs-table th {
-    padding: 15px 12px;
-    text-align: left;
-    font-size: 13px;
-    font-weight: 700;
-    color: #817B78;
-    background: #FFF8F0;
-}
-
-.customer-repairs-table td {
-    padding: 19px 12px;
-    vertical-align: middle;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #514A4C;
-    border-bottom: 1px solid #F0E7E1;
-    overflow-wrap: anywhere;
-}
-
-.customer-repairs-table th:first-child,
-.customer-repairs-table td:first-child {
-    padding-left: 16px;
-}
-
-.customer-repairs-table th:last-child,
-.customer-repairs-table td:last-child {
-    padding-right: 12px;
-}
-
-.repair-case-number {
-    font-size: 12px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-.repair-device-cell {
-    overflow-wrap: anywhere;
-}
-
-.repair-date-cell {
-    font-size: 12px !important;
-    color: #777174 !important;
-}
-
-/* =========================================
-   REPAIR STATUS PILLS
-========================================= */
-
-.customer-repairs-table .repair-status {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    max-width: 100%;
-    padding: 5px 5px;
-    border-radius: 30px;
-    font-size: 10px;
-    line-height: 1.35;
-    font-weight: 700;
-    text-align: center;
-    overflow-wrap: anywhere;
-    white-space: normal;
-    border: 1px solid transparent;
-}
-
-.repair-status-submitted {
-    color: #7252A0;
-    background: #F2ECFA;
-    border-color: #E3D8F3;
-}
-
-.repair-status-under-diagnosis,
-.repair-status-quality-check {
-    color: #94651A;
-    background: #FFF5D9;
-    border-color: #F3E6B9;
-}
-
-.repair-status-ready-for-return,
-.repair-status-completed,
-.repair-status-delivered {
-    color: #24764A;
-    background: #E8F6ED;
-    border-color: #CDEBD8;
-}
-
-.repair-status-pending {
-    color: #98611B;
-    background: #FFF3DF;
-    border-color: #F2E0BD;
-}
-
-.repair-status-cancelled,
-.repair-status-rejected {
-    color: #A33E43;
-    background: #FCEBEC;
-    border-color: #F4D4D6;
-}
-
-/* =========================================
-   PANEL HEADING ALIGNMENT
-========================================= */
-
-.customer-panel-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-.customer-panel-heading > div {
-    min-width: 0;
-}
-
-.customer-panel-heading .customer-text-action {
-    flex-shrink: 0;
-    margin-top: 3px;
-}
-
-/* =========================================
-   UPCOMING APPOINTMENTS - COMPACT
-========================================= */
-
 .appointment-panel {
     padding: 24px 26px;
+}
+
+.appointment-panel h2 {
+    margin-bottom: 17px;
+}
+
+.appointment-panel p {
+    margin: 5px 0;
+    color: #858080;
+    font-size: 13px;
+}
+
+.appointment-panel p b {
+    color: #777;
 }
 
 .appointment-panel-heading {
@@ -1193,12 +809,76 @@
     color: #A9682A;
 }
 
+.quick-actions-panel h2 {
+    margin-bottom: 12px;
+}
+
+.customer-quick-links {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 17px;
+}
+
+.customer-quick-links a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border: 1px solid #f0e7e1;
+    border-radius: 10px;
+    color: #3e102a;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.customer-quick-links a:hover {
+    border-color: #ffbd75;
+    background: #fff8f3;
+}
+
+.customer-quick-links a span {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #fff0e2;
+    color: #8a4315;
+    font-weight: 750;
+}
+
 /* =========================================
    RESPONSIVE DASHBOARD
 ========================================= */
 
+@media (min-width: 1500px) {
+    .dashboard-sidebar {
+        width: 19%;
+        max-width: 385px;
+    }
+}
+
 @media (max-width: 1200px) {
     .customer-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1100px) {
+    .dashboard-main {
+        padding: 28px 24px;
+    }
+
+    .customer-dashboard-content {
+        grid-template-columns: 1fr;
+    }
+
+    .customer-dashboard-right-column {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
@@ -1210,6 +890,112 @@
 
     .customer-dashboard-right-column {
         width: 100%;
+    }
+}
+
+@media (max-width: 760px) {
+    .dashboard-shell {
+        flex-direction: column;
+    }
+
+    .dashboard-sidebar {
+        width: 100%;
+        min-height: 0;
+        height: auto;
+        align-self: stretch;
+        padding: 14px 16px;
+    }
+
+    .dashboard-brand {
+        height: auto;
+        padding: 5px 8px 16px;
+    }
+
+    .dashboard-brand img {
+        width: 175px;
+    }
+
+    .dashboard-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 10px;
+    }
+
+    .dashboard-nav-link {
+        min-height: 42px;
+        padding: 9px 11px;
+        font-size: 13px;
+    }
+
+    .dashboard-nav-icon {
+        width: auto;
+        min-width: 18px;
+        font-size: 17px;
+    }
+
+    .dashboard-sidebar-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 14px;
+        padding: 13px 5px 0;
+    }
+
+    .dashboard-sidebar-profile {
+        margin: 0;
+    }
+
+    .dashboard-avatar {
+        width: 38px;
+        height: 38px;
+    }
+
+    .dashboard-logout {
+        font-size: 14px;
+    }
+
+    .dashboard-main {
+        padding: 24px 16px;
+    }
+
+    .customer-dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .customer-dashboard-header h1 {
+        font-size: 26px;
+    }
+
+    .customer-header-actions {
+        align-self: flex-end;
+    }
+
+    .customer-primary-action {
+        width: 100%;
+    }
+
+    .customer-invoice-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .customer-stat-card {
+        min-height: 115px;
+        padding: 15px;
+    }
+
+    .customer-stat-card > strong {
+        font-size: 24px;
+    }
+
+    .customer-dashboard-right-column {
+        display: flex;
+    }
+
+    .customer-panel {
+        padding: 17px 14px;
     }
 }
 
@@ -1247,57 +1033,5 @@
 
     .appointment-panel {
         padding: 20px;
-    }
-}
-
-.customer-repairs-table thead th {
-    background: #FFF8F0;
-    border: none;
-    overflow: hidden;
-}
-
-.customer-repairs-table thead th:first-child {
-    border-top-left-radius: 12px;
-    border-bottom-left-radius: 12px;
-}
-
-.customer-repairs-table thead th:last-child {
-    border-top-right-radius: 12px;
-    border-bottom-right-radius: 12px;
-}
-
-.customer-repairs-table td.repair-device-cell {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    word-break: normal;
-    line-height: 1.5;
-    min-width: 0;
-}
-
-.role-dashboard-workspaces {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    margin-top: 28px;
-}
-
-.role-dashboard-group {
-    min-width: 0;
-}
-
-.role-dashboard-group .customer-quick-links {
-    margin-top: 18px;
-}
-
-.role-dashboard-quick-icon {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-    color: #4B102D;
-}
-
-@media (max-width: 900px) {
-    .role-dashboard-workspaces {
-        grid-template-columns: 1fr;
     }
 }

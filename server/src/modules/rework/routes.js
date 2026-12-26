@@ -20,7 +20,7 @@ function createReworkRouter({ Model = Cases, UserModel = Users, PartModel = Part
   async function save(record, patch, actor) {
     const matching = record.__v === undefined ? { __v: { $exists: false } } : { __v: record.__v };
     const result = await Model.findOneAndUpdate({ _id: record._id, ...w.scope(actor), ...matching },
-      { $set: patch, $inc: { __v: 1 } }, { new: true, runValidators: true }).select(fields).lean();
+      { $set: patch, $inc: { __v: 1 } }, { returnDocument: "after", runValidators: true }).select(fields).lean();
     if (!result) w.fail('The case changed or was reassigned. Refresh before saving.', 409);
     return result;
   }

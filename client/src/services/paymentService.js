@@ -22,11 +22,16 @@ export const getPayments = async (invoiceId, page = 1, limit = 10) => {
 };
 
 export const getPaymentById = async (paymentId) => {
-    const response = await API.get(`/payments/${paymentId}`);
+    const response = await API.get(`/payments/${encodeURIComponent(paymentId)}`);
     return response.data;
 };
 
-export const recordManualPayment = async (invoiceId, amount, paymentMethod, paymentType) => {
+export const recordManualPayment = async (
+    invoiceId,
+    amount,
+    paymentMethod,
+    paymentType
+) => {
     const response = await API.post("/payments/manual", {
         invoiceId,
         amount: Number(amount),
@@ -39,7 +44,7 @@ export const recordManualPayment = async (invoiceId, amount, paymentMethod, paym
 
 export const approveHeldPayment = async (paymentId) => {
     const response = await API.patch(
-        `/payments/${paymentId}/approve-held`
+        `/payments/${encodeURIComponent(paymentId)}/approve-held`
     );
 
     return response.data;

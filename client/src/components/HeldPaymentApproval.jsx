@@ -1,43 +1,35 @@
 import { useState } from "react";
 import { getSession } from "../utils/authSession";
 import { approveHeldPayment } from "../services/paymentService";
-
 import "../styles/payment.css";
-import "../styles/f7-rebuild.css";
 
-const HeldPaymentApproval = ({ payment }) => {
+const HeldPaymentApproval = ({ payment, onApproved }) => {
     const role = getSession()?.user?.role;
 
+    const [confirming, setConfirming] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
 
     if (!["Manager", "Admin"].includes(role)) return null;
     if (payment?.status !== "On Hold") return null;
 
-    const handleApproval = async () => {
-        const confirmed = window.confirm(
-            "Approve this held payment and reconcile it with the invoice?"
-        );
+    const riskTitle = payment?.gatewayResponse?.risk_title;
 
-        if (!confirmed) return;
-
+    const handleConfirmApproval = async () => {
         try {
             setLoading(true);
             setError("");
-            setSuccess("");
 
-            const result = await approveHeldPayment(
-                payment._id || payment.id
-            );
-
-            setSuccess(
-                result.message || "Payment approved successfully."
+            const result = await approveHeldPayment(payment._id || payment.id);
+            setConfirming(false);
+            onApproved?.(
+                result.payment,
+                result.message || "Held payment approved and reconciled."
             );
         } catch (err) {
             setError(
                 err.response?.data?.message ||
-                "Unable to approve this payment."
+                    "Unable to approve this held payment."
             );
         } finally {
             setLoading(false);
@@ -45,49 +37,71 @@ const HeldPaymentApproval = ({ payment }) => {
     };
 
     return (
-        <section className="intake-assessment-card">
-            <div className="intake-section-heading">
+        <section className="f7-card f7-approval-card">
+            <div className="f7-section-heading">
                 <div>
-                    <span className="intake-eyebrow">MANAGER / ADMIN</span>
-                    <h2>Payment Requires Approval</h2>
+                    <span className="f7-eyebrow">Manager / Admin Review</span>
+                    <h3>Payment Requires Approval</h3>
                     <p>
-                        This transaction is currently on hold. Approving it
-                        will reconcile the payment with its invoice.
+                        This verified transaction is on hold. Approving it will
+                        reconcile the payment against its invoice.
                     </p>
                 </div>
-                <span className="intake-status on-hold">
-                    On Hold
-                </span>
+                <span className="f7-status on-hold">On Hold</span>
             </div>
 
+            {riskTitle && (
+                <p className="f7-approval-meta">
+                    <strong>Gateway review reason:</strong> {riskTitle}
+                </p>
+            )}
+
             {error && (
-                <div className="repair-alert" role="alert">
+                <div className="f7-alert" role="alert" style={{ marginBottom: 14 }}>
                     {error}
                 </div>
             )}
 
-            {success && (
-                <div className="intake-success">
-                    <p>{success}</p>
-                    <button
-                        type="button"
-                        className="repair-primary-btn"
-                        onClick={() => window.location.reload()}
-                    >
-                        Refresh Transaction
-                    </button>
+            {confirming ? (
+                <div className="f7-confirm-bar">
+                    <div>
+                        <strong>Confirm held payment approval</strong>
+                        <span>
+                            This immediately credits the invoice and marks the
+                            transaction as Success.
+                        </span>
+                    </div>
+                    <div className="f7-confirm-actions">
+                        <button
+                            type="button"
+                            className="f7-btn-secondary"
+                            disabled={loading}
+                            onClick={() => setConfirming(false)}
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            className="f7-btn-primary"
+                            disabled={loading}
+                            onClick={handleConfirmApproval}
+                        >
+                            {loading ? "Approving..." : "Confirm & Reconcile"}
+                        </button>
+                    </div>
                 </div>
-            )}
-
-            {!success && (
-                <div className="intake-form-actions">
+            ) : (
+                <div className="f7-form-actions">
                     <button
                         type="button"
-                        className="repair-primary-btn"
-                        onClick={handleApproval}
+                        className="f7-btn-primary"
                         disabled={loading}
+                        onClick={() => {
+                            setError("");
+                            setConfirming(true);
+                        }}
                     >
-                        {loading ? "Approving..." : "Approve Held Payment"}
+                        Approve Held Payment
                     </button>
                 </div>
             )}

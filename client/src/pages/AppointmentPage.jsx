@@ -454,7 +454,7 @@ const AppointmentPage = () => {
 
                 {/* APPOINTMENT SERVICES */}
                 {isManagement && (
-                    <section className="customer-panel appointment-panel">
+                    <section className="customer-panel appointments-panel">
                         <div className="customer-panel-heading">
                             <div>
                                 <h2>Appointment Services</h2>
@@ -554,7 +554,7 @@ const AppointmentPage = () => {
 
                 {/* APPOINTMENT SLOTS */}
                 {isStaff && (
-                    <section className="customer-panel appointment-panel">
+                    <section className="customer-panel appointments-panel">
                         <div className="customer-panel-heading">
                             <div>
                                 <h2>Appointment Slots</h2>
@@ -657,15 +657,15 @@ const AppointmentPage = () => {
                 )}
 
                 {/* APPOINTMENT RECORDS */}
-                <section className="customer-panel appointment-panel">
+                <section className="customer-panel appointments-panel">
                     <div className="customer-panel-heading appointment-records-heading">
                         <div>
                             <h2>
                                 {isCustomer
                                     ? "My Booking History"
                                     : isTechnician
-                                        ? "My Appointment"
-                                        : "Appointment"}
+                                        ? "My Appointments"
+                                        : "Appointments"}
                             </h2>
 
                             <p>
@@ -1315,7 +1315,7 @@ const AppointmentPage = () => {
 
                             <button
                                 type="submit"
-                                className="appointment-primary-btn appointment-danger-btn"
+                                className="appointment-danger-btn"
                                 disabled={submitting}
                             >
                                 {submitting ? "Cancelling..." : "Confirm Cancellation"}

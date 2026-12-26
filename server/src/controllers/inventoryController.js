@@ -354,7 +354,7 @@ const updatePart = async (req, res, next) => {
         const part = await Part.findByIdAndUpdate(
             req.params.id,
             { $set: updates },
-            { new: true, runValidators: true }
+            { returnDocument: "after", runValidators: true }
         );
 
         if (!part) {

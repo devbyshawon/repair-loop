@@ -106,7 +106,7 @@ function createInventoryService({ Model = Cases, UserModel = Users, PartModel = 
         patch.execution.partsUsed.at(-1).movementId = String(movement._id);
         const matching = record.__v === undefined ? { __v: { $exists: false } } : { __v: record.__v };
         result = await Model.findOneAndUpdate({ _id: record._id, ...w.scope(actor), ...matching },
-          { $set: patch, $inc: { __v: 1 } }, { new: true, runValidators: true, session }).select(fields).lean();
+          { $set: patch, $inc: { __v: 1 } }, { returnDocument: "after", runValidators: true, session }).select(fields).lean();
         if (!result) w.fail('The case changed. No stock was consumed; refresh before retrying.', 409);
       });
       return result;

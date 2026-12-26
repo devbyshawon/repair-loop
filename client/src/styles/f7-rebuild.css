@@ -1,120 +1,1231 @@
-/* 
- * RepairLoop F7 invoice and payment presentation refinements.
- * Uses the existing F1 shared design system from intake.css and repairs.css.
- * Palette and typography intentionally match F1: burgundy, orange, ivory, Inter.
- */
+/* =========================================
+   F7 INVOICING & PAYMENTS — CANONICAL THEME
+   Aligned with client/src/styles/repair-warranty.css
+========================================= */
 
-.farah-intake.admin-intake.f7-finance-page {
-    --f7-ink: #3E102A;
-    --f7-burgundy: #4B102D;
-    --f7-orange: #FF9D28;
-    --f7-ivory: #FFF8F3;
+:root {
+    --f7-page-bg: #FFF8F3;
+    --f7-surface: #FFFFFF;
+    --f7-surface-warm: #FFFCFA;
+    --f7-surface-tint: #FFD9C8;
     --f7-border: #F0E7E1;
-    --f7-muted: #806D70;
+    --f7-border-strong: #E8DCD5;
+    --f7-border-subtle: #F3ECE7;
+
+    --f7-ink: #3E102A;
+    --f7-text-body: #55434D;
+    --f7-muted: #81747A;
+    --f7-muted-soft: #777777;
+    --f7-burgundy: #3E102A;
+    --f7-eyebrow: #B46C36;
+
+    --f7-accent: #FF9D28;
+    --f7-accent-hover: #F18A13;
+    --f7-accent-ring: rgba(255, 157, 40, 0.12);
+
+    --f7-success-bg: #EAF7EE;
+    --f7-success-border: #B8DEC6;
+    --f7-success-ink: #287044;
+
+    --f7-warning-bg: #FFF4DF;
+    --f7-warning-border: #F4D5A6;
+    --f7-warning-ink: #93600D;
+
+    --f7-info-bg: #F4EBFA;
+    --f7-info-border: #D9C5EA;
+    --f7-info-ink: #68418B;
+
+    --f7-danger-bg: #FFF0F0;
+    --f7-danger-border: #E9C2C2;
+    --f7-danger-ink: #A52B35;
+
+    --f7-neutral-bg: #F2EEF0;
+    --f7-neutral-border: #D9D1D5;
+    --f7-neutral-ink: #65515A;
+
+    --f7-shadow-card: 0 3px 12px rgba(62, 16, 42, 0.035);
+    --f7-shadow-modal: 0 24px 60px rgba(62, 16, 42, 0.18);
+}
+
+/* =========================================
+   BASE RESET & PAGE SHELL
+========================================= */
+
+section.f7-page,
+.f7-rebuild,
+.f7-finance-page {
+    box-sizing: border-box;
     width: 100%;
+    max-width: 1500px;
+    min-height: 100%;
+    margin: 0 auto;
+    padding: 30px;
+    background: var(--f7-page-bg);
+    color: var(--f7-ink);
+    font-family: "Inter", sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+section.f7-page *,
+.f7-modal-backdrop,
+.f7-modal-backdrop * {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.f7-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.f7-header > div:first-child {
     min-width: 0;
 }
 
-/* F7 uses three financial summary metrics rather than F1's four intake metrics. */
-.farah-intake.admin-intake.f7-finance-page .intake-stats {
+.f7-header h1 {
+    margin: 4px 0 0;
+    color: var(--f7-ink);
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.25;
+}
+
+.f7-header p {
+    margin: 8px 0 0;
+    color: var(--f7-muted-soft);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.f7-page .f7-eyebrow,
+.f7-modal-backdrop .f7-eyebrow {
+    display: inline-block;
+    color: var(--f7-eyebrow);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.f7-page .f7-header-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.f7-btn-primary,
+.f7-btn-secondary,
+.f7-btn-ghost,
+.f7-table-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+}
+
+.f7-btn-primary {
+    min-height: 40px;
+    padding: 10px 19px;
+    border: none;
+    border-radius: 9px;
+    background: var(--f7-accent);
+    color: var(--f7-ink);
+    font-weight: 750;
+}
+
+.f7-btn-primary:hover:not(:disabled) {
+    background: var(--f7-accent-hover);
+    transform: translateY(-1px);
+}
+
+.f7-btn-secondary {
+    min-height: 40px;
+    padding: 10px 17px;
+    border: 1px solid var(--f7-border);
+    border-radius: 8px;
+    background: var(--f7-page-bg);
+    color: var(--f7-ink);
+    font-weight: 650;
+}
+
+.f7-btn-secondary:hover:not(:disabled) {
+    background: var(--f7-border);
+}
+
+.f7-btn-ghost {
+    min-height: 40px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--f7-text-body);
+    font-weight: 650;
+}
+
+.f7-btn-ghost:hover:not(:disabled) {
+    background: var(--f7-page-bg);
+    border-color: var(--f7-border);
+    color: var(--f7-ink);
+}
+
+.f7-table-btn {
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid var(--f7-border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--f7-ink);
+    font-size: 12.5px;
+    font-weight: 650;
+}
+
+.f7-table-btn:hover:not(:disabled) {
+    border-color: #FFBD75;
+    background: var(--f7-page-bg);
+}
+
+.f7-btn-primary:disabled,
+.f7-btn-secondary:disabled,
+.f7-btn-ghost:disabled,
+.f7-table-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =========================================
+   STATS ROW
+========================================= */
+
+.f7-stats {
+    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
 }
 
-.farah-intake.admin-intake.f7-finance-page .intake-stat-card {
-    min-width: 0;
-}
-
-.farah-intake.admin-intake.f7-finance-page .intake-stat-card strong {
-    overflow-wrap: anywhere;
-}
-
-/* Invoice and payment detail values use the same restrained information-card style. */
-.farah-intake.admin-intake.f7-finance-page .intake-form-grid > div {
+.f7-stat-card {
     display: flex;
     flex-direction: column;
     gap: 6px;
     min-width: 0;
-    padding: 13px 14px;
+    padding: 20px 22px;
     border: 1px solid var(--f7-border);
-    border-radius: 10px;
-    background: #FFFCFA;
+    border-radius: 13px;
+    background: var(--f7-surface);
+    box-shadow: var(--f7-shadow-card);
 }
 
-.farah-intake.admin-intake.f7-finance-page .intake-form-grid > div > span {
+.f7-stat-card span {
     color: var(--f7-muted);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .45px;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
 }
 
-.farah-intake.admin-intake.f7-finance-page .intake-form-grid > div > strong {
+.f7-stat-card strong {
     color: var(--f7-ink);
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 24px;
+    font-weight: 750;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
 }
 
-/* Financial status colours complement the shared F1 status-pill geometry. */
-.farah-intake.admin-intake.f7-finance-page .intake-status.pending,
-.farah-intake.admin-intake.f7-finance-page .intake-status.initiated,
-.farah-intake.admin-intake.f7-finance-page .intake-status.partially-paid {
-    color: #87520A;
-    background: #FFF0CF;
+.f7-stat-card small {
+    color: var(--f7-muted);
+    font-size: 12px;
 }
 
-.farah-intake.admin-intake.f7-finance-page .intake-status.paid,
-.farah-intake.admin-intake.f7-finance-page .intake-status.success {
-    color: #176B43;
-    background: #DDF5E8;
+.f7-stat-card--success {
+    border-color: var(--f7-success-border);
+    background: #FAFEFB;
 }
 
-.farah-intake.admin-intake.f7-finance-page .intake-status.on-hold {
-    color: #7043A2;
-    background: #EFE5FA;
+.f7-stat-card--success strong {
+    color: var(--f7-success-ink);
 }
 
-.farah-intake.admin-intake.f7-finance-page .intake-status.failed,
-.farah-intake.admin-intake.f7-finance-page .intake-status.cancelled,
-.farah-intake.admin-intake.f7-finance-page .intake-status.void {
-    color: #A32635;
-    background: #FCE2E4;
+.f7-stat-card--accent {
+    border-color: var(--f7-warning-border);
+    background: #FFFCF7;
 }
 
-.farah-intake.admin-intake.f7-finance-page .intake-alert {
-    margin: 0 0 14px;
-    padding: 12px 14px;
-    border: 1px solid #F0C9C9;
-    border-left: 4px solid #C53B4A;
-    border-radius: 9px;
-    background: #FFF1F1;
-    color: #922B36;
+.f7-stat-card--accent strong {
+    color: var(--f7-warning-ink);
+}
+
+/* =========================================
+   CARDS & SECTION HEADINGS
+========================================= */
+
+.f7-card {
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid var(--f7-border);
+    border-radius: 13px;
+    background: var(--f7-surface);
+    box-shadow: var(--f7-shadow-card);
+}
+
+.f7-page .f7-section-heading,
+.f7-modal-backdrop .f7-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.f7-page .f7-section-heading h2,
+.f7-modal-backdrop .f7-section-heading h2 {
+    margin: 0;
+    color: var(--f7-ink);
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.f7-page .f7-section-heading h3,
+.f7-modal-backdrop .f7-section-heading h3 {
+    margin: 2px 0 0;
+    color: var(--f7-ink);
+    font-size: 15.5px;
+    font-weight: 750;
+}
+
+.f7-page .f7-section-heading p,
+.f7-modal-backdrop .f7-section-heading p {
+    margin: 5px 0 0;
+    color: var(--f7-muted);
     font-size: 13px;
     line-height: 1.55;
 }
 
-/* Keep F7 table labels accurate on narrow screens; F1's generic repair labels
-   are intentionally overridden because invoice/payment columns are different. */
-@media (max-width: 760px) {
-    .farah-intake.admin-intake.f7-finance-page .f7-data-table tbody td::before {
-        content: attr(data-label);
-    }
+.f7-count-pill {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: var(--f7-surface-tint);
+    color: var(--f7-ink);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
 
-    .farah-intake.admin-intake.f7-finance-page .f7-data-table tbody td {
-        min-height: 58px;
-    }
+/* =========================================
+   TOOLBAR & FILTER CHIPS
+========================================= */
 
-    .farah-intake.admin-intake.f7-finance-page .intake-stats {
+.f7-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.f7-search-input {
+    flex: 1 1 280px;
+    max-width: 420px;
+    min-height: 40px;
+    padding: 10px 13px;
+    border: 1px solid var(--f7-border-strong);
+    border-radius: 8px;
+    outline: none;
+    background: var(--f7-surface-warm);
+    color: var(--f7-ink);
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.f7-search-input::placeholder {
+    color: var(--f7-muted);
+}
+
+.f7-search-input:focus {
+    border-color: var(--f7-accent);
+    box-shadow: 0 0 0 3px var(--f7-accent-ring);
+}
+
+.f7-filter-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.f7-chip {
+    min-height: 35px;
+    padding: 7px 14px;
+    border: 1px solid var(--f7-border);
+    border-radius: 20px;
+    background: var(--f7-page-bg);
+    color: var(--f7-text-body);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.f7-chip:hover {
+    background: var(--f7-border);
+    color: var(--f7-ink);
+}
+
+.f7-chip.active {
+    border-color: var(--f7-accent);
+    background: var(--f7-accent);
+    color: var(--f7-ink);
+    font-weight: 750;
+}
+
+/* =========================================
+   TABLES
+========================================= */
+
+.f7-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.f7-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.f7-table thead {
+    background: var(--f7-page-bg);
+}
+
+.f7-table th {
+    padding: 14px 13px;
+    border-bottom: 1px solid var(--f7-border);
+    color: var(--f7-muted);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.f7-table td {
+    padding: 15px 13px;
+    border-bottom: 1px solid var(--f7-border-subtle);
+    color: var(--f7-ink);
+    font-size: 12.5px;
+    line-height: 1.5;
+    vertical-align: middle;
+}
+
+.f7-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.f7-table tbody tr:hover {
+    background: var(--f7-surface-warm);
+}
+
+.f7-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.f7-align-right {
+    text-align: right;
+}
+
+.f7-cell-primary {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.f7-cell-primary strong {
+    color: var(--f7-ink);
+    font-weight: 700;
+}
+
+.f7-cell-primary small {
+    color: var(--f7-muted);
+    font-size: 11.5px;
+}
+
+.f7-page .f7-money,
+.f7-modal-backdrop .f7-money {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.f7-page .f7-status,
+.f7-modal-backdrop .f7-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    padding: 6px 10px;
+    border: 1px solid var(--f7-neutral-border);
+    border-radius: 20px;
+    background: var(--f7-border);
+    color: #5F4A53;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.f7-page .f7-status.paid,
+.f7-modal-backdrop .f7-status.paid,
+.f7-page .f7-status.success,
+.f7-modal-backdrop .f7-status.success {
+    border-color: var(--f7-success-border);
+    background: var(--f7-success-bg);
+    color: var(--f7-success-ink);
+}
+
+.f7-page .f7-status.partially-paid,
+.f7-modal-backdrop .f7-status.partially-paid,
+.f7-page .f7-status.pending,
+.f7-modal-backdrop .f7-status.pending,
+.f7-page .f7-status.initiated,
+.f7-modal-backdrop .f7-status.initiated {
+    border-color: var(--f7-warning-border);
+    background: var(--f7-warning-bg);
+    color: var(--f7-warning-ink);
+}
+
+.f7-page .f7-status.issued,
+.f7-modal-backdrop .f7-status.issued,
+.f7-page .f7-status.on-hold,
+.f7-modal-backdrop .f7-status.on-hold {
+    border-color: var(--f7-info-border);
+    background: var(--f7-info-bg);
+    color: var(--f7-info-ink);
+}
+
+.f7-page .f7-status.failed,
+.f7-modal-backdrop .f7-status.failed,
+.f7-page .f7-status.cancelled,
+.f7-modal-backdrop .f7-status.cancelled {
+    border-color: var(--f7-danger-border);
+    background: var(--f7-danger-bg);
+    color: var(--f7-danger-ink);
+}
+
+.f7-page .f7-status.void,
+.f7-modal-backdrop .f7-status.void,
+.f7-page .f7-status.unknown,
+.f7-modal-backdrop .f7-status.unknown {
+    border-color: var(--f7-neutral-border);
+    background: var(--f7-neutral-bg);
+    color: var(--f7-neutral-ink);
+}
+
+/* =========================================
+   PAGINATION
+========================================= */
+
+.f7-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--f7-border);
+}
+
+.f7-pagination-info {
+    color: var(--f7-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.f7-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.f7-pagination-controls .f7-btn-secondary {
+    min-height: 37px;
+    padding: 8px 15px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.f7-pagination-controls .f7-btn-secondary:hover:not(:disabled) {
+    background: var(--f7-surface-tint);
+}
+
+/* =========================================
+   BANNERS, ALERTS & EMPTY / LOADING STATES
+========================================= */
+
+.f7-banner-success,
+.f7-banner-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.f7-banner-success {
+    border: 1px solid var(--f7-success-border);
+    background: var(--f7-success-bg);
+    color: var(--f7-success-ink);
+    font-weight: 600;
+}
+
+.f7-banner-info {
+    border: 1px solid var(--f7-info-border);
+    background: var(--f7-info-bg);
+    color: var(--f7-info-ink);
+}
+
+.f7-banner-close {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.f7-banner-close:hover {
+    background: rgba(62, 16, 42, 0.08);
+}
+
+.f7-alert {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 18px;
+    border: 1px solid var(--f7-danger-border);
+    border-radius: 10px;
+    background: var(--f7-danger-bg);
+    color: var(--f7-danger-ink);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.f7-alert h3 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 750;
+}
+
+.f7-alert p {
+    margin: 0;
+}
+
+.f7-alert-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.f7-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    padding: 40px 20px;
+    color: var(--f7-muted);
+}
+
+.f7-state h3 {
+    margin: 0;
+    color: var(--f7-ink);
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.f7-state p {
+    margin: 0;
+    max-width: 420px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.f7-state-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--f7-page-bg);
+    border: 1px solid var(--f7-border);
+    color: var(--f7-ink);
+    font-size: 22px;
+    font-weight: 750;
+}
+
+.f7-spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--f7-border);
+    border-top-color: var(--f7-accent);
+    border-radius: 50%;
+    animation: f7-spin 0.75s linear infinite;
+}
+
+@keyframes f7-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   FORMS & FIELDS
+========================================= */
+
+.f7-form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.f7-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.f7-form-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.f7-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.f7-field label {
+    color: var(--f7-ink);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.f7-field input,
+.f7-field select,
+.f7-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid var(--f7-border-strong);
+    border-radius: 8px;
+    outline: none;
+    background: var(--f7-surface-warm);
+    color: var(--f7-ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.f7-field input,
+.f7-field select {
+    min-height: 40px;
+}
+
+.f7-field textarea {
+    min-height: 92px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+.f7-field input:focus,
+.f7-field select:focus,
+.f7-field textarea:focus {
+    border-color: var(--f7-accent);
+    box-shadow: 0 0 0 3px var(--f7-accent-ring);
+}
+
+.f7-field input:disabled,
+.f7-field select:disabled,
+.f7-field textarea:disabled {
+    background: #F5EFEB;
+    cursor: not-allowed;
+}
+
+.f7-field small {
+    color: var(--f7-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.f7-page .f7-form-actions,
+.f7-modal-backdrop .f7-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* =========================================
+   INFO GRIDS & CONFIRMATION BAR
+========================================= */
+
+.f7-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.f7-info-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.f7-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 13px 15px;
+    border: 1px solid var(--f7-border);
+    border-radius: 10px;
+    background: var(--f7-surface-warm);
+}
+
+.f7-info-item span {
+    color: var(--f7-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+}
+
+.f7-info-item strong {
+    color: var(--f7-ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.f7-confirm-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--f7-info-border);
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+.f7-confirm-bar > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.f7-confirm-bar strong {
+    color: var(--f7-ink);
+    font-size: 13.5px;
+}
+
+.f7-confirm-bar span {
+    color: var(--f7-muted);
+    font-size: 12.5px;
+}
+
+.f7-confirm-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* =========================================
+   MODALS (PRIMARY & NESTED)
+========================================= */
+
+.f7-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(62, 16, 42, 0.42);
+    backdrop-filter: blur(2px);
+}
+
+.f7-modal-backdrop--nested {
+    z-index: 1200;
+    background: rgba(62, 16, 42, 0.52);
+}
+
+.f7-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 580px;
+    max-height: 90vh;
+    border: 1px solid var(--f7-border);
+    border-radius: 15px;
+    background: var(--f7-surface);
+    color: var(--f7-ink);
+    font-family: "Inter", sans-serif;
+    box-shadow: var(--f7-shadow-modal);
+    overflow: hidden;
+}
+
+.f7-modal--wide {
+    max-width: 960px;
+}
+
+.f7-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 22px 24px 18px;
+    border-bottom: 1px solid var(--f7-border);
+    background: var(--f7-surface);
+    flex-shrink: 0;
+}
+
+.f7-modal-header > div:first-child {
+    min-width: 0;
+}
+
+.f7-modal-header h2 {
+    margin: 4px 0 0;
+    color: var(--f7-ink);
+    font-size: 21px;
+    font-weight: 750;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.f7-modal-header p {
+    margin: 6px 0 0;
+    color: var(--f7-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.f7-modal-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.f7-modal-close {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--f7-border);
+    border-radius: 8px;
+    background: var(--f7-page-bg);
+    color: var(--f7-ink);
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+}
+
+.f7-modal-close:hover:not(:disabled) {
+    background: var(--f7-surface-tint);
+}
+
+.f7-modal-close:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.f7-modal-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.f7-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px 24px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    background: var(--f7-page-bg);
+}
+
+.f7-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--f7-border);
+    background: var(--f7-surface);
+    flex-shrink: 0;
+}
+
+.f7-modal-footer--split {
+    justify-content: space-between;
+}
+
+/* =========================================
+   INVOICE-SPECIFIC ACCENTS
+========================================= */
+
+.f7-invoice-total-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 14px;
+    padding: 13px 16px;
+    border: 1px solid var(--f7-border);
+    border-radius: 10px;
+    background: var(--f7-page-bg);
+    color: var(--f7-text-body);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.f7-invoice-total-row strong {
+    color: var(--f7-ink);
+    font-size: 16px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.f7-invoice-total-row--grand {
+    background: var(--f7-surface-warm);
+    border-color: var(--f7-border-strong);
+}
+
+.f7-invoice-total-row--grand strong {
+    color: var(--f7-burgundy);
+    font-size: 18px;
+}
+
+.f7-adjustment-type {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.f7-adjustment-type--discount {
+    background: var(--f7-success-bg);
+    color: var(--f7-success-ink);
+    border: 1px solid var(--f7-success-border);
+}
+
+.f7-adjustment-type--charge {
+    background: var(--f7-warning-bg);
+    color: var(--f7-warning-ink);
+    border: 1px solid var(--f7-warning-border);
+}
+
+.f7-amount-discount {
+    color: var(--f7-success-ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.f7-amount-charge {
+    color: var(--f7-warning-ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.f7-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--f7-border-strong);
+    border-radius: 11px;
+    background: var(--f7-surface);
+}
+
+.f7-preview-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.f7-preview-grid span {
+    color: var(--f7-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+}
+
+.f7-preview-grid strong {
+    color: var(--f7-ink);
+    font-size: 16px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.f7-preview-grid .f7-preview-invalid {
+    color: var(--f7-danger-ink);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 960px) {
+    .f7-info-grid,
+    .f7-form-grid--3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 480px) {
-    .farah-intake.admin-intake.f7-finance-page .intake-stats {
+@media (max-width: 768px) {
+    section.f7-page,
+    .f7-rebuild,
+    .f7-finance-page {
+        padding: 20px 16px;
+        gap: 18px;
+    }
+
+    .f7-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .f7-page .f7-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .f7-card {
+        padding: 18px;
+    }
+
+    .f7-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .f7-search-input {
+        max-width: none;
+    }
+
+    .f7-form-grid,
+    .f7-form-grid--3,
+    .f7-info-grid,
+    .f7-info-grid--2,
+    .f7-preview-grid {
         grid-template-columns: 1fr;
     }
 
-    .farah-intake.admin-intake.f7-finance-page .intake-page-header h1 {
-        font-size: 23px;
+    .f7-modal-backdrop {
+        padding: 12px;
+    }
+
+    .f7-modal {
+        max-height: 94vh;
+    }
+
+    .f7-modal-header,
+    .f7-modal-body,
+    .f7-modal-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .f7-confirm-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .f7-pagination {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 640px) {
+    .f7-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .f7-modal-header {
+        flex-direction: column;
+    }
+
+    .f7-modal-header-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .f7-modal-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .f7-modal-footer button {
+        width: 100%;
     }
 }

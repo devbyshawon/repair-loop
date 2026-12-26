@@ -19,8 +19,8 @@ export default function TransportRequestForm({
     onAuthError,
 }) {
     const [selection, setSelection] = useState("");
-    const [name, setName] = useState(user.fullName || "");
-    const [phone, setPhone] = useState(user.phone || "");
+    const [name, setName] = useState(user?.fullName || "");
+    const [phone, setPhone] = useState(user?.phone || "");
     const [point, setPoint] = useState({
         latitude: "",
         longitude: "",
@@ -225,7 +225,9 @@ export default function TransportRequestForm({
                                     type="tel"
                                     value={phone}
                                     required
-                                    pattern="\\+?[0-9]{7,15}"
+                                    pattern="[+]?[0-9]{7,15}"
+                                    placeholder="+8801712345678"
+                                    title="Enter 7 to 15 digits with an optional leading +"
                                     maxLength={16}
                                     disabled={busy}
                                     onChange={(event) =>

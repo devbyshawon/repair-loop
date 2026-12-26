@@ -496,7 +496,7 @@ const reserveSlot = async (slotId, session) => {
             $inc: { bookedCount: 1 },
         },
         {
-            new: true,
+            returnDocument: "after",
             session,
         }
     );
@@ -878,7 +878,7 @@ const recordAttendance = async (appointmentId, body, actor) => {
                 "attendance.note": note,
             },
         },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
     );
 
     if (!updated) {

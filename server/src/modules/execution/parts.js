@@ -111,7 +111,7 @@ function createPartsService({ Model = Cases, Users = User, Parts = Part, Movemen
         execution.partsUsed.at(-1).movementId = String(movement._id);
         const matchingVersion = record.__v === undefined ? { __v: { $exists: false } } : { __v: record.__v };
         result = await Model.findOneAndUpdate({ _id: record._id, ...scope(actor), ...matchingVersion },
-          { $set: { execution, status: 'In repair' }, $inc: { __v: 1 } }, { new: true, runValidators: true, session }).select(selectCase).lean();
+          { $set: { execution, status: 'In repair' }, $inc: { __v: 1 } }, { returnDocument: "after", runValidators: true, session }).select(selectCase).lean();
         if (!result) fail('The case changed or was reassigned. No stock was consumed; refresh before retrying.', 409);
       });
       return result;

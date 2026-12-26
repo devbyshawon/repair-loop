@@ -76,14 +76,43 @@ const handleError = (error, res, next) => {
 
 const getSelectedOffers = async (req, res, next) => {
     try {
-        const offers = await listSelectedPurchaseOffers();
+        const offers = await listSelectedPurchaseOffers({
+            includeUnlinked: true,
+        });
+
+        const orderableCount = offers.filter((offer) => offer.isOrderable).length;
+        const unlinkedCount = offers.filter((offer) => !offer.isPartLinked).length;
+        const f3Count = offers.filter((offer) => offer.source === "F3").length;
+        const demoCount = offers.filter((offer) => offer.source === "DEMO").length;
+
+        let message = "No selected supplier offers are available.";
+        if (offers.length > 0 && unlinkedCount === offers.length) {
+            message =
+                "Selected supplier offers were found, but none are linked to an inventory part yet.";
+        } else if (offers.length > 0 && unlinkedCount > 0) {
+            message =
+                `Loaded ${orderableCount} orderable offer(s) and ${unlinkedCount} unlinked F3 offer(s).`;
+        } else if (offers.length > 0 && orderableCount === 0) {
+            message =
+                "All selected supplier offers have already been fully allocated to active purchase orders.";
+        } else if (demoCount > 0 && f3Count === 0) {
+            message =
+                "Showing development demo offers because no selected F3 offers were found.";
+        } else if (offers.length > 0) {
+            message = `Loaded ${orderableCount} orderable supplier offer(s).`;
+        }
 
         return res.json({
             success: true,
             offers,
-            message: offers.length
-                ? "F6 demonstration offers. F3 integration is pending."
-                : "No selected offers are available. F3 integration is pending or demonstration offers are disabled.",
+            summary: {
+                totalCount: offers.length,
+                orderableCount,
+                unlinkedCount,
+                f3Count,
+                demoCount,
+            },
+            message,
         });
     } catch (error) {
         return handleError(error, res, next);

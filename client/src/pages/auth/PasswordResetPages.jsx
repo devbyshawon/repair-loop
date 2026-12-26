@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, } from "react-router-dom";
 import AuthBranding from "../../components/auth/AuthBranding";
 import { forgotPassword, resendPasswordResetLink, validateResetToken, 
     resetPassword, } from "../../services/authService";
-import "../../styles/auth.css";
 import "../../styles/auth-password-reset.css";
 import UnLockIcon from "../../assets/icons/forgetPass.svg";
 import EmailIcon from "../../assets/icons/EmailIcon.svg";
@@ -27,6 +26,7 @@ const ResetFeedback = ({ message, type }) => {
 };
 
 export const ForgotPasswordPage = () => {
+    const navigate = useNavigate();
     const [email, setEmail] = useState("");
     const [error, setError] = useState("");
     const [feedback, setFeedback] = useState("");
@@ -165,7 +165,7 @@ export const ForgotPasswordPage = () => {
 
 export const ResetEmailSentPage = () => {
     const location = useLocation();
-    const [email, setEmail] = useState(location.state?.email || "");
+    const [email] = useState(location.state?.email || "");
     const [feedback, setFeedback] = useState(
         location.state?.emailSent === false
             ? "We couldn't send the email right now. Please try again."

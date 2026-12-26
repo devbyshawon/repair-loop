@@ -4,6 +4,7 @@ const {
     createSupplierRequirement,
     getSupplierRequirements,
     getSupplierRequirement,
+    linkSupplierRequirementPart,
 } = require("../controllers/supplierRequirementController");
 
 const {
@@ -44,6 +45,7 @@ router.get("/", canView, getSupplierRequirements);
 router.post("/", canCreate, createSupplierRequirement);
 
 router.get("/:id", canView, getSupplierRequirement);
+router.patch("/:id/part", canCreate, linkSupplierRequirementPart);
 router.post("/:id/offers", canCreate, createSupplierOffer);
 router.get("/:id/offers", canView, getSupplierOffers);
 router.get("/:id/comparison", canView, compareSupplierOffers);

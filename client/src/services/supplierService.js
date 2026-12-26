@@ -10,6 +10,12 @@ export const supplierAPI = {
     getRequirement: (id) =>
         API.get(`/suppliers/${id}`),
 
+    linkPart: (id, payload) =>
+        API.patch(`/suppliers/${id}/part`, payload),
+
+    getInventoryParts: (params) =>
+        API.get("/inventory", { params }),
+
     createOffer: (id, payload) =>
         API.post(`/suppliers/${id}/offers`, payload),
 

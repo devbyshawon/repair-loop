@@ -57,7 +57,9 @@ const asyncHandler = (handler) => async (req, res, next) => {
 };
 
 const getSelectedOffers = asyncHandler(async (req, res) => {
-    const offers = await listSelectedPurchaseOffers();
+    const offers = await listSelectedPurchaseOffers({
+        includeUnlinked: true,
+    });
 
     res.json({
         success: true,

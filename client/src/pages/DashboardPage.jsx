@@ -92,6 +92,7 @@ function DashboardIcon({ name, className = "" }) {
 }
 
 function CustomerDashboard({ session }) {
+    const [now] = useState(() => Date.now());
     const [cases, setCases] = useState([]);
     const [appointments, setAppointments] = useState([]);
     const [invoices, setInvoices] = useState([]);
@@ -190,7 +191,7 @@ function CustomerDashboard({ session }) {
             return (
                 status === "BOOKED" &&
                 date &&
-                new Date(date).getTime() >= Date.now()
+                new Date(date).getTime() >= now
             );
         })
         .sort(
@@ -794,29 +795,6 @@ const roleDashboardConfig = {
     },
 };
 
-const getRoleActionIcon = (path) => {
-    const icons = {
-        "/repairs/intake": "assignedRepair",
-        "/repairs/execution": "technicianWorkspace",
-        "/repairs/rework": "repairInspection",
-        "/repair-warranty": "warrantyManagement",
-        "/inventory": "stockMonitoring",
-        "/suppliers": "supplierReview",
-        "/purchase-orders": "purchaseManagement",
-        "/supplier-claims": "supplierReview",
-        "/replenishment-plans": "partsAvailability",
-        "/loan-administration": "loanManagement",
-        "/invoices": "invoiceManagement",
-        "/payments": "paymentManagement",
-        "/appointments": "appointmentManagement",
-        "/complaints": "complaintResolution",
-        "/device-transport": "deliveryQueue",
-        "/reports/operations": "operationsReports",
-    };
-
-    return icons[path] || "managerOverview";
-};
-
 const getTransportTaskName = (task, index) =>
     task?.sourceLabel ||
     task?.deviceLabel ||
@@ -858,6 +836,7 @@ function LiveStatCard({ title, value, description, icon, path }) {
 }
 
 function LiveWorkspaceOverview({ role, session }) {
+    const [now] = useState(() => Date.now());
     const [data, setData] = useState({
         loading: true,
         errors: [],
@@ -1157,7 +1136,6 @@ function LiveWorkspaceOverview({ role, session }) {
         return null;
     }
 
-    const now = Date.now();
 
     const activeCases = data.cases.filter((item) => {
         const status = String(item.status || "").toLowerCase();

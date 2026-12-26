@@ -4,8 +4,7 @@ import { caseRequest as api } from "../../services/intakeService";
 import { getInvoices } from "../../services/invoicingService";
 import { createComplaint } from "../../services/complaintService";
 import { getSession } from "../../utils/authSession";
-import "../../styles/invoicing.css";
-import "../../styles/f7-rebuild.css";
+import "../../styles/repair-warranty.css";
 import "../../styles/complaints.css";
 
 const CATEGORIES = [
@@ -142,8 +141,6 @@ export default function ComplaintCreatePage({
         let active = true;
 
         if (!isInvoiceCharge) {
-            setInvoice("");
-            setInvoices([]);
             return undefined;
         }
 
@@ -307,7 +304,7 @@ export default function ComplaintCreatePage({
                             Close
                         </button>
                     ) : (
-                        <Link to="/complaints" className="repair-table-action">
+                        <Link to="/complaints" className="warranty-secondary-button">
                             Return to Complaints
                         </Link>
                     )}
@@ -364,7 +361,17 @@ export default function ComplaintCreatePage({
                     <select
                         id="f14-category"
                         value={category}
-                        onChange={(event) => setCategory(event.target.value)}
+                        onChange={(event) => {
+                            const next = event.target.value;
+                            setCategory(next);
+                            if (next !== "Invoice Charge") {
+                                setInvoice("");
+                                setInvoices([]);
+                            } else {
+                                setLoadingInvoices(true);
+                                setError("");
+                            }
+                        }}
                         required
                         disabled={submitting}
                     >
@@ -590,7 +597,7 @@ export default function ComplaintCreatePage({
     }
 
     return (
-        <div className="farah-intake admin-intake repair-page f7-finance-page f14-page">
+        <div className="farah-intake admin-intake repair-page f14-page">
             <header className="intake-page-header">
                 <div>
                     <p className="intake-eyebrow">CUSTOMER SUPPORT</p>
@@ -618,6 +625,26 @@ export default function ComplaintCreatePage({
                 </div>
 
                 {formContent}
+
+                <div className="f14-standalone-actions">
+                    <Link to="/complaints" className="warranty-secondary-button">
+                        Cancel
+                    </Link>
+                    <button
+                        type="submit"
+                        form="f14-complaint-form"
+                        className="warranty-primary-action"
+                        disabled={
+                            submitting ||
+                            loadingCases ||
+                            cases.length === 0 ||
+                            (isInvoiceCharge &&
+                                (loadingInvoices || invoices.length === 0))
+                        }
+                    >
+                        {submitting ? "Submitting..." : "Submit Complaint"}
+                    </button>
+                </div>
             </section>
         </div>
     );

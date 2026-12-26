@@ -329,7 +329,7 @@ const respondToGatewayCallback = (req, res,
         });
     }
 
-    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+    const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/$/, "");
     const resultUrl = new URL("/payment/result", clientUrl);
 
     if (paymentId) {
@@ -498,7 +498,7 @@ const handleUnsuccessfulGatewayCallback = async (req, res) => {
                     ),
                 },
             },
-            { new: true }
+            { returnDocument: "after" }
         );
 
         if (!updatedPayment) {

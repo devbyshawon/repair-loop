@@ -14,19 +14,23 @@ const createAuthRateLimit = (max, message) => {
 };
 
 const loginLimiter = createAuthRateLimit(
-    10, "Too many login attempts. Please try again later."
+    Number(process.env.LOGIN_RATE_LIMIT_MAX) || 30,
+    "Too many login attempts. Please try again later."
 );
 
 const registrationLimiter = createAuthRateLimit(
-    5, "Too many registration attempts. Please try again later."
+    Number(process.env.REGISTRATION_RATE_LIMIT_MAX) || 20,
+    "Too many registration attempts. Please try again later."
 );
 
 const recoveryLimiter = createAuthRateLimit(
-    5, "Too many password recovery requests. Please try again later."
+    Number(process.env.RECOVERY_RATE_LIMIT_MAX) || 15,
+    "Too many password recovery requests. Please try again later."
 );
 
 const verificationLimiter = createAuthRateLimit(
-    5, "Too many verification requests. Please try again later."
+    Number(process.env.VERIFICATION_RATE_LIMIT_MAX) || 15,
+    "Too many verification requests. Please try again later."
 );
 
 module.exports = { loginLimiter, registrationLimiter, recoveryLimiter, verificationLimiter, };

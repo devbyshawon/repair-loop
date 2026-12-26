@@ -1,15 +1,12 @@
 import { useState } from "react";
 import { initiatePayment } from "../services/paymentService";
-import { formatBDT } from "../services/invoicingService";
+import { formatBDT, parseBdtToPaisa } from "../services/invoicingService";
 import { getSession } from "../utils/authSession";
-
 import "../styles/payment.css";
-import "../styles/f7-rebuild.css";
 
 const CustomerPaymentSection = ({ invoice }) => {
     const role = getSession()?.user?.role;
-
-    const outstandingPaisa = Number(invoice.outstandingAmountPaisa || 0);
+    const outstandingPaisa = Number(invoice?.outstandingAmountPaisa || 0);
     const outstandingBdt = outstandingPaisa / 100;
 
     const [paymentType, setPaymentType] = useState("Full");
@@ -17,9 +14,18 @@ const CustomerPaymentSection = ({ invoice }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    if (role !== "Customer" || invoice.status === "Void") {
+    const displayedAmount = paymentType === "Full" ? outstandingBdt.toFixed(2) : amount;
+
+    if (
+        role !== "Customer" ||
+        !invoice ||
+        invoice.status === "Void" ||
+        outstandingPaisa <= 0
+    ) {
         return null;
     }
+
+    const belowGatewayMinimum = outstandingPaisa < 1000;
 
     const handlePaymentTypeChange = (value) => {
         setPaymentType(value);
@@ -36,11 +42,12 @@ const CustomerPaymentSection = ({ invoice }) => {
         event.preventDefault();
         setError("");
 
-        const amountNumber = Number(amount);
-        const amountPaisa = Math.round(amountNumber * 100);
+        const amountPaisa = parseBdtToPaisa(displayedAmount);
 
-        if (!amount || !Number.isFinite(amountNumber)) {
-            setError("Please enter a valid payment amount.");
+        if (amountPaisa === null || amountPaisa <= 0) {
+            setError(
+                "Enter a valid payment amount in BDT with up to two decimal places."
+            );
             return;
         }
 
@@ -54,18 +61,14 @@ const CustomerPaymentSection = ({ invoice }) => {
             return;
         }
 
-        if (
-            paymentType === "Full" &&
-            amountPaisa !== outstandingPaisa
-        ) {
+        if (paymentType === "Full" && amountPaisa !== outstandingPaisa) {
             setError("Full payment must equal the outstanding balance.");
             return;
         }
 
-        if (
-            paymentType !== "Full" &&
-            amountPaisa >= outstandingPaisa
-        ) {
+
+
+        if (paymentType !== "Full" && amountPaisa >= outstandingPaisa) {
             setError(
                 "Deposit or partial payment must be less than the outstanding balance."
             );
@@ -77,7 +80,7 @@ const CustomerPaymentSection = ({ invoice }) => {
 
             const result = await initiatePayment(
                 invoice._id,
-                amountNumber,
+                amountPaisa / 100,
                 paymentType
             );
 
@@ -91,97 +94,102 @@ const CustomerPaymentSection = ({ invoice }) => {
         } catch (err) {
             setError(
                 err.response?.data?.message ||
-                err.message ||
-                "Unable to initiate payment. Please try again."
+                    err.message ||
+                    "Unable to initiate payment. Please try again."
             );
             setLoading(false);
         }
     };
 
-    if (outstandingPaisa <= 0) {
-        return null;
-    }
-
     return (
-        <section className="intake-assessment-card">
-            <div className="intake-section-heading">
+        <section className="f7-card">
+            <div className="f7-section-heading">
                 <div>
-                    <span className="intake-eyebrow">ONLINE PAYMENT</span>
-                    <h2>Pay Your Invoice</h2>
-                    <p>
-                        Complete your payment securely through SSLCOMMERZ.
-                    </p>
+                    <span className="f7-eyebrow">Online Payment</span>
+                    <h3>Pay Your Invoice</h3>
+                    <p>Complete your payment securely through SSLCOMMERZ.</p>
                 </div>
-                <div className="intake-stat-card">
-                    <span>Outstanding Balance</span>
+
+                <div className="f7-balance-pill">
+                    <span>Outstanding</span>
                     <strong>{formatBDT(outstandingPaisa)}</strong>
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit}>
-                <div className="intake-form-grid">
-                    <div className="repair-field">
-                        <label htmlFor="paymentType">Payment Type *</label>
-                        <select
-                            id="paymentType"
-                            value={paymentType}
-                            onChange={(event) =>
-                                handlePaymentTypeChange(event.target.value)
-                            }
+            {belowGatewayMinimum ? (
+                <div className="f7-banner-info">
+                    Online SSLCOMMERZ payments require a minimum of BDT 10.00.
+                    Please settle the remaining{" "}
+                    <strong>{formatBDT(outstandingPaisa)}</strong> via Cash or
+                    Bank Transfer with a Manager or Admin.
+                </div>
+            ) : (
+                <form className="f7-form-stack" onSubmit={handleSubmit}>
+                    <div className="f7-form-grid">
+                        <div className="f7-field">
+                            <label htmlFor="f7-online-payment-type">
+                                Payment Type *
+                            </label>
+                            <select
+                                id="f7-online-payment-type"
+                                value={paymentType}
+                                onChange={(event) =>
+                                    handlePaymentTypeChange(event.target.value)
+                                }
+                                disabled={loading}
+                            >
+                                <option value="Full">Full Payment</option>
+                                <option value="Deposit">Deposit</option>
+                                <option value="Partial">Partial Payment</option>
+                            </select>
+                        </div>
+
+                        <div className="f7-field">
+                            <label htmlFor="f7-online-payment-amount">
+                                Amount (BDT) *
+                            </label>
+                            <input
+                                id="f7-online-payment-amount"
+                                type="number"
+                                min="10"
+                                max={outstandingBdt.toFixed(2)}
+                                step="0.01"
+                                value={displayedAmount}
+                                onChange={(event) => setAmount(event.target.value)}
+                                placeholder="Enter payment amount"
+                                disabled={loading || paymentType === "Full"}
+                                required
+                            />
+                            {paymentType === "Full" && (
+                                <small>
+                                    Full payment automatically uses the
+                                    outstanding balance.
+                                </small>
+                            )}
+                        </div>
+                    </div>
+
+                    {error && (
+                        <div className="f7-alert" role="alert">
+                            {error}
+                        </div>
+                    )}
+
+                    <div className="f7-form-actions">
+                        <p className="f7-payment-note" style={{ marginRight: "auto" }}>
+                            You will be redirected to the SSLCOMMERZ hosted
+                            checkout.
+                        </p>
+                        <button
+                            type="submit"
+                            className="f7-btn-primary"
                             disabled={loading}
                         >
-                            <option value="Full">Full Payment</option>
-                            <option value="Deposit">Deposit</option>
-                            <option value="Partial">Partial Payment</option>
-                        </select>
+                            {loading ? "Connecting to SSLCOMMERZ..." : "Pay Now"}
+                        </button>
                     </div>
-
-                    <div className="repair-field">
-                        <label htmlFor="paymentAmount">
-                            Amount (BDT) *
-                        </label>
-                        <input
-                            id="paymentAmount"
-                            type="number"
-                            min="10"
-                            max={outstandingBdt}
-                            step="0.01"
-                            value={amount}
-                            onChange={(event) => setAmount(event.target.value)}
-                            placeholder="Enter payment amount"
-                            disabled={loading || paymentType === "Full"}
-                            required
-                        />
-                        {paymentType === "Full" && (
-                            <small>
-                                Full payment automatically uses the
-                                outstanding balance.
-                            </small>
-                        )}
-                    </div>
-                </div>
-
-                {error && (
-                    <div className="repair-alert" role="alert">
-                        {error}
-                    </div>
-                )}
-
-                <div className="intake-form-actions">
-                    <button
-                        type="submit"
-                        className="repair-primary-btn"
-                        disabled={loading || outstandingPaisa < 1000}
-                    >
-                        {loading ? "Connecting to SSLCOMMERZ..." : "Pay Now"}
-                    </button>
-                </div>
-
-                <p>
-                    You will be redirected to the SSLCOMMERZ hosted checkout
-                    to complete your payment.
-                </p>
-            </form>
+                </form>
+            )}
         </section>
     );
 };

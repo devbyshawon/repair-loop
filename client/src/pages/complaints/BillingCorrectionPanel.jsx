@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getSession } from "../../utils/authSession";
 import { applyBillingCorrection } from "../../services/complaintService";
 
 export default function BillingCorrectionPanel({ complaint, onApplied }) {
@@ -9,10 +10,9 @@ export default function BillingCorrectionPanel({ complaint, onApplied }) {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    const role = getSession()?.user?.role;
     const canApply =
-        ["Manager", "Admin"].includes(
-            JSON.parse(localStorage.getItem("repairloop_user") || "{}").role
-        ) &&
+        ["Manager", "Admin"].includes(role) &&
         complaint.category === "Invoice Charge" &&
         complaint.status === "Resolved" &&
         complaint.resolution?.decision === "Resolved" &&

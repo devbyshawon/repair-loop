@@ -3,6 +3,19 @@ const cors = require("cors");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const app = express();
 
+// Trust first reverse proxy (Render) so express-rate-limit reads real client IPs
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+
+// Standard security headers (zero-dependency; can be replaced with helmet later)
+app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("X-DNS-Prefetch-Control", "off");
+    next();
+});
+
 // Authentication and administration
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
@@ -60,14 +73,24 @@ const transportRoutes = require("./routes/transportRoutes");
 // F16: Warranty Claims
 const { createWarrantyRouter } = require("./routes/warrantyRoutes");
 
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+
 app.use(
     cors({
-        origin: process.env.CLIENT_URL || "http://localhost:5173",
+        origin(origin, callback) {
+            if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ""))) {
+                return callback(null, true);
+            }
+            return callback(null, false);
+        },
     })
 );
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({
@@ -137,7 +160,7 @@ app.use("/api/warranty-claims", createWarrantyRouter());
 app.use((req, res) => {
     res.status(404).json({
         success: false,
-        message: `Route not found: ${req.originalUrl}`,
+        message: "Route not found.",
     });
 });
 

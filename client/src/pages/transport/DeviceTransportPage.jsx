@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import API from "../../services/authService";
 import { clearSession, getSession } from "../../utils/authSession";
@@ -228,7 +228,6 @@ export default function DeviceTransportPage() {
                             activities.
                         </p>
                     </div>
-
                     
                 </header>
 

@@ -1,26 +1,27 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-
 import { getPaymentById } from "../services/paymentService";
 import { formatBDT, formatInvoiceDate } from "../services/invoicingService";
-
-import "../styles/payment.css";
 import "../styles/f7-rebuild.css";
+import "../styles/payment.css";
 
 const statusMessages = {
     Success: {
         title: "Payment Successful",
-        description: "Your payment has been verified and applied to your invoice.",
+        description:
+            "Your payment has been verified and applied to your invoice.",
         symbol: "✓",
     },
     "On Hold": {
         title: "Payment Under Review",
-        description: "Your payment was verified but is being held for manual review.",
+        description:
+            "Your payment was verified but is held for manual review by a Manager or Admin.",
         symbol: "!",
     },
     Initiated: {
         title: "Payment Processing",
-        description: "Your payment is still being processed. Please check again shortly.",
+        description:
+            "Your payment is still being processed. Please check again shortly.",
         symbol: "…",
     },
     Pending: {
@@ -40,7 +41,7 @@ const statusMessages = {
     },
 };
 
-const PaymentResultPage = () => {
+export default function PaymentResultPage() {
     const [searchParams] = useSearchParams();
     const paymentId = searchParams.get("paymentId");
 
@@ -62,14 +63,14 @@ const PaymentResultPage = () => {
                 const result = await getPaymentById(paymentId);
 
                 if (active) {
-                    setPayment(result.payment);
+                    setPayment(result.payment || null);
                     setError("");
                 }
             } catch (err) {
                 if (active) {
                     setError(
                         err.response?.data?.message ||
-                        "Unable to verify this payment record."
+                            "Unable to verify this payment record."
                     );
                 }
             } finally {
@@ -86,9 +87,12 @@ const PaymentResultPage = () => {
 
     if (loading) {
         return (
-            <section className="farah-intake admin-intake repair-page f7-finance-page">
-                <div className="intake-case-card repair-list-card">
-                    <p>Verifying your payment...</p>
+            <section className="f7-page">
+                <div className="f7-result-shell f7-card">
+                    <div className="f7-state">
+                        <div className="f7-spinner" aria-hidden="true" />
+                        <p>Verifying your payment...</p>
+                    </div>
                 </div>
             </section>
         );
@@ -96,17 +100,22 @@ const PaymentResultPage = () => {
 
     if (error || !payment) {
         return (
-            <section className="farah-intake admin-intake repair-page f7-finance-page">
-                <div className="intake-assessment-card">
-                    <div className="repair-alert" role="alert">
+            <section className="f7-page">
+                <div className="f7-result-shell f7-card">
+                    <div className="f7-alert" role="alert">
                         <h3>Payment Status Unavailable</h3>
                         <p>
-                            {error || "We couldn't retrieve this payment."}
+                            {error || "We could not retrieve this payment."}
                         </p>
                     </div>
-                    <Link to="/invoices" className="repair-primary-btn">
-                        View My Invoices
-                    </Link>
+                    <div className="f7-result-actions">
+                        <Link to="/invoices" className="f7-btn-primary">
+                            View My Invoices
+                        </Link>
+                        <Link to="/payments" className="f7-btn-secondary">
+                            Payment History
+                        </Link>
+                    </div>
                 </div>
             </section>
         );
@@ -114,65 +123,62 @@ const PaymentResultPage = () => {
 
     const result = statusMessages[payment.status] || {
         title: "Payment Status",
-        description: "Please check your payment details.",
+        description: "Please review your transaction details below.",
         symbol: "i",
     };
 
-    const statusClass = payment.status.toLowerCase().replace(/\s+/g, "-");
+    const statusClass = String(payment.status || "unknown")
+        .toLowerCase()
+        .replace(/\s+/g, "-");
 
     const invoiceId =
         typeof payment.invoice === "object"
             ? payment.invoice?._id
             : payment.invoice;
 
+    const amountPaisa =
+        payment.amountPaisa ??
+        Math.round(Number(payment.amountBdt || 0) * 100);
+
     return (
-        <section className="farah-intake admin-intake repair-page f7-finance-page">
-            <div className="intake-assessment-card">
-                <header className="intake-page-header repair-page-header">
-                    <div>
-                        <span className="intake-eyebrow">PAYMENT RESULT</span>
-                        <h1>{result.title}</h1>
-                        <p>{result.description}</p>
-                    </div>
-                    <span className={`intake-status ${statusClass}`}>
+        <section className="f7-page">
+            <div className="f7-result-shell f7-card">
+                <div className="f7-result-hero">
+                    <span
+                        className={`f7-result-symbol ${statusClass}`}
+                        aria-hidden="true"
+                    >
                         {result.symbol}
                     </span>
-                </header>
-
-                <div className="intake-section-heading">
-                    <div>
-                        <h2>Transaction Summary</h2>
-                        <p>Details of your payment transaction.</p>
-                    </div>
+                    <span className="f7-eyebrow">Payment Result</span>
+                    <h1>{result.title}</h1>
+                    <p>{result.description}</p>
                 </div>
 
-                <div className="intake-form-grid">
-                    <div>
+                <div className="f7-info-grid f7-info-grid--2">
+                    <div className="f7-info-item">
                         <span>Transaction ID</span>
                         <strong>{payment.transactionId || "—"}</strong>
                     </div>
-                    <div>
+                    <div className="f7-info-item">
                         <span>Amount</span>
-                        <strong>
-                            {formatBDT(
-                                payment.amountPaisa ??
-                                Math.round(Number(payment.amountBdt || 0) * 100)
-                            )}
+                        <strong className="f7-money">
+                            {formatBDT(amountPaisa)}
                         </strong>
                     </div>
-                    <div>
+                    <div className="f7-info-item">
                         <span>Payment Type</span>
                         <strong>{payment.paymentType || "—"}</strong>
                     </div>
-                    <div>
-                        <span>Payment Status</span>
+                    <div className="f7-info-item">
+                        <span>Status</span>
                         <strong>
-                            <span className={`intake-status ${statusClass}`}>
-                                {payment.status}
+                            <span className={`f7-status ${statusClass}`}>
+                                {payment.status || "Unknown"}
                             </span>
                         </strong>
                     </div>
-                    <div>
+                    <div className="f7-info-item">
                         <span>Payment Date</span>
                         <strong>
                             {formatInvoiceDate(
@@ -182,26 +188,23 @@ const PaymentResultPage = () => {
                     </div>
                 </div>
 
-                <div className="intake-form-actions">
+                <div className="f7-result-actions">
                     {invoiceId && (
                         <Link
                             to={`/invoices/${invoiceId}`}
-                            className="repair-primary-btn"
+                            className="f7-btn-primary"
                         >
                             View Invoice
                         </Link>
                     )}
-
-                    <Link
-                        to="/invoices"
-                        className="repair-secondary-btn"
-                    >
+                    <Link to="/payments" className="f7-btn-secondary">
+                        Payment History
+                    </Link>
+                    <Link to="/invoices" className="f7-btn-ghost">
                         Back to Invoices
                     </Link>
                 </div>
             </div>
         </section>
     );
-};
-
-export default PaymentResultPage;
+}

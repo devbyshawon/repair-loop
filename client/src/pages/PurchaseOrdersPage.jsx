@@ -82,7 +82,6 @@ export default function PurchaseOrdersPage() {
 
     useEffect(() => {
         if (!token) {
-            setLoading(false);
             return undefined;
         }
 

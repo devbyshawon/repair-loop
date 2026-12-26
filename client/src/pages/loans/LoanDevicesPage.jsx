@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 
-import { getSession, clearSession } from "../../utils/authSession";
+import { getSession } from "../../utils/authSession";
 import MyLoanAgreements from "../../features/loan-devices/MyLoanAgreements";
 import LoanDevicePool from "../../features/loan-devices/LoanDevicePool";
 import LoanRequestDialog from "../../features/loan-devices/LoanRequestDialog";
@@ -10,19 +9,12 @@ import MyLoanRequests from "../../features/loan-devices/MyLoanRequests";
 import "../../styles/f4f8.css";
 
 function LoanDevicesPage() {
-    const [session, setSession] = useState(getSession);
+    const [session] = useState(getSession);
     const [selectedDevice, setSelectedDevice] = useState(null);
     const [notice, setNotice] = useState("");
     const [requestRefresh, setRequestRefresh] = useState(0);
 
     const isCustomer = session?.user?.role === "Customer";
-
-    function handleSignOut() {
-        clearSession();
-        setSelectedDevice(null);
-        setNotice("");
-        setSession(null);
-    }
 
     function handleSelectDevice(device) {
         setNotice("");

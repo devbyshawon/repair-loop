@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthBranding from "../../components/auth/AuthBranding";
 import { verifyEmail, resendVerificationEmail, } from "../../services/authService";
-import "../../styles/auth.css";
 import "../../styles/auth-verification.css";
 import EmailIcon from "../../assets/icons/EmailIcon.svg";
 import Email from "../../assets/icons/Mail.svg";
@@ -107,26 +106,21 @@ export const VerifyEmailPage = () => {
 
 export const VerificationPendingPage = () => {
     const location = useLocation();
-    const [email, setEmail] = useState(
+    const [email] = useState(
         location.state?.email ||
         new URLSearchParams(location.search).get("email") ||
         ""
     );
     const [isResending, setIsResending] = useState(false);
-    const [feedback, setFeedback] = useState({
-        type: "",
-        message: "",
-    });
-
-    useEffect(() => {
-        if (location.state?.emailSent === false) {
-            setFeedback({
+    const [feedback, setFeedback] = useState(
+        location.state?.emailSent === false
+            ? {
                 type: "warning",
                 message:
                     "Your account was created, but the verification email could not be sent. Please try resending it.",
-            });
-        }
-    }, [location.state]);
+            }
+            : { type: "", message: "" }
+    );
 
     const handleResend = async () => {
         if (!email.trim()) {

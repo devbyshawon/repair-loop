@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import API from "../../services/authService";
 import { clearSession } from "../../utils/authSession";
 
 import "../../styles/f4f8.css";
+import "../../styles/repair-warranty.css";
+import "../../styles/manager-admin-dashboard.css";
 
 const currency = (value) =>
     new Intl.NumberFormat("en-BD", {
@@ -39,94 +41,27 @@ function Result({ comparison }) {
     }
 
     return (
-        <section className="repair-list-card f8-result-panel">
-            <div className="repair-list-heading">
-                <div>
-                    <p className="repair-eyebrow">COST ANALYSIS</p>
-                    <h2>Comparison results</h2>
-                </div>
-            </div>
-
-            <div className="f8-result-grid">
-                <div className="f8-result-item">
-                    <span className="f8-result-label">Repair cost</span>
-                    <strong>{currency(comparison.repairCost)}</strong>
-
-                    <span
-                        className={`repair-status ${
-                            repairFitsBudget
-                                ? "repair-status--approved"
-                                : "repair-status--pending"
-                        }`}
-                    >
-                        {repairFitsBudget ? "Within budget" : "Over budget"}
-                    </span>
-                </div>
-
-                <div className="f8-result-item">
-                    <span className="f8-result-label">
-                        Replacement price
-                    </span>
-                    <strong>
-                        {currency(comparison.replacementPrice)}
-                    </strong>
-
-                    <span
-                        className={`repair-status ${
-                            replacementFitsBudget
-                                ? "repair-status--approved"
-                                : "repair-status--pending"
-                        }`}
-                    >
-                        {replacementFitsBudget
-                            ? "Within budget"
-                            : "Over budget"}
-                    </span>
-                </div>
-
-                <div className="f8-result-item">
-                    <span className="f8-result-label">Available budget</span>
-                    <strong>{currency(comparison.budget)}</strong>
-                </div>
-            </div>
-
-            <div className="f8-result-summary">
-                <p>
-                    {cheaperOption === "Equal"
-                        ? "Both options cost the same."
-                        : `${cheaperOption} costs ${currency(
-                              Math.abs(priceDifference)
-                          )} less.`}
-                </p>
-
-                <p>
-                    Repair cost is{" "}
-                    <strong>
-                        {comparison.repairPercentage.toLocaleString(
-                            "en-BD",
-                            { maximumFractionDigits: 2 }
-                        )}
-                        %
-                    </strong>{" "}
-                    of the replacement price.
-                </p>
-            </div>
-
-            <div
-                className={`repair-alert ${
-                    repairFitsBudget || replacementFitsBudget
-                        ? "f4-alert-info"
-                        : "f4-alert-warning"
-                }`}
-                role="status"
-            >
-                {budgetMessage}
-            </div>
-        </section>
-    );
+<section className="warranty-detail-section">
+<h3>Comparison results</h3>
+<div className="warranty-detail-grid">
+<div><span>Repair cost</span><strong>{currency(comparison.repairCost)}</strong>
+<span className={`warranty-status warranty-status-${repairFitsBudget ? "covered" : "pending"}`}>{repairFitsBudget ? "Within budget" : "Over budget"}</span></div>
+<div><span>Replacement price</span><strong>{currency(comparison.replacementPrice)}</strong>
+<span className={`warranty-status warranty-status-${replacementFitsBudget ? "covered" : "pending"}`}>{replacementFitsBudget ? "Within budget" : "Over budget"}</span></div>
+<div><span>Available budget</span><strong>{currency(comparison.budget)}</strong></div>
+<div><span>Repair vs replacement</span><strong>{comparison.repairPercentage.toLocaleString("en-BD", { maximumFractionDigits: 2 })}%</strong></div>
+</div>
+<div className="warranty-resolution-line">
+<span>{cheaperOption === "Equal" ? "Both options cost the same." : `${cheaperOption} costs ${currency(Math.abs(priceDifference))} less.`}</span>
+<strong>{budgetMessage}</strong>
+</div>
+</section>
+);
 }
 
 function CostComparisonPage() {
+    const [viewId, setViewId] = useState("");
+    const [creating, setCreating] = useState(false);
     const navigate = useNavigate();
 
     const [page, setPage] = useState(1);
@@ -335,434 +270,192 @@ function CostComparisonPage() {
 
     const lastPage = Math.max(1, Math.ceil(data.total / 10));
 
+    const viewed = data.comparisons.find((item) => item._id === viewId);
+    const preferenceSelect = (value, onChange) => (
+        <select value={value} disabled={busy} onChange={onChange}>
+            {options.map((option) => <option key={option} value={option}>{option}</option>)}
+        </select>
+    );
+    const alert = notice && (
+        <div className={`warranty-alert warranty-alert-${notice.severity === "success" ? "success" : "error"}`} role="status">
+            <span>{notice.text}</span>
+            <button type="button" aria-label="Dismiss notification" onClick={() => setNotice(null)}>×</button>
+        </div>
+    );
+
     return (
-        <main className="repair-page f8-workspace">
-            <header className="repair-page-header">
-                <div>
-                    <h1>Repair or Replace?</h1>
-                    <p>
-                        Compare a valid repair quotation with the price of a
-                        replacement device before making your decision.
-                    </p>
-                </div>
-            </header>
+<main className="warranty-page">
+<div className="warranty-page-inner">
+<header className="warranty-page-header">
+<div className="warranty-page-heading">
+<h1>Repair or Replace?</h1>
+<p>Compare a valid repair quotation with the price of a replacement device before making your decision.</p>
+</div>
+<button type="button" className="warranty-primary-action" onClick={() => setCreating(true)}>New Comparison</button>
+</header>
 
-            <div className="repair-alert f4-alert-info" role="note">
-                Your preference helps you compare costs. It does not approve
-                or reject repair work. Manage quotation approval through the
-                original quotation page.
-            </div>
+<div className="warranty-alert warranty-alert-info" role="note">
+Your preference helps you compare costs. It does not approve or reject repair work. Manage quotation approval through the original quotation page.
+</div>
+{alert}
 
-            {notice && (
-                <div
-                    className={`repair-alert ${
-                        notice.severity === "success"
-                            ? "f4-alert-success"
-                            : "f4-alert-error"
-                    }`}
-                    role="status"
-                >
-                    <span>{notice.text}</span>
-                    <button
-                        type="button"
-                        className="f4-alert-close"
-                        aria-label="Dismiss notification"
-                        onClick={() => setNotice(null)}
-                    >
-                        ×
-                    </button>
-                </div>
-            )}
+{!loading && !data.error && (
+<section className="customer-panel">
+<div className="customer-panel-heading">
+<div><h2>My saved comparisons</h2><p>Review previous scenarios and update your recorded preference.</p></div>
+<span className="warranty-total-count">{data.total} saved</span>
+</div>
+{!data.comparisons.length ? (
+<div className="customer-dashboard-empty"><h3>No saved comparisons yet</h3><p>Your saved repair-versus-replacement scenarios will appear here.</p></div>
+) : (
+<div className="warranty-table-wrap">
+<table className="warranty-table">
+<thead><tr><th>Scenario</th><th>Case</th><th>Device</th><th>Preference</th><th>Saved</th><th>Action</th></tr></thead>
+<tbody>
+{data.comparisons.map((item) => (
+<tr key={item._id}>
+<td><strong className="warranty-case-number">{item.scenarioName}</strong></td>
+<td>{item.quotation.caseNumber} · v{item.quotation.version}</td>
+<td>{item.quotation.device?.brand} {item.quotation.device?.model}</td>
+<td><span className="warranty-status warranty-status-submitted">{item.preferredOption}</span></td>
+<td>{date(item.createdAt)}</td>
+<td><button type="button" className="warranty-view-details" onClick={() => setViewId(item._id)}>View Details</button></td>
+</tr>
+))}
+</tbody>
+</table>
+</div>
+)}
+<div className="warranty-pagination">
+<button type="button" className="warranty-pagination-button" disabled={busy || page === 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
+<span>Page {page} of {lastPage}</span>
+<button type="button" className="warranty-pagination-button" disabled={busy || page * 10 >= data.total} onClick={() => setPage((value) => value + 1)}>Next</button>
+</div>
+</section>
+)}
 
-            <section className="repair-list-card f8-comparison-workspace">
-                <div className="repair-list-heading">
-                    <div>
-                        <h2>Create a comparison</h2>
-                        <p>
-                            Select a current quotation and enter your
-                            replacement price and available budget.
-                        </p>
-                    </div>
+</div>
 
-                    <button
-                        type="button"
-                        className="repair-refresh-btn"
-                        disabled={loading || busy}
-                        onClick={refresh}
-                    >
-                        Refresh
-                    </button>
-                </div>
+{creating && (
+<div className="warranty-modal-backdrop" style={{ margin: 0 }} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) { setCreating(false); setPreview(null); } }}>
+<section className="warranty-modal" role="dialog" aria-modal="true" aria-labelledby="new-comparison-title">
+<header className="warranty-modal-header">
+<div>
+<span className="warranty-modal-eyebrow">Repair or Replace</span>
+<h2 id="new-comparison-title">New Comparison</h2>
+</div>
+<button type="button" className="warranty-modal-close" disabled={busy} onClick={() => { setCreating(false); setPreview(null); }} aria-label="Close dialog">×</button>
+</header>
+<div className="warranty-modal-body">
+{alert}
+<section className="customer-panel warranty-request-panel">
+<div className="customer-panel-heading">
+<div><h2>Create a comparison</h2><p>Select a current quotation and enter your replacement price and available budget.</p></div>
+<button type="button" className="manager-refresh-button" disabled={loading || busy} onClick={refresh}>Refresh</button>
+</div>
 
-                {loading && (
-                    <div className="repair-empty" role="status">
-                        <p>Loading quotations and saved comparisons...</p>
-                    </div>
-                )}
+{loading && <div className="warranty-loading" role="status"><span className="warranty-loader" />Loading quotations and saved comparisons...</div>}
+{!loading && data.error && <div className="warranty-alert warranty-alert-error" role="alert">{data.error}</div>}
+{!loading && !data.error && (selected ? (
+<form className="warranty-request-form" onSubmit={compare}>
+<div className="warranty-form-grid">
+<label className="warranty-field warranty-field-full">
+<span>Repair quotation</span>
+<select value={selected.repairCaseId} disabled={busy} onChange={(event) => { setRepairCaseId(event.target.value); setPreview(null); }}>
+{data.quotations.map((quote) => (
+<option key={quote.repairCaseId} value={quote.repairCaseId}>{quote.caseNumber} — {quote.device.brand} {quote.device.model} — v{quote.version}</option>
+))}
+</select>
+</label>
+</div>
+<div className="warranty-information-box warranty-source-details">
+<h3>Quotation Information</h3>
+<div className="warranty-detail-grid">
+<div><span>Quoted repair cost</span><strong>{currency(selected.total)}</strong></div>
+<div><span>Quotation version</span><strong>v{selected.version}</strong></div>
+<div><span>Status</span><span className="warranty-status warranty-status-covered">{selected.status}</span></div>
+<div><span>Valid until</span><strong>{date(selected.validUntil)}</strong></div>
+</div>
+{selected.scope && (<><h4>Quotation scope</h4><p className="warranty-pre-wrap">{selected.scope}</p></>)}
+</div>
+<div className="warranty-form-grid">
+<label className="warranty-field">
+<span>Replacement price (BDT)</span>
+<input type="number" required min="0.01" max="1000000000000" step="0.01" value={replacementPrice} disabled={busy} onChange={(event) => setReplacementPrice(event.target.value)} placeholder="Enter replacement price" />
+</label>
+<label className="warranty-field">
+<span>Available budget (BDT)</span>
+<input type="number" required min="0" max="1000000000000" step="0.01" value={budget} disabled={busy} onChange={(event) => setBudget(event.target.value)} placeholder="Enter your budget" />
+</label>
+</div>
+<div className="warranty-form-actions">
+<button type="submit" className="warranty-primary-action" disabled={busy}>{busy ? "Please wait..." : "Compare costs"}</button>
+</div>
+</form>
+) : (
+<div className="warranty-alert warranty-alert-info">No valid quotation available. A quotation must be issued by the repair centre before you can compare costs.</div>
+))}
+</section>
 
-                {!loading && data.error && (
-                    <div className="repair-alert f4-alert-error" role="alert">
-                        {data.error}
-                    </div>
-                )}
+{!loading && !data.error && shownPreview && (
+<>
+<Result comparison={shownPreview} />
+<section className="customer-panel">
+<div className="customer-panel-heading"><div><h2>Save this comparison</h2><p>Give this scenario a name and record your current preference.</p></div></div>
+<form className="warranty-request-form" onSubmit={save}>
+<div className="warranty-form-grid">
+<label className="warranty-field">
+<span>Scenario name</span>
+<input type="text" required maxLength={100} value={scenarioName} disabled={busy} onChange={(event) => setScenarioName(event.target.value)} placeholder="e.g. Laptop repair decision" />
+</label>
+<label className="warranty-field">
+<span>My preferred option</span>
+{preferenceSelect(preferredOption, (event) => setPreferredOption(event.target.value))}
+</label>
+</div>
+<div className="warranty-form-actions"><button type="submit" className="warranty-primary-action" disabled={busy}>Save comparison</button></div>
+</form>
+</section>
+</>
+)}
+</div>
+</section>
+</div>
+)}
 
-                {!loading && !data.error && (
-                    <>
-                        {selected ? (
-                            <form
-                                className="f8-comparison-form"
-                                onSubmit={compare}
-                            >
-                                <div className="repair-form-grid">
-                                    <label className="repair-field f8-field-full">
-                                        <span>Repair quotation</span>
-                                        <select
-                                            value={selected.repairCaseId}
-                                            disabled={busy}
-                                            onChange={(event) => {
-                                                setRepairCaseId(
-                                                    event.target.value
-                                                );
-                                                setPreview(null);
-                                            }}
-                                        >
-                                            {data.quotations.map((quote) => (
-                                                <option
-                                                    key={quote.repairCaseId}
-                                                    value={quote.repairCaseId}
-                                                >
-                                                    {quote.caseNumber} —{" "}
-                                                    {quote.device.brand}{" "}
-                                                    {quote.device.model} — v
-                                                    {quote.version}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </label>
-
-                                    <div className="f8-quotation-summary">
-                                        <div>
-                                            <span className="f8-result-label">
-                                                Quoted repair cost
-                                            </span>
-                                            <strong>
-                                                {currency(selected.total)}
-                                            </strong>
-                                        </div>
-
-                                        <div>
-                                            <span className="f8-result-label">
-                                                Quotation version
-                                            </span>
-                                            <strong>
-                                                v{selected.version}
-                                            </strong>
-                                        </div>
-
-                                        <div>
-                                            <span className="f8-result-label">
-                                                Status
-                                            </span>
-                                            <span className="repair-status repair-status--approved">
-                                                {selected.status}
-                                            </span>
-                                        </div>
-
-                                        <div>
-                                            <span className="f8-result-label">
-                                                Valid until
-                                            </span>
-                                            <strong>
-                                                {date(selected.validUntil)}
-                                            </strong>
-                                        </div>
-                                    </div>
-
-                                    {selected.scope && (
-                                        <div className="f8-quotation-scope">
-                                            <span className="f8-result-label">
-                                                Quotation scope
-                                            </span>
-                                            <p>{selected.scope}</p>
-                                        </div>
-                                    )}
-
-                                    <label className="repair-field">
-                                        <span>
-                                            Replacement price (BDT)
-                                        </span>
-                                        <input
-                                            type="number"
-                                            required
-                                            min="0.01"
-                                            max="1000000000000"
-                                            step="0.01"
-                                            value={replacementPrice}
-                                            disabled={busy}
-                                            onChange={(event) =>
-                                                setReplacementPrice(
-                                                    event.target.value
-                                                )
-                                            }
-                                            placeholder="Enter replacement price"
-                                        />
-                                    </label>
-
-                                    <label className="repair-field">
-                                        <span>Available budget (BDT)</span>
-                                        <input
-                                            type="number"
-                                            required
-                                            min="0"
-                                            max="1000000000000"
-                                            step="0.01"
-                                            value={budget}
-                                            disabled={busy}
-                                            onChange={(event) =>
-                                                setBudget(event.target.value)
-                                            }
-                                            placeholder="Enter your budget"
-                                        />
-                                    </label>
-                                </div>
-
-                                <div className="f8-form-actions">
-                                    <button
-                                        type="submit"
-                                        className="repair-primary-btn"
-                                        disabled={busy}
-                                    >
-                                        {busy
-                                            ? "Please wait..."
-                                            : "Compare costs"}
-                                    </button>
-                                </div>
-                            </form>
-                        ) : (
-                            <div className="repair-empty">
-                                <h3>No valid quotation available</h3>
-                                <p>
-                                    A quotation must be issued by the repair
-                                    centre before you can compare repair and
-                                    replacement costs.
-                                </p>
-                            </div>
-                        )}
-                    </>
-                )}
-            </section>
-
-            {!loading && !data.error && shownPreview && (
-                <>
-                    <Result comparison={shownPreview} />
-
-                    <section className="repair-list-card f8-save-panel">
-                        <div className="repair-list-heading">
-                            <div>
-                                <p className="repair-eyebrow">SAVE ANALYSIS</p>
-                                <h2>Save this comparison</h2>
-                                <p>
-                                    Give this scenario a name and record your
-                                    current preference.
-                                </p>
-                            </div>
-                        </div>
-
-                        <form
-                            className="f8-comparison-form"
-                            onSubmit={save}
-                        >
-                            <div className="repair-form-grid">
-                                <label className="repair-field">
-                                    <span>Scenario name</span>
-                                    <input
-                                        type="text"
-                                        required
-                                        maxLength={100}
-                                        value={scenarioName}
-                                        disabled={busy}
-                                        onChange={(event) =>
-                                            setScenarioName(event.target.value)
-                                        }
-                                        placeholder="e.g. Laptop repair decision"
-                                    />
-                                </label>
-
-                                <label className="repair-field">
-                                    <span>My preferred option</span>
-                                    <select
-                                        value={preferredOption}
-                                        disabled={busy}
-                                        onChange={(event) =>
-                                            setPreferredOption(
-                                                event.target.value
-                                            )
-                                        }
-                                    >
-                                        {options.map((option) => (
-                                            <option
-                                                key={option}
-                                                value={option}
-                                            >
-                                                {option}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </label>
-                            </div>
-
-                            <div className="f8-form-actions">
-                                <button
-                                    type="submit"
-                                    className="repair-primary-btn"
-                                    disabled={busy}
-                                >
-                                    Save comparison
-                                </button>
-                            </div>
-                        </form>
-                    </section>
-                </>
-            )}
-
-            {!loading && !data.error && (
-                <section className="repair-list-card f8-history-section">
-                    <div className="repair-list-heading">
-                        <div>
-                            <h2>My saved comparisons</h2>
-                            <p>
-                                Review previous scenarios and update your
-                                recorded preference.
-                            </p>
-                        </div>
-
-                        <span className="f8-total-count">
-                            {data.total} saved
-                        </span>
-                    </div>
-
-                    {!data.comparisons.length ? (
-                        <div className="repair-empty">
-                            <h3>No saved comparisons yet</h3>
-                            <p>
-                                Your saved repair-versus-replacement
-                                scenarios will appear here.
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="f8-history-list">
-                            {data.comparisons.map((item) => (
-                                <article
-                                    className="f8-history-card"
-                                    key={item._id}
-                                >
-                                    <div className="f8-history-header">
-                                        <div>
-                                            <h3>{item.scenarioName}</h3>
-                                            <p>
-                                                {item.quotation.caseNumber}
-                                                {" · "}
-                                                {item.quotation.device?.brand}
-                                                {" "}
-                                                {item.quotation.device?.model}
-                                            </p>
-                                            <p>
-                                                Quotation v
-                                                {item.quotation.version}
-                                                {" · Saved "}
-                                                {date(item.createdAt)}
-                                            </p>
-                                        </div>
-
-                                        <span className="repair-status repair-status--submitted">
-                                            {item.preferredOption}
-                                        </span>
-                                    </div>
-
-                                    {item.sourceState !== "Current" && (
-                                        <div className="repair-alert f4-alert-warning">
-                                            Quotation status: {item.sourceState}.
-                                            These are the prices saved in this
-                                            scenario. Refresh and create a new
-                                            comparison using a current valid
-                                            quotation.
-                                        </div>
-                                    )}
-
-                                    <Result comparison={item} />
-
-                                    <div className="f8-history-actions">
-                                        <label className="repair-field f8-preference-field">
-                                            <span>My preferred option</span>
-                                            <select
-                                                value={item.preferredOption}
-                                                disabled={busy}
-                                                onChange={(event) =>
-                                                    updatePreference(
-                                                        item,
-                                                        event.target.value
-                                                    )
-                                                }
-                                            >
-                                                {options.map((option) => (
-                                                    <option
-                                                        key={option}
-                                                        value={option}
-                                                    >
-                                                        {option}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </label>
-
-                                        <button
-                                            type="button"
-                                            className="repair-secondary-btn f8-delete-btn"
-                                            disabled={busy}
-                                            onClick={() =>
-                                                deleteComparison(item)
-                                            }
-                                        >
-                                            Delete comparison
-                                        </button>
-                                    </div>
-                                </article>
-                            ))}
-                        </div>
-                    )}
-
-                    <div className="f8-pagination">
-                        <button
-                            type="button"
-                            className="repair-secondary-btn"
-                            disabled={busy || page === 1}
-                            onClick={() =>
-                                setPage((value) => value - 1)
-                            }
-                        >
-                            Previous
-                        </button>
-
-                        <span>
-                            Page {page} of {lastPage}
-                            {" · "}
-                            {data.total} saved
-                        </span>
-
-                        <button
-                            type="button"
-                            className="repair-secondary-btn"
-                            disabled={busy || page * 10 >= data.total}
-                            onClick={() =>
-                                setPage((value) => value + 1)
-                            }
-                        >
-                            Next
-                        </button>
-                    </div>
-                </section>
-            )}
-        </main>
+{viewed && !loading && (
+<div className="warranty-modal-backdrop" style={{ margin: 0 }} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setViewId(""); }}>
+<section className="warranty-modal" role="dialog" aria-modal="true" aria-labelledby="comparison-title">
+<header className="warranty-modal-header">
+<div>
+<span className="warranty-modal-eyebrow">Comparison Details</span>
+<h2 id="comparison-title">{viewed.scenarioName}</h2>
+<span className="warranty-status warranty-status-submitted">{viewed.preferredOption}</span>
+</div>
+<button type="button" className="warranty-modal-close" disabled={busy} onClick={() => setViewId("")} aria-label="Close details">×</button>
+</header>
+<div className="warranty-modal-body">
+{alert}
+{viewed.sourceState !== "Current" && (
+<div className="warranty-alert warranty-alert-info">Quotation status: {viewed.sourceState}. These are the prices saved in this scenario. Refresh and create a new comparison using a current valid quotation.</div>
+)}
+<Result comparison={viewed} />
+<section className="warranty-detail-section">
+<h3>Preference</h3>
+<label className="warranty-field">
+<span>My preferred option</span>
+{preferenceSelect(viewed.preferredOption, (event) => updatePreference(viewed, event.target.value))}
+</label>
+</section>
+</div>
+<footer className="warranty-modal-footer">
+<button type="button" className="warranty-danger-button" disabled={busy} onClick={() => deleteComparison(viewed)}>Delete comparison</button>
+<button type="button" className="warranty-secondary-button" disabled={busy} onClick={() => setViewId("")}>Close</button>
+</footer>
+</section>
+</div>
+)}
+</main>
     );
 }
 

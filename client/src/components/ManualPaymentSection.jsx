@@ -1,15 +1,13 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { getSession } from "../utils/authSession";
 import { recordManualPayment } from "../services/paymentService";
-import { formatBDT } from "../services/invoicingService";
-
+import { formatBDT, parseBdtToPaisa } from "../services/invoicingService";
 import "../styles/payment.css";
-import "../styles/f7-rebuild.css";
 
-const ManualPaymentSection = ({ invoice }) => {
-    const navigate = useNavigate();
+const ManualPaymentSection = ({ invoice, onPaymentRecorded }) => {
     const role = getSession()?.user?.role;
+    const outstandingPaisa = Number(invoice?.outstandingAmountPaisa || 0);
+    const outstandingBdt = outstandingPaisa / 100;
 
     const [amount, setAmount] = useState("");
     const [paymentMethod, setPaymentMethod] = useState("Cash");
@@ -17,50 +15,65 @@ const ManualPaymentSection = ({ invoice }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    if (!["Manager", "Admin"].includes(role)) return null;
-    if (!invoice || invoice.status === "Void") return null;
+    const isFixedFullAmount = ["Full", "Settlement"].includes(paymentType);
+    const displayedAmount = isFixedFullAmount
+        ? (Number(invoice?.outstandingAmountPaisa || 0) / 100).toFixed(2)
+        : amount;
 
-    const outstanding = Number(invoice.outstandingAmountPaisa || 0) / 100;
+    if (
+        !["Manager", "Admin"].includes(role) ||
+        !invoice ||
+        invoice.status === "Void" ||
+        outstandingPaisa <= 0
+    ) {
+        return null;
+    }
 
-    if (outstanding <= 0) return null;
+    const handlePaymentTypeChange = (value) => {
+        setPaymentType(value);
+        setError("");
 
-    const amountNumber = Number(amount);
+        if (["Full", "Settlement"].includes(value)) {
+            setAmount(outstandingBdt.toFixed(2));
+        } else if (["Full", "Settlement"].includes(paymentType)) {
+            setAmount("");
+        }
+    };
 
     const handleSubmit = async (event) => {
         event.preventDefault();
         setError("");
 
-        if (!Number.isFinite(amountNumber) || amountNumber <= 0) {
-            setError("Enter a valid payment amount.");
+        const amountPaisa = parseBdtToPaisa(displayedAmount);
+
+        if (amountPaisa === null || amountPaisa <= 0) {
+            setError(
+                "Enter a valid positive BDT amount with up to two decimal places."
+            );
             return;
         }
 
-        if (Math.round(amountNumber * 100) < 1000) {
-            setError("The minimum payment amount is BDT 10.00.");
-            return;
-        }
-
-        if (Math.round(amountNumber * 100) > Math.round(outstanding * 100)) {
+        if (amountPaisa > outstandingPaisa) {
             setError("Payment cannot exceed the outstanding balance.");
             return;
         }
 
         if (
             ["Full", "Settlement"].includes(paymentType) &&
-            Math.round(amountNumber * 100) !== Math.round(outstanding * 100)
+            amountPaisa !== outstandingPaisa
         ) {
             setError(
-                "Full payment or settlement must equal the outstanding balance."
+                "Full or Settlement payment must clear the entire outstanding balance."
             );
             return;
         }
 
         if (
             ["Deposit", "Partial"].includes(paymentType) &&
-            Math.round(amountNumber * 100) >= Math.round(outstanding * 100)
+            amountPaisa >= outstandingPaisa
         ) {
             setError(
-                "Deposit or partial payment must be less than the outstanding balance."
+                "Deposit or partial payment must be less than the outstanding balance. Choose Full or Settlement to clear the invoice."
             );
             return;
         }
@@ -70,22 +83,21 @@ const ManualPaymentSection = ({ invoice }) => {
 
             const result = await recordManualPayment(
                 invoice._id,
-                amountNumber,
+                amountPaisa / 100,
                 paymentMethod,
                 paymentType
             );
 
-            const paymentId = result.payment?._id || result.payment?.id;
-
-            if (paymentId) {
-                navigate(`/payments/${paymentId}`);
-            } else {
-                window.location.reload();
-            }
+            setAmount("");
+            setPaymentType("Partial");
+            onPaymentRecorded?.(
+                result.payment,
+                result.message || "Manual payment recorded successfully."
+            );
         } catch (err) {
             setError(
                 err.response?.data?.message ||
-                "Unable to record the manual payment."
+                    "Unable to record the manual payment."
             );
         } finally {
             setLoading(false);
@@ -93,89 +105,84 @@ const ManualPaymentSection = ({ invoice }) => {
     };
 
     return (
-        <section className="intake-assessment-card">
-            <div className="intake-section-heading">
+        <section className="f7-card">
+            <div className="f7-section-heading">
                 <div>
-                    <span className="intake-eyebrow">
-                        MANAGER / ADMIN
-                    </span>
-                    <h2>Record Manual Payment</h2>
+                    <span className="f7-eyebrow">Manager / Admin</span>
+                    <h3>Record Manual Payment</h3>
                     <p>
-                        Record a Cash or Bank Transfer payment for this invoice.
+                        Record a Cash or Bank Transfer payment against this
+                        invoice.
                     </p>
                 </div>
-            </div>
 
-            <div className="intake-stats">
-                <div className="intake-stat-card">
-                    <span>Outstanding Balance</span>
-                    <strong>{formatBDT(outstanding * 100)}</strong>
+                <div className="f7-balance-pill">
+                    <span>Remaining</span>
+                    <strong>{formatBDT(outstandingPaisa)}</strong>
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit}>
-                <div className="intake-form-grid">
-                    <div className="repair-field">
-                        <label htmlFor="manualPaymentAmount">
-                            Payment Amount (BDT) *
-                        </label>
-                        <input
-                            id="manualPaymentAmount"
-                            type="number"
-                            min="10"
-                            step="0.01"
-                            value={amount}
-                            onChange={(event) => setAmount(event.target.value)}
-                            placeholder="Enter amount"
-                            required
-                        />
-                    </div>
-
-                    <div className="repair-field">
-                        <label htmlFor="manualPaymentMethod">
-                            Payment Method *
-                        </label>
+            <form className="f7-form-stack" onSubmit={handleSubmit}>
+                <div className="f7-form-grid f7-form-grid--3">
+                    <div className="f7-field">
+                        <label htmlFor="f7-manual-method">Payment Method *</label>
                         <select
-                            id="manualPaymentMethod"
+                            id="f7-manual-method"
                             value={paymentMethod}
                             onChange={(event) =>
                                 setPaymentMethod(event.target.value)
                             }
+                            disabled={loading}
                         >
                             <option value="Cash">Cash</option>
                             <option value="Bank Transfer">Bank Transfer</option>
                         </select>
                     </div>
 
-                    <div className="repair-field">
-                        <label htmlFor="manualPaymentType">
-                            Payment Type *
-                        </label>
+                    <div className="f7-field">
+                        <label htmlFor="f7-manual-type">Payment Type *</label>
                         <select
-                            id="manualPaymentType"
+                            id="f7-manual-type"
                             value={paymentType}
                             onChange={(event) =>
-                                setPaymentType(event.target.value)
+                                handlePaymentTypeChange(event.target.value)
                             }
+                            disabled={loading}
                         >
-                            <option value="Deposit">Deposit</option>
                             <option value="Partial">Partial</option>
+                            <option value="Deposit">Deposit</option>
                             <option value="Full">Full</option>
                             <option value="Settlement">Settlement</option>
                         </select>
                     </div>
+
+                    <div className="f7-field">
+                        <label htmlFor="f7-manual-amount">Amount (BDT) *</label>
+                        <input
+                            id="f7-manual-amount"
+                            type="number"
+                            min="0.01"
+                            max={outstandingBdt.toFixed(2)}
+                            step="0.01"
+                            value={displayedAmount}                      
+                            onChange={(event) => setAmount(event.target.value)}
+                            placeholder="0.00"
+                            disabled={loading || isFixedFullAmount}
+                            required
+                        />
+                    </div>
                 </div>
 
                 {error && (
-                    <div className="repair-alert" role="alert">
+                    <div className="f7-alert" role="alert">
                         {error}
                     </div>
                 )}
 
-                <div className="intake-form-actions">
+                <div className="f7-form-actions">
                     <button
                         type="submit"
-                        className="repair-primary-btn"
+                        className="f7-btn-primary"
                         disabled={loading}
                     >
                         {loading ? "Recording..." : "Record Payment"}

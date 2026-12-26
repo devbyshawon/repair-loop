@@ -6,20 +6,59 @@ const { sendVerificationEmail } = require("../services/authEmailService");
 const verifyGoogleAuthorizationCode = require("../utils/googleAuth");
 
 const isValidEmail = (email) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 };
 
 const isValidPhone = (phone) => {
-    const phoneRegex = /^\+?[0-9]{7,15}$/;
-    return phoneRegex.test(phone);
+    return /^\+?[0-9]{7,15}$/.test(phone);
+};
+
+const createAuthToken = (user) => {
+    if (!process.env.JWT_SECRET) {
+        const error = new Error("Authentication configuration error.");
+        error.statusCode = 500;
+        throw error;
+    }
+    return jwt.sign(
+        {
+            id: String(user._id),
+            role: user.role,
+        },
+        process.env.JWT_SECRET,
+        {
+            expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+        }
+    );
+};
+
+const serializeUser = (user) => {
+    const id = String(user._id);
+    return {
+        id,
+        _id: id,
+        fullName: user.fullName,
+        email: user.email,
+        phone: user.phone || "",
+        role: user.role,
+        isEmailVerified: Boolean(user.isEmailVerified),
+        authProvider: user.authProvider || "local",
+    };
+};
+
+const getRequestBody = (req) => {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+        return {};
+    }
+
+    return req.body;
 };
 
 const registerCustomer = async (req, res, next) => {
     try {
-        const { fullName, email, phone, password, confirmPassword, acceptedTerms } = req.body;
-        if (!fullName || !email || !phone || !password || !confirmPassword ||
-            acceptedTerms === undefined) {
+        const { fullName, email, phone, password, confirmPassword, acceptedTerms } = getRequestBody(req);
+        if (typeof fullName !== "string" || typeof email !== "string" || typeof phone !== "string" ||
+            typeof password !== "string" || typeof confirmPassword !== "string" || acceptedTerms === undefined
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "All fields are required.",
@@ -94,13 +133,14 @@ const registerCustomer = async (req, res, next) => {
         }
 
         if (!process.env.CLIENT_URL) {
+            console.error("CLIENT_URL is not configured.");
             return res.status(500).json({
                 success: false,
                 message: "Application configuration error.",
             });
         }
 
-        const existingUser = await User.findOne({ email: normalizedEmail });
+        const existingUser = await User.findOne({ email: normalizedEmail, });
         if (existingUser) {
             if (!existingUser.isEmailVerified) {
                 return res.status(409).json({
@@ -116,32 +156,29 @@ const registerCustomer = async (req, res, next) => {
             });
         }
 
-        const saltRounds = 12;
-        const hashedPassword = await bcrypt.hash(password, saltRounds);
+        const hashedPassword = await bcrypt.hash(password, 12);
 
         const { rawToken, hashedToken } = generateSecureToken();
-        const expiryHours = Number(process.env.EMAIL_VERIFICATION_EXPIRY_HOURS) || 24;
+        const configuredExpiry = Number(process.env.EMAIL_VERIFICATION_EXPIRY_HOURS);
+        const expiryHours =
+            Number.isFinite(configuredExpiry) && configuredExpiry > 0
+                ? configuredExpiry
+                : 24;
 
         const emailVerificationExpires = new Date(
             Date.now() + expiryHours * 60 * 60 * 1000
         );
-
-        const initialVerificationSentAt = new Date();
 
         const newUser = new User({
             fullName: normalizedName,
             email: normalizedEmail,
             phone: normalizedPhone,
             password: hashedPassword,
-
             role: "Customer",
-
             isEmailVerified: false,
-
             emailVerificationToken: hashedToken,
             emailVerificationExpires,
-            emailVerificationLastSentAt: initialVerificationSentAt,
-
+            emailVerificationLastSentAt: new Date(),
             acceptedTerms: true,
         });
 
@@ -166,11 +203,12 @@ const registerCustomer = async (req, res, next) => {
                 message:
                     "Your account was created, but the verification email could not be sent. Please request a new verification email.",
                 user: {
-                    id: newUser._id,
+                    id: String(newUser._id),
+                    _id: String(newUser._id),
                     fullName: newUser.fullName,
                     email: newUser.email,
                     role: newUser.role,
-                    isEmailVerified: newUser.isEmailVerified,
+                    isEmailVerified: false,
                     emailVerificationLastSentAt:
                         newUser.emailVerificationLastSentAt,
                 },
@@ -183,40 +221,39 @@ const registerCustomer = async (req, res, next) => {
             message:
                 "Registration successful. Please check your email to verify your account.",
             user: {
-                id: newUser._id,
+                id: String(newUser._id),
+                _id: String(newUser._id),
                 fullName: newUser.fullName,
                 email: newUser.email,
                 phone: newUser.phone,
                 role: newUser.role,
-                isEmailVerified: newUser.isEmailVerified,
+                isEmailVerified: false,
             },
         });
     } catch (error) {
         if (error.code === 11000) {
             return res.status(409).json({
                 success: false,
-                message: "Internal Server Error.",
+                message: "An account with this email already exists.",
             });
         }
 
         console.error("Customer registration error:", error);
-
         return next(error);
     }
 };
 
 const registerWithGoogle = async (req, res, next) => {
     try {
-        const { code, acceptedTerms } = req.body;
+        const { code, acceptedTerms } = getRequestBody(req);
 
-        if (!code) {
+        if (typeof code !== "string" || !code.trim()) {
             return res.status(400).json({
                 success: false,
                 message: "Google authorization code is required.",
             });
         }
 
-        // Validate Google's popup-flow CSRF protection header.
         if (req.get("X-Requested-With") !== "XmlHttpRequest") {
             return res.status(403).json({
                 success: false,
@@ -231,15 +268,8 @@ const registerWithGoogle = async (req, res, next) => {
             });
         }
 
-        const payload = await verifyGoogleAuthorizationCode(code);
-        if (!payload) {
-            return res.status(401).json({
-                success: false,
-                message: "Google did not return a valid ID token.",
-            });
-        }
-
-        if (!payload.sub || !payload.email || payload.email_verified !== true) {
+        const payload = await verifyGoogleAuthorizationCode(code.trim());
+        if (!payload || !payload.sub || !payload.email || payload.email_verified !== true) {
             return res.status(401).json({
                 success: false,
                 message: "Google account information could not be verified.",
@@ -247,8 +277,16 @@ const registerWithGoogle = async (req, res, next) => {
         }
 
         const googleId = payload.sub;
-        const email = payload.email.toLowerCase().trim();
-        const fullName = payload.name?.trim();
+        const email = payload.email.trim().toLowerCase();
+        const fullName = typeof payload.name === "string" ? payload.name.trim() : "";
+
+        if (!isValidEmail(email)) {
+            return res.status(401).json({
+                success: false,
+                message: "Google account information could not be verified.",
+            });
+        }
+
         if (!fullName) {
             return res.status(400).json({
                 success: false,
@@ -294,30 +332,20 @@ const registerWithGoogle = async (req, res, next) => {
             });
         }
 
-        const token = jwt.sign(
-            {
-                id: user._id,
-                role: user.role,
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn: process.env.JWT_EXPIRES_IN || "1d",
-            }
-        );
+        if (user.email !== email) {
+            return res.status(401).json({
+                success: false,
+                message: "Google account information could not be verified.",
+            });
+        }
+
+        const token = createAuthToken(user);
 
         return res.status(200).json({
             success: true,
             message: "Google registration/sign-in successful.",
             token,
-            user: {
-                id: user._id,
-                fullName: user.fullName,
-                email: user.email,
-                phone: user.phone,
-                role: user.role,
-                isEmailVerified: user.isEmailVerified,
-                authProvider: user.authProvider,
-            },
+            user: serializeUser(user),
         });
     } catch (error) {
         if (error.code === 11000) {
@@ -329,15 +357,15 @@ const registerWithGoogle = async (req, res, next) => {
         }
 
         console.error("Google registration error:", error);
-
         return next(error);
     }
 };
 
 const loginCustomer = async (req, res, next) => {
     try {
-        const { email, password } = req.body;
-        if (!email || !password) {
+        const { email, password } = getRequestBody(req);
+
+        if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
             return res.status(400).json({
                 success: false,
                 message: "Email and password are required.",
@@ -384,30 +412,12 @@ const loginCustomer = async (req, res, next) => {
             });
         }
 
-        const token = jwt.sign(
-            {
-                id: user._id,
-                role: user.role,
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn: process.env.JWT_EXPIRES_IN || "1d",
-            }
-        );
-
+        const token = createAuthToken(user);
         return res.status(200).json({
             success: true,
             message: "Login successful.",
             token,
-            user: {
-                id: user._id,
-                fullName: user.fullName,
-                email: user.email,
-                phone: user.phone,
-                role: user.role,
-                isEmailVerified: user.isEmailVerified,
-                authProvider: user.authProvider,
-            },
+            user: serializeUser(user),
         });
     } catch (error) {
         console.error("Customer login error:", error);
@@ -417,15 +427,14 @@ const loginCustomer = async (req, res, next) => {
 
 const loginWithGoogle = async (req, res, next) => {
     try {
-        const { code } = req.body;
-        if (!code) {
+        const { code } = getRequestBody(req);
+        if (typeof code !== "string" || !code.trim()) {
             return res.status(400).json({
                 success: false,
                 message: "Google authorization code is required.",
             });
         }
 
-        // Validate Google's popup-flow CSRF protection header.
         if (req.get("X-Requested-With") !== "XmlHttpRequest") {
             return res.status(403).json({
                 success: false,
@@ -433,22 +442,23 @@ const loginWithGoogle = async (req, res, next) => {
             });
         }
 
-        const payload = await verifyGoogleAuthorizationCode(code);
-        if (!payload) {
-            return res.status(401).json({
-                success: false,
-                message: "Google did not return a valid ID token.",
-            });
-        }
-
-        if (!payload.sub || !payload.email || payload.email_verified !== true) {
+        const payload = await verifyGoogleAuthorizationCode(code.trim());
+        if (!payload || !payload.sub || !payload.email || payload.email_verified !== true) {
             return res.status(401).json({
                 success: false,
                 message: "Google account information could not be verified.",
             });
         }
 
-        const user = await User.findOne({ googleId: payload.sub });
+        const email = payload.email.trim().toLowerCase();
+        if (!isValidEmail(email)) {
+            return res.status(401).json({
+                success: false,
+                message: "Google account information could not be verified.",
+            });
+        }
+
+        const user = await User.findOne({ googleId: payload.sub, });
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -460,6 +470,13 @@ const loginWithGoogle = async (req, res, next) => {
             return res.status(401).json({
                 success: false,
                 message: "Please sign in using your registered login method.",
+            });
+        }
+
+        if (user.email !== email) {
+            return res.status(401).json({
+                success: false,
+                message: "Google account information could not be verified.",
             });
         }
 
@@ -478,30 +495,13 @@ const loginWithGoogle = async (req, res, next) => {
             });
         }
 
-        const token = jwt.sign(
-            {
-                id: user._id,
-                role: user.role,
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn: process.env.JWT_EXPIRES_IN || "1d",
-            }
-        );
+        const token = createAuthToken(user);
 
         return res.status(200).json({
             success: true,
             message: "Google login successful.",
             token,
-            user: {
-                id: user._id,
-                fullName: user.fullName,
-                email: user.email,
-                phone: user.phone,
-                role: user.role,
-                isEmailVerified: user.isEmailVerified,
-                authProvider: user.authProvider,
-            },
+            user: serializeUser(user),
         });
     } catch (error) {
         console.error("Google login error:", error);

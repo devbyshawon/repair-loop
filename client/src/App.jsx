@@ -521,7 +521,7 @@ function App() {
                     path="*"
                     element={
                         <Navigate
-                            to="/login"
+                            to="/dashboard"
                             replace
                         />
                     }

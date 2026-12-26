@@ -3,7 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import { getSession } from "../../utils/authSession";
 import { supplierAPI } from "../../services/supplierService";
 
-import "../../styles/inventory.css";
+import "../../styles/repair-warranty.css";
+import "../../styles/supplier.css";
 
 const emptyOffer = {
     supplierName: "",
@@ -17,6 +18,7 @@ const emptyOffer = {
 };
 
 const emptyRequirement = {
+    partId: "",
     partName: "",
     deviceModel: "",
     requiredSpecification: "",
@@ -57,6 +59,10 @@ const SuppliersPage = () => {
     const [requirementModalOpen, setRequirementModalOpen] = useState(false);
     const [offerModalOpen, setOfferModalOpen] = useState(false);
     const [selectionModalOpen, setSelectionModalOpen] = useState(false);
+
+    const [inventoryParts, setInventoryParts] = useState([]);
+    const [inventoryPartsLoading, setInventoryPartsLoading] = useState(false);
+    const [linkPartId, setLinkPartId] = useState("");
 
     const request = async (action) => {
         setLoading(true);
@@ -124,6 +130,7 @@ const SuppliersPage = () => {
 
         setRequirementId(id);
         setSelectedOfferId("");
+        setLinkPartId(requirementData?.part?._id || "");
     };
 
     const loadRequirement = async (id = requirementId) => {
@@ -140,8 +147,35 @@ const SuppliersPage = () => {
         });
     };
 
+    const fetchInventoryParts = async () => {
+        setInventoryPartsLoading(true);
+        try {
+            const loaded = [];
+            let page = 1;
+            let totalPages = 1;
+
+            while (page <= totalPages && page <= 50) {
+                const response = await supplierAPI.getInventoryParts({
+                    page,
+                    limit: 100,
+                });
+                const payload = response.data || {};
+                loaded.push(...(payload.parts || []));
+                totalPages = payload.pagination?.pages || 1;
+                page += 1;
+            }
+
+            setInventoryParts(loaded);
+        } catch {
+            setInventoryParts([]);
+        } finally {
+            setInventoryPartsLoading(false);
+        }
+    };
+
     useEffect(() => {
         fetchRequirements();
+        fetchInventoryParts();
 
         const id = searchParams.get("id");
 
@@ -196,6 +230,7 @@ const SuppliersPage = () => {
         await request(async () => {
             const response = await supplierAPI.createRequirement({
                 ...newRequirement,
+                partId: newRequirement.partId || null,
                 partName: newRequirement.partName.trim(),
                 deviceModel: newRequirement.deviceModel.trim(),
                 requiredSpecification:
@@ -222,6 +257,18 @@ const SuppliersPage = () => {
             setMessage(
                 "Supplier requirement created successfully. You can now manage its quotations."
             );
+        });
+    };
+
+    const handleLinkPart = async (event) => {
+        event.preventDefault();
+        if (!requirementId || !linkPartId) return;
+
+        await request(async () => {
+            await supplierAPI.linkPart(requirementId, { partId: linkPartId });
+            await fetchRequirementData(requirementId);
+            await fetchRequirements();
+            setMessage("Inventory part linked to supplier requirement.");
         });
     };
 
@@ -303,6 +350,8 @@ const SuppliersPage = () => {
         });
     };
 
+    const selectedOffer = offers.find((item) => (item._id || item.id) === selectedOfferId) || null;
+
     const money = (value) =>
         Number(value || 0).toLocaleString("en-BD", {
             style: "currency",
@@ -311,17 +360,13 @@ const SuppliersPage = () => {
             maximumFractionDigits: 2,
         });
 
-    const selectedOffer = offers.find(
-        (item) => (item._id || item.id) === selectedOfferId
-    );
-
     return (
-        <main className="inventory-page repair-page">
-            <div className="inventory-content">
+        <main className="warranty-page suppliers-page">
+            <div className="warranty-page-inner">
 
                 {/* PAGE HEADER */}
-                <header className="repair-page-header inventory-header">
-                    <div className="inventory-header-info">
+                <header className="warranty-page-header">
+                    <div className="warranty-page-heading">
                         <h1>Supplier Quotation Comparison</h1>
 
                         <p>
@@ -330,17 +375,17 @@ const SuppliersPage = () => {
                         </p>
 
                         {requirement && (
-                            <span className="inventory-user-info">
+                            <span className="suppliers-active-meta">
                                 Active requirement: {requirement.partName}
                             </span>
                         )}
                     </div>
 
                     {canSubmitOffers && (
-                        <div className="inventory-header-actions">
+                        <div className="warranty-header-actions">
                             <button
                                 type="button"
-                                className="repair-primary-btn"
+                                className="warranty-primary-action"
                                 onClick={() => {
                                     setError("");
                                     setMessage("");
@@ -357,9 +402,8 @@ const SuppliersPage = () => {
                 {/* NOTIFICATIONS */}
                 {error && (
                     <div
-                        className="repair-alert"
+                        className="warranty-alert warranty-alert-error"
                         role="alert"
-                        style={{ marginBottom: 16 }}
                     >
                         {error}
                     </div>
@@ -367,9 +411,8 @@ const SuppliersPage = () => {
 
                 {message && (
                     <div
-                        className="repair-success"
+                        className="warranty-alert warranty-alert-success"
                         role="status"
-                        style={{ marginBottom: 16 }}
                     >
                         {message}
                     </div>
@@ -377,10 +420,9 @@ const SuppliersPage = () => {
 
                 {/* REQUIREMENT LOOKUP */}
                 <section
-                    className="repair-list-card supplier-lookup-card"
-                    style={{ marginBottom: 22 }}
+                    className="customer-panel suppliers-lookup-card"
                 >
-                    <div className="repair-list-heading">
+                    <div className="customer-panel-heading">
                         <div>
                             <h2>Find a Supplier Requirement</h2>
                             <p>
@@ -389,7 +431,7 @@ const SuppliersPage = () => {
                             </p>
                         </div>
 
-                        <span className="inventory-total-pill">
+                        <span className="warranty-total-count">
                             {requirements.length} requirements
                         </span>
                     </div>
@@ -399,9 +441,9 @@ const SuppliersPage = () => {
                             event.preventDefault();
                             loadRequirement();
                         }}
-                        className="supplier-requirement-lookup"
+                        className="suppliers-requirement-lookup"
                     >
-                        <label className="repair-field">
+                        <label className="warranty-field">
                             <span>Select requirement <i>*</i></span>
 
                             <select
@@ -434,7 +476,7 @@ const SuppliersPage = () => {
 
                         <button
                             type="submit"
-                            className="repair-primary-btn"
+                            className="warranty-primary-action"
                             disabled={
                                 loading ||
                                 requirementsLoading ||
@@ -446,7 +488,7 @@ const SuppliersPage = () => {
                     </form>
 
                     {!requirementsLoading && requirements.length === 0 && (
-                        <div className="inventory-empty-state">
+                        <div className="suppliers-empty-state">
                             <strong>No supplier requirements yet</strong>
                             <span>
                                 Create a new requirement to begin managing
@@ -458,9 +500,9 @@ const SuppliersPage = () => {
 
                 {/* LOADING */}
                 {loading && !requirement && (
-                    <div className="inventory-loading" role="status">
+                    <div className="warranty-loading" role="status">
                         <span
-                            className="inventory-spinner"
+                            className="warranty-loader"
                             aria-hidden="true"
                         />
                         <span>Loading supplier information…</span>
@@ -469,8 +511,8 @@ const SuppliersPage = () => {
 
                 {/* EMPTY STATE */}
                 {!requirement && !loading && (
-                    <section className="repair-list-card">
-                        <div className="inventory-empty-state">
+                    <section className="customer-panel">
+                        <div className="suppliers-empty-state">
                             <strong>No requirement selected</strong>
                             <span>
                                 Select a requirement above and click Load
@@ -480,8 +522,7 @@ const SuppliersPage = () => {
                             {canSubmitOffers && (
                                 <button
                                     type="button"
-                                    className="repair-primary-btn"
-                                    style={{ marginTop: 16 }}
+                                    className="warranty-primary-action"
                                     onClick={() => {
                                         setError("");
                                         setMessage("");
@@ -499,12 +540,11 @@ const SuppliersPage = () => {
                     <>
                         {/* REQUIREMENT OVERVIEW */}
                         <section
-                            className="repair-list-card"
-                            style={{ marginBottom: 22 }}
+                            className="customer-panel"
                         >
-                            <div className="repair-list-heading">
+                            <div className="customer-panel-heading">
                                 <div>
-                                    <p className="repair-eyebrow">
+                                    <p className="suppliers-eyebrow">
                                         REQUIREMENT OVERVIEW
                                     </p>
                                     <h2>{requirement.partName}</h2>
@@ -512,56 +552,104 @@ const SuppliersPage = () => {
                                 </div>
 
                                 <span
-                                    className={`inventory-status ${
+                                    className={`warranty-status ${
                                         requirement.status === "open"
-                                            ? "inventory-status--low"
-                                            : "inventory-status--in"
+                                            ? "warranty-status-pending"
+                                            : "warranty-status-covered"
                                     }`}
                                 >
                                     {requirement.status}
                                 </span>
                             </div>
 
-                            <div className="supplier-overview-grid">
-                                <div className="inventory-notice inventory-notice--info">
+                            <div className="suppliers-overview-grid">
+                                <div className="warranty-information-box suppliers-metric-card">
                                     <small>Required quantity</small>
                                     <h2>
                                         {requirement.requiredQuantity}
                                     </h2>
                                 </div>
 
-                                <div className="inventory-notice inventory-notice--info">
+                                <div className="warranty-information-box suppliers-metric-card">
                                     <small>Specification code</small>
-                                    <h2 className="supplier-overview-code">
+                                    <h2 className="suppliers-overview-code">
                                         {requirement.specificationCode}
                                     </h2>
                                 </div>
 
-                                <div className="inventory-notice inventory-notice--info">
+                                <div className="warranty-information-box suppliers-metric-card">
                                     <small>Supplier offers</small>
                                     <h2>{offers.length}</h2>
                                 </div>
                             </div>
 
-                            <div className="supplier-specification">
-                                <p className="repair-eyebrow">
+                            <div className="suppliers-specification">
+                                <p className="suppliers-eyebrow">
                                     REQUIRED SPECIFICATION
                                 </p>
                                 <p>
                                     {requirement.requiredSpecification}
                                 </p>
                             </div>
+
+                            <div className="suppliers-specification">
+                                <p className="suppliers-eyebrow">LINKED INVENTORY PART</p>
+                                {requirement.part ? (
+                                    <p>
+                                        <strong>{requirement.part.name}</strong> ({requirement.part.partCode})
+                                    </p>
+                                ) : (
+                                    <p>
+                                        Not explicitly linked yet. Purchase Orders will try fallback
+                                        matching by specification code or exact part name.
+                                    </p>
+                                )}
+
+                                {canSubmitOffers && inventoryParts.length > 0 && (
+                                    <form
+                                        onSubmit={handleLinkPart}
+                                        className="suppliers-requirement-lookup"
+                                        style={{ marginTop: 12 }}
+                                    >
+                                        <label className="warranty-field">
+                                            <span>{requirement.part ? "Update linked part" : "Link inventory part"}</span>
+                                            <select
+                                                value={linkPartId}
+                                                onChange={(event) => setLinkPartId(event.target.value)}
+                                                disabled={loading}
+                                            >
+                                                <option value="">Choose an inventory part</option>
+                                                {inventoryParts.map((item) => (
+                                                    <option key={item._id} value={item._id}>
+                                                        {item.name} ({item.partCode})
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </label>
+                                        <button
+                                            type="submit"
+                                            className="warranty-secondary-button"
+                                            disabled={
+                                                loading ||
+                                                !linkPartId ||
+                                                linkPartId === (requirement.part?._id || "")
+                                            }
+                                        >
+                                            Save Link
+                                        </button>
+                                    </form>
+                                )}
+                            </div>
                         </section>
 
                         {/* SUPPLIER RESPONSE ACTION */}
                         {canSubmitOffers && requirement.status === "open" && (
                             <section
-                                className="repair-list-card supplier-action-card"
-                                style={{ marginBottom: 22 }}
+                                className="customer-panel suppliers-action-card"
                             >
-                                <div className="repair-list-heading">
+                                <div className="customer-panel-heading">
                                     <div>
-                                        <p className="repair-eyebrow">
+                                        <p className="suppliers-eyebrow">
                                             SUPPLIER RESPONSE
                                         </p>
                                         <h2>Submit Supplier Offer</h2>
@@ -573,7 +661,7 @@ const SuppliersPage = () => {
 
                                     <button
                                         type="button"
-                                        className="repair-primary-btn"
+                                        className="warranty-primary-action"
                                         onClick={() => {
                                             setError("");
                                             setMessage("");
@@ -590,12 +678,11 @@ const SuppliersPage = () => {
 
                         {/* QUOTATION COMPARISON */}
                         <section
-                            className="repair-list-card"
-                            style={{ marginBottom: 22 }}
+                            className="customer-panel"
                         >
-                            <div className="repair-list-heading">
+                            <div className="customer-panel-heading">
                                 <div>
-                                    <p className="repair-eyebrow">
+                                    <p className="suppliers-eyebrow">
                                         QUOTATION REVIEW
                                     </p>
                                     <h2>Supplier Offers</h2>
@@ -605,14 +692,14 @@ const SuppliersPage = () => {
                                     </p>
                                 </div>
 
-                                <div className="inventory-header-actions">
-                                    <span className="inventory-total-pill">
+                                <div className="warranty-header-actions">
+                                    <span className="warranty-total-count">
                                         {offers.length} offers
                                     </span>
 
                                     <button
                                         type="button"
-                                        className="repair-secondary-btn"
+                                        className="warranty-secondary-button"
                                         onClick={compareOffers}
                                         disabled={loading}
                                     >
@@ -622,7 +709,7 @@ const SuppliersPage = () => {
                             </div>
 
                             {offers.length === 0 ? (
-                                <div className="inventory-empty-state">
+                                <div className="suppliers-empty-state">
                                     <strong>No supplier offers yet</strong>
                                     <span>
                                         Submitted supplier quotations will
@@ -630,9 +717,9 @@ const SuppliersPage = () => {
                                     </span>
                                 </div>
                             ) : (
-                                <div className="repair-table-wrapper">
+                                <div className="warranty-table-wrap">
                                     <table
-                                        className="repair-table"
+                                        className="warranty-table"
                                         aria-label="Supplier quotation comparison"
                                     >
                                         <thead>
@@ -695,12 +782,12 @@ const SuppliersPage = () => {
 
                                                         <td data-label="Eligibility">
                                                             <span
-                                                                className={`inventory-status ${
+                                                                className={`warranty-status ${
                                                                     eligible
-                                                                        ? "inventory-status--in"
+                                                                        ? "warranty-status-covered"
                                                                         : evaluation.isEligible === false
-                                                                            ? "inventory-status--out"
-                                                                            : "inventory-status--low"
+                                                                            ? "warranty-status-not-covered"
+                                                                            : "warranty-status-pending"
                                                                 }`}
                                                             >
                                                                 {eligible
@@ -711,7 +798,7 @@ const SuppliersPage = () => {
                                                             </span>
 
                                                             {evaluation.ineligibilityReasons?.length > 0 && (
-                                                                <ul className="supplier-ineligibility-list">
+                                                                <ul className="suppliers-ineligibility-list">
                                                                     {evaluation.ineligibilityReasons.map(
                                                                         (reason, index) => (
                                                                             <li key={index}>
@@ -760,12 +847,11 @@ const SuppliersPage = () => {
                                     (item.evaluation || item).isEligible === true
                             ) && (
                                 <section
-                                    className="repair-list-card supplier-action-card"
-                                    style={{ marginBottom: 22 }}
+                                    className="customer-panel suppliers-action-card"
                                 >
-                                    <div className="repair-list-heading">
+                                    <div className="customer-panel-heading">
                                         <div>
-                                            <p className="repair-eyebrow">
+                                            <p className="suppliers-eyebrow">
                                                 MANAGER REVIEW
                                             </p>
                                             <h2>Supplier Selection</h2>
@@ -778,7 +864,7 @@ const SuppliersPage = () => {
 
                                         <button
                                             type="button"
-                                            className="repair-primary-btn"
+                                            className="warranty-primary-action"
                                             onClick={() => {
                                                 setError("");
                                                 setMessage("");
@@ -794,7 +880,7 @@ const SuppliersPage = () => {
                                     </div>
 
                                     {!selectedOfferId && (
-                                        <p className="supplier-selection-hint">
+                                        <p className="suppliers-selection-hint">
                                             Select an eligible offer from the
                                             comparison table to continue.
                                         </p>
@@ -804,10 +890,10 @@ const SuppliersPage = () => {
 
                         {/* SELECTED SUPPLIER SUMMARY */}
                         {selection && (
-                            <section className="repair-list-card">
-                                <div className="repair-list-heading">
+                            <section className="customer-panel">
+                                <div className="customer-panel-heading">
                                     <div>
-                                        <p className="repair-eyebrow">
+                                        <p className="suppliers-eyebrow">
                                             FINAL PROCUREMENT DECISION
                                         </p>
                                         <h2>Selected Supplier</h2>
@@ -817,20 +903,20 @@ const SuppliersPage = () => {
                                         </p>
                                     </div>
 
-                                    <span className="inventory-status inventory-status--in">
+                                    <span className="warranty-status warranty-status-covered">
                                         {selection.status || "selected"}
                                     </span>
                                 </div>
 
-                                <div className="supplier-selected-grid">
-                                    <div className="inventory-notice inventory-notice--info">
+                                <div className="suppliers-selected-grid">
+                                    <div className="warranty-information-box suppliers-metric-card">
                                         <small>Selected supplier</small>
                                         <h2>
                                             {selection.supplierName}
                                         </h2>
                                     </div>
 
-                                    <div className="inventory-notice inventory-notice--info">
+                                    <div className="warranty-information-box suppliers-metric-card">
                                         <small>Selected total cost</small>
                                         <h2>
                                             {money(selection.totalCost)}
@@ -838,14 +924,22 @@ const SuppliersPage = () => {
                                     </div>
                                 </div>
 
-                                <div className="supplier-specification">
-                                    <p className="repair-eyebrow">
+                                <div className="suppliers-specification">
+                                    <p className="suppliers-eyebrow">
                                         SELECTION REASON
                                     </p>
                                     <p>
                                         {selection.selectionReason}
                                     </p>
                                 </div>
+                                
+                                {!selection.isPartLinked && (
+                                    <div className="warranty-alert warranty-alert-error" role="status">
+                                        This selected offer is not linked to an inventory part (
+                                        {selection.partMatchMethod || "UNLINKED"}). Link the requirement
+                                        above so Purchase Orders and Restocking Plans can use it.
+                                    </div>
+                                )}
                             </section>
                         )}
                     </>
@@ -855,7 +949,7 @@ const SuppliersPage = () => {
             {/* CREATE REQUIREMENT MODAL */}
             {requirementModalOpen && (
                 <div
-                    className="inventory-modal-backdrop"
+                    className="warranty-modal-backdrop"
                     onMouseDown={(event) => {
                         if (event.target === event.currentTarget) {
                             closeRequirementModal();
@@ -863,13 +957,13 @@ const SuppliersPage = () => {
                     }}
                 >
                     <section
-                        className="inventory-modal"
+                        className="warranty-modal"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="requirement-modal-title"
                     >
                         <form onSubmit={createRequirement}>
-                            <header className="inventory-modal-header">
+                            <header className="warranty-modal-header">
                                 <div>
                                     <h2 id="requirement-modal-title">
                                         New Supplier Requirement
@@ -882,7 +976,7 @@ const SuppliersPage = () => {
 
                                 <button
                                     type="button"
-                                    className="repair-modal-close"
+                                    className="warranty-modal-close"
                                     onClick={closeRequirementModal}
                                     disabled={loading}
                                     aria-label="Close dialog"
@@ -891,19 +985,53 @@ const SuppliersPage = () => {
                                 </button>
                             </header>
 
-                            <div className="inventory-modal-content">
+                            <div className="warranty-modal-body">
                                 {error && (
                                     <div
-                                        className="repair-alert"
+                                        className="warranty-alert warranty-alert-error"
                                         role="alert"
-                                        style={{ marginBottom: 16 }}
                                     >
                                         {error}
                                     </div>
                                 )}
 
-                                <div className="inventory-form-grid">
-                                    <label className="repair-field">
+                                <div className="warranty-form-grid">
+                                    <label className="warranty-field warranty-field-full">
+                                        <span>Linked inventory part (recommended for POs)</span>
+                                        <select
+                                            name="partId"
+                                            value={newRequirement.partId}
+                                            onChange={(event) => {
+                                                const partId = event.target.value;
+                                                const matched = inventoryParts.find(
+                                                    (item) => item._id === partId
+                                                );
+                                                setNewRequirement((current) => ({
+                                                    ...current,
+                                                    partId,
+                                                    partName:
+                                                        current.partName || (matched ? matched.name : ""),
+                                                    deviceModel:
+                                                        current.deviceModel ||
+                                                        (matched?.compatibleModels?.[0] || ""),
+                                                }));
+                                            }}
+                                            disabled={loading || inventoryPartsLoading}
+                                        >
+                                            <option value="">
+                                                {inventoryPartsLoading
+                                                    ? "Loading inventory parts..."
+                                                    : "Not linked (optional)"}
+                                            </option>
+                                            {inventoryParts.map((item) => (
+                                                <option key={item._id} value={item._id}>
+                                                    {item.name} ({item.partCode})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+
+                                    <label className="warranty-field">
                                         <span>Part name <i>*</i></span>
                                         <input
                                             autoFocus
@@ -917,7 +1045,7 @@ const SuppliersPage = () => {
                                         />
                                     </label>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>Device model <i>*</i></span>
                                         <input
                                             name="deviceModel"
@@ -930,7 +1058,7 @@ const SuppliersPage = () => {
                                         />
                                     </label>
 
-                                    <label className="repair-field inventory-field-full">
+                                    <label className="warranty-field warranty-field-full">
                                         <span>Required specification <i>*</i></span>
                                         <textarea
                                             name="requiredSpecification"
@@ -944,7 +1072,7 @@ const SuppliersPage = () => {
                                         />
                                     </label>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>Specification code <i>*</i></span>
                                         <input
                                             name="specificationCode"
@@ -957,7 +1085,7 @@ const SuppliersPage = () => {
                                         />
                                     </label>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>Required quantity <i>*</i></span>
                                         <input
                                             type="number"
@@ -973,11 +1101,10 @@ const SuppliersPage = () => {
                                 </div>
 
                                 <div
-                                    className="inventory-notice inventory-notice--info"
-                                    style={{ marginTop: 20 }}
+                                    className="warranty-information-box suppliers-modal-note"
                                 >
                                     <strong>Requirement information</strong>
-                                    <p style={{ margin: "6px 0 0", lineHeight: 1.6 }}>
+                                    <p>
                                         Supplier offers will be evaluated against
                                         the specification and quantity entered here.
                                         Check these details before creating the requirement.
@@ -985,10 +1112,10 @@ const SuppliersPage = () => {
                                 </div>
                             </div>
 
-                            <footer className="inventory-modal-footer">
+                            <footer className="warranty-modal-footer">
                                 <button
                                     type="button"
-                                    className="repair-secondary-btn"
+                                    className="warranty-secondary-button"
                                     onClick={closeRequirementModal}
                                     disabled={loading}
                                 >
@@ -997,7 +1124,7 @@ const SuppliersPage = () => {
 
                                 <button
                                     type="submit"
-                                    className="repair-primary-btn"
+                                    className="warranty-primary-action"
                                     disabled={loading}
                                 >
                                     {loading ? "Creating…" : "Create"}
@@ -1011,7 +1138,7 @@ const SuppliersPage = () => {
             {/* SUBMIT SUPPLIER OFFER MODAL */}
             {offerModalOpen && (
                 <div
-                    className="inventory-modal-backdrop"
+                    className="warranty-modal-backdrop"
                     onMouseDown={(event) => {
                         if (event.target === event.currentTarget) {
                             closeOfferModal();
@@ -1019,13 +1146,13 @@ const SuppliersPage = () => {
                     }}
                 >
                     <section
-                        className="inventory-modal"
+                        className="warranty-modal"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="offer-modal-title"
                     >
                         <form onSubmit={submitOffer}>
-                            <header className="inventory-modal-header">
+                            <header className="warranty-modal-header">
                                 <div>
                                     <h2 id="offer-modal-title">
                                         Submit Supplier Offer
@@ -1038,7 +1165,7 @@ const SuppliersPage = () => {
 
                                 <button
                                     type="button"
-                                    className="repair-modal-close"
+                                    className="warranty-modal-close"
                                     onClick={closeOfferModal}
                                     disabled={loading}
                                     aria-label="Close dialog"
@@ -1047,19 +1174,18 @@ const SuppliersPage = () => {
                                 </button>
                             </header>
 
-                            <div className="inventory-modal-content">
+                            <div className="warranty-modal-body">
                                 {error && (
                                     <div
-                                        className="repair-alert"
+                                        className="warranty-alert warranty-alert-error"
                                         role="alert"
-                                        style={{ marginBottom: 16 }}
                                     >
                                         {error}
                                     </div>
                                 )}
 
-                                <div className="inventory-form-grid">
-                                    <label className="repair-field">
+                                <div className="warranty-form-grid">
+                                    <label className="warranty-field">
                                         <span>Supplier name <i>*</i></span>
                                         <input
                                             autoFocus
@@ -1073,7 +1199,7 @@ const SuppliersPage = () => {
                                         />
                                     </label>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>Offered specification <i>*</i></span>
                                         <input
                                             name="offeredSpecification"
@@ -1085,7 +1211,7 @@ const SuppliersPage = () => {
                                         />
                                     </label>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>Specification code <i>*</i></span>
                                         <input
                                             name="specificationCode"
@@ -1097,7 +1223,7 @@ const SuppliersPage = () => {
                                         />
                                     </label>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>Offered quantity <i>*</i></span>
                                         <input
                                             type="number"
@@ -1111,7 +1237,7 @@ const SuppliersPage = () => {
                                         />
                                     </label>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>Unit price (BDT) <i>*</i></span>
                                         <input
                                             type="number"
@@ -1125,7 +1251,7 @@ const SuppliersPage = () => {
                                         />
                                     </label>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>Delivery charge (BDT) <i>*</i></span>
                                         <input
                                             type="number"
@@ -1139,7 +1265,7 @@ const SuppliersPage = () => {
                                         />
                                     </label>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>Expected delivery date <i>*</i></span>
                                         <input
                                             type="date"
@@ -1151,7 +1277,7 @@ const SuppliersPage = () => {
                                         />
                                     </label>
 
-                                    <label className="repair-field">
+                                    <label className="warranty-field">
                                         <span>Warranty terms <i>*</i></span>
                                         <input
                                             name="warrantyTerms"
@@ -1165,11 +1291,10 @@ const SuppliersPage = () => {
                                 </div>
 
                                 <div
-                                    className="inventory-notice inventory-notice--info"
-                                    style={{ marginTop: 20 }}
+                                    className="warranty-information-box suppliers-modal-note"
                                 >
                                     <strong>Quotation reminder</strong>
-                                    <p style={{ margin: "6px 0 0", lineHeight: 1.6 }}>
+                                    <p>
                                         Check the offered specification and quantity
                                         carefully. The system evaluates the offer
                                         against the original requirement.
@@ -1177,10 +1302,10 @@ const SuppliersPage = () => {
                                 </div>
                             </div>
 
-                            <footer className="inventory-modal-footer">
+                            <footer className="warranty-modal-footer">
                                 <button
                                     type="button"
-                                    className="repair-secondary-btn"
+                                    className="warranty-secondary-button"
                                     onClick={closeOfferModal}
                                     disabled={loading}
                                 >
@@ -1189,7 +1314,7 @@ const SuppliersPage = () => {
 
                                 <button
                                     type="submit"
-                                    className="repair-primary-btn"
+                                    className="warranty-primary-action"
                                     disabled={loading}
                                 >
                                     {loading ? "Submitting…" : "Submit"}
@@ -1203,7 +1328,7 @@ const SuppliersPage = () => {
             {/* RECORD SUPPLIER SELECTION MODAL */}
             {selectionModalOpen && (
                 <div
-                    className="inventory-modal-backdrop"
+                    className="warranty-modal-backdrop"
                     onMouseDown={(event) => {
                         if (event.target === event.currentTarget) {
                             closeSelectionModal();
@@ -1211,15 +1336,15 @@ const SuppliersPage = () => {
                     }}
                 >
                     <section
-                        className="inventory-modal"
+                        className="warranty-modal"
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="selection-modal-title"
                     >
                         <form onSubmit={selectOffer}>
-                            <header className="inventory-modal-header">
+                            <header className="warranty-modal-header">
                                 <div>
-                                    <p className="repair-eyebrow">
+                                    <p className="warranty-modal-eyebrow">
                                         MANAGER REVIEW
                                     </p>
                                     <h2 id="selection-modal-title">
@@ -1233,7 +1358,7 @@ const SuppliersPage = () => {
 
                                 <button
                                     type="button"
-                                    className="repair-modal-close"
+                                    className="warranty-modal-close"
                                     onClick={closeSelectionModal}
                                     disabled={loading}
                                     aria-label="Close dialog"
@@ -1242,24 +1367,23 @@ const SuppliersPage = () => {
                                 </button>
                             </header>
 
-                            <div className="inventory-modal-content">
+                            <div className="warranty-modal-body">
                                 {error && (
                                     <div
-                                        className="repair-alert"
+                                        className="warranty-alert warranty-alert-error"
                                         role="alert"
-                                        style={{ marginBottom: 16 }}
                                     >
                                         {error}
                                     </div>
                                 )}
 
                                 {selectedOffer ? (
-                                    <div className="supplier-selection-preview">
-                                        <p className="repair-eyebrow">
+                                    <div className="suppliers-selection-preview">
+                                        <p className="suppliers-eyebrow">
                                             SELECTED QUOTATION
                                         </p>
 
-                                        <div className="supplier-selection-preview-grid">
+                                        <div className="suppliers-selection-preview-grid">
                                             <div>
                                                 <small>Supplier</small>
                                                 <strong>
@@ -1292,13 +1416,13 @@ const SuppliersPage = () => {
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="repair-alert" role="alert">
+                                    <div className="warranty-alert warranty-alert-error" role="alert">
                                         Please select an eligible supplier offer
                                         from the comparison table first.
                                     </div>
                                 )}
 
-                                <label className="repair-field supplier-selection-reason">
+                                <label className="warranty-field">
                                     <span>Selection reason <i>*</i></span>
 
                                     <textarea
@@ -1321,10 +1445,10 @@ const SuppliersPage = () => {
                                 </label>
                             </div>
 
-                            <footer className="inventory-modal-footer">
+                            <footer className="warranty-modal-footer">
                                 <button
                                     type="button"
-                                    className="repair-secondary-btn"
+                                    className="warranty-secondary-button"
                                     onClick={closeSelectionModal}
                                     disabled={loading}
                                 >
@@ -1333,7 +1457,7 @@ const SuppliersPage = () => {
 
                                 <button
                                     type="submit"
-                                    className="repair-primary-btn"
+                                    className="warranty-primary-action"
                                     disabled={
                                         loading ||
                                         !selectedOfferId ||

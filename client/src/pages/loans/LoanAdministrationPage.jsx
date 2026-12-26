@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import API from "../../services/authService";
-import { getSession, clearSession } from "../../utils/authSession";
+import { getSession } from "../../utils/authSession";
 
 import LoanDeviceManagement from "../../features/loan-devices/LoanDeviceManagement";
 import LoanRequestManagement from "../../features/loan-devices/LoanRequestManagement";
@@ -19,7 +19,7 @@ function errorMessage(error) {
 }
 
 function LoanAdministrationPage() {
-    const [session, setSession] = useState(getSession);
+    const [session] = useState(getSession);
 
     const [pool, setPool] = useState({
         version: -1,
@@ -163,21 +163,6 @@ function LoanAdministrationPage() {
     function handleWorkflowChange() {
         setPoolVersion((value) => value + 1);
         setWorkflowVersion((value) => value + 1);
-    }
-
-    function handleSignOut() {
-        clearSession();
-        setSession(null);
-
-        setPool({
-            version: -1,
-            devices: [],
-            error: "",
-        });
-
-        setPoolVersion(0);
-        setNotice("");
-        setAccessBlocked(false);
     }
 
     return (

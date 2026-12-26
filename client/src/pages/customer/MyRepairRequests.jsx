@@ -434,6 +434,8 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
     const [decisionError, setDecisionError] = useState("");
     const [decisionSuccess, setDecisionSuccess] = useState("");
 
+    const [now] = useState(() => Date.now());
+
     useEffect(() => {
         let cancelled = false;
         const objectUrls = [];
@@ -512,7 +514,7 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
 
     const isLatestQuoteExpired =
         Boolean(latestQuote?.validUntil) &&
-        new Date(latestQuote.validUntil).getTime() <= Date.now();
+        new Date(latestQuote.validUntil).getTime() <= now;
 
     const submitQuotationDecision = async (decision) => {
         if (!canRespond || !latestQuote || decisionBusy) return;
@@ -799,7 +801,7 @@ function CaseDetailsModal({ caseId, onClose, onUpdated }) {
                                                 quote.status === "Pending" &&
                                                 Boolean(quote.validUntil) &&
                                                 new Date(quote.validUntil).getTime() <=
-                                                    Date.now();
+                                                    now
 
                                             return (
                                                 <article

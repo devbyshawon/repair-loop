@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import API from "../services/authService";
 import "../styles/settings.css";
 

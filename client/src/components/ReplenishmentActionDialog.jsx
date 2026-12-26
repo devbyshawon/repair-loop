@@ -1,15 +1,34 @@
-
 import { useEffect, useRef, useState } from "react";
 
 import {
+    formatReplenishmentDate,
     parseReplenishmentQuantity,
     replenishmentError,
     replenishmentOutcomeUncertain,
 } from "../utils/replenishmentUtils";
 
+const formatBdt = (minorAmount) => {
+    if (!Number.isSafeInteger(minorAmount)) {
+        return "—";
+    }
+
+    return new Intl.NumberFormat("en-BD", {
+        style: "currency",
+        currency: "BDT",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(minorAmount / 100);
+};
+
+const normalizeText = (value) =>
+    typeof value === "string" ? value.trim().toLowerCase() : "";
+
 function AlertMessage({ type = "info", children }) {
     return (
-        <div className={`replenishment-alert replenishment-alert-${type}`} role="status">
+        <div
+            className={`replenishment-alert replenishment-alert-${type}`}
+            role="status"
+        >
             <span>{children}</span>
         </div>
     );
@@ -23,13 +42,7 @@ function LoadingIndicator() {
     );
 }
 
-function FormField({
-    id,
-    label,
-    required = false,
-    hint,
-    children,
-}) {
+function FormField({ id, label, required = false, hint, children }) {
     return (
         <div className="replenishment-field">
             <label htmlFor={id}>
@@ -37,11 +50,7 @@ function FormField({
                 {required && <span aria-hidden="true"> *</span>}
             </label>
             {children}
-            {hint && (
-                <span className="replenishment-field-hint">
-                    {hint}
-                </span>
-            )}
+            {hint && <span className="replenishment-field-hint">{hint}</span>}
         </div>
     );
 }
@@ -81,12 +90,9 @@ export default function ReplenishmentActionDialog({
             .then(async ([planResult, session, purchasing]) => {
                 let loadedOffers = [];
 
-                if (
-                    !isReview &&
-                    session.permissions?.canPreparePlans
-                ) {
+                if (!isReview && session.permissions?.canPreparePlans) {
                     const result = await api.getOffers();
-                    loadedOffers = result.data;
+                    loadedOffers = result.data || [];
                 }
 
                 if (!active) return;
@@ -123,27 +129,52 @@ export default function ReplenishmentActionDialog({
         String(creatorId) !== String(currentUserId);
 
     const canOrder =
-        permissions?.canPreparePlans &&
-        plan?.status === "APPROVED";
+        permissions?.canPreparePlans && plan?.status === "APPROVED";
 
     const availableItems =
-        context?.purchasing?.items?.filter(
-            (item) => item.remainingQuantity > 0
-        ) || [];
+        context?.purchasing?.items?.filter((item) => item.remainingQuantity > 0) ||
+        [];
 
-    const selectedItem = availableItems.find(
-        (item) => item.itemId === itemId
-    );
+    const selectedItem = availableItems.find((item) => item.itemId === itemId);
 
-    const matchingOffers = offers.filter(
-        (offer) =>
-            String(offer.part?._id) ===
-            String(selectedItem?.partId)
-    );
+    const matchingOffers = selectedItem
+        ? offers.filter(
+              (offer) =>
+                  Boolean(offer.part?._id) &&
+                  String(offer.part._id) === String(selectedItem.partId)
+          )
+        : [];
+
+    const potentialUnlinkedOffers = selectedItem
+        ? offers.filter((offer) => {
+              if (offer.part?._id) return false;
+              const codeMatch =
+                  normalizeText(offer.specificationCode) &&
+                  normalizeText(offer.specificationCode) ===
+                      normalizeText(selectedItem.partCode);
+              const nameMatch =
+                  normalizeText(offer.partName) &&
+                  normalizeText(offer.partName) ===
+                      normalizeText(selectedItem.partName);
+              return codeMatch || nameMatch;
+          })
+        : [];
 
     const selectedOffer = matchingOffers.find(
         (offer) => offer.reference === offerReference
     );
+
+    const offerRemainingQuantity = selectedOffer
+        ? Math.min(
+              selectedOffer.offeredQuantity,
+              selectedOffer.remainingQuantity ?? selectedOffer.offeredQuantity
+          )
+        : 0;
+
+    const maxOrderQuantity =
+        selectedItem && selectedOffer
+            ? Math.min(selectedItem.remainingQuantity, offerRemainingQuantity)
+            : 0;
 
     const quantity = parseReplenishmentQuantity(quantityText);
 
@@ -157,10 +188,10 @@ export default function ReplenishmentActionDialog({
         canOrder &&
         selectedItem &&
         selectedOffer &&
+        maxOrderQuantity > 0 &&
         quantity !== null &&
         quantity > 0 &&
-        quantity <= selectedItem.remainingQuantity &&
-        quantity <= selectedOffer.offeredQuantity &&
+        quantity <= maxOrderQuantity &&
         Number.isSafeInteger(totalMinor) &&
         totalMinor >= 0;
 
@@ -193,15 +224,11 @@ export default function ReplenishmentActionDialog({
                         : "Restocking plan rejected."
                 );
             } else {
-                const result = await api.createOrder(
-                    planId,
-                    itemId,
-                    {
-                        offerReference,
-                        orderedQuantity: quantity,
-                        operationKey,
-                    }
-                );
+                const result = await api.createOrder(planId, itemId, {
+                    offerReference,
+                    orderedQuantity: quantity,
+                    operationKey,
+                });
 
                 onCompleted(
                     `Purchase order ${result.data.orderNumber} prepared. Continue its approval in Purchase Orders.`
@@ -219,14 +246,24 @@ export default function ReplenishmentActionDialog({
         }
     };
 
+    const offerOptionLabel = (offer) => {
+        const remaining = Math.min(
+            offer.offeredQuantity,
+            offer.remainingQuantity ?? offer.offeredQuantity
+        );
+        const code = offer.specificationCode || offer.part?.partCode || "";
+        const sourceTag = offer.source === "DEMO" ? " [Demo]" : "";
+        const statusTag =
+            remaining <= 0 ? "Fully ordered" : `${remaining} rem.`;
+
+        return `${offer.supplierName}${code ? ` — ${code}` : ""} | ${statusTag} | ${formatBdt(offer.unitCostMinor)}/unit${sourceTag}`;
+    };
+
     return (
         <div
             className="replenishment-action-backdrop"
             onMouseDown={(event) => {
-                if (
-                    event.target === event.currentTarget &&
-                    !saving
-                ) {
+                if (event.target === event.currentTarget && !saving) {
                     onClose();
                 }
             }}
@@ -263,17 +300,13 @@ export default function ReplenishmentActionDialog({
                 <div className="replenishment-modal-body">
                     {loading && <LoadingIndicator />}
 
-                    {error && (
-                        <AlertMessage type="error">
-                            {error}
-                        </AlertMessage>
-                    )}
+                    {error && <AlertMessage type="error">{error}</AlertMessage>}
 
                     {locked && (
                         <AlertMessage type="warning">
-                            Close this form and refresh the plan details.
-                            Check the recorded decision or linked orders
-                            before trying again.
+                            Close this form and refresh the plan details. Check
+                            the recorded decision or linked orders before trying
+                            again.
                         </AlertMessage>
                     )}
 
@@ -286,7 +319,9 @@ export default function ReplenishmentActionDialog({
 
                             {isReview ? (
                                 <>
-                                    <AlertMessage type={canReview ? "info" : "warning"}>
+                                    <AlertMessage
+                                        type={canReview ? "info" : "warning"}
+                                    >
                                         {canReview
                                             ? "Review the plan quantities before recording your decision. Approval does not place an order or change stock."
                                             : "You cannot review this plan. It must be pending and created by another user."}
@@ -330,7 +365,9 @@ export default function ReplenishmentActionDialog({
                                                 value={reviewReason}
                                                 disabled={disabled || !canReview}
                                                 onChange={(event) =>
-                                                    setReviewReason(event.target.value)
+                                                    setReviewReason(
+                                                        event.target.value
+                                                    )
                                                 }
                                                 placeholder="Enter the reason for your decision..."
                                             />
@@ -339,7 +376,9 @@ export default function ReplenishmentActionDialog({
                                 </>
                             ) : (
                                 <>
-                                    <AlertMessage type={canOrder ? "info" : "warning"}>
+                                    <AlertMessage
+                                        type={canOrder ? "info" : "warning"}
+                                    >
                                         {canOrder
                                             ? "Prepare one order using a selected supplier offer. The order will still require F6 Manager approval. No email is sent here."
                                             : "Only an approved plan can be used to prepare orders by authorised staff."}
@@ -379,8 +418,9 @@ export default function ReplenishmentActionDialog({
                                                         key={item.itemId}
                                                         value={item.itemId}
                                                     >
-                                                        {item.partName}
-                                                        {" — remaining: "}
+                                                        {item.partName} (
+                                                        {item.partCode}) —
+                                                        remaining:{" "}
                                                         {item.remainingQuantity}
                                                     </option>
                                                 ))}
@@ -400,9 +440,30 @@ export default function ReplenishmentActionDialog({
                                                     !canOrder ||
                                                     !selectedItem
                                                 }
-                                                onChange={(event) =>
-                                                    setOfferReference(event.target.value)
-                                                }
+                                                onChange={(event) => {
+                                                    const nextRef =
+                                                        event.target.value;
+                                                    const nextOffer =
+                                                        matchingOffers.find(
+                                                            (offer) =>
+                                                                offer.reference ===
+                                                                nextRef
+                                                        );
+                                                    const nextRemaining = nextOffer
+                                                        ? Math.min(
+                                                              selectedItem.remainingQuantity,
+                                                              nextOffer.offeredQuantity,
+                                                              nextOffer.remainingQuantity ??
+                                                                  nextOffer.offeredQuantity
+                                                          )
+                                                        : 0;
+                                                    setOfferReference(nextRef);
+                                                    setQuantityText(
+                                                        nextRemaining > 0
+                                                            ? "1"
+                                                            : "0"
+                                                    );
+                                                }}
                                             >
                                                 <option value="">
                                                     Select an offer
@@ -413,30 +474,91 @@ export default function ReplenishmentActionDialog({
                                                         key={offer.reference}
                                                         value={offer.reference}
                                                     >
-                                                        {offer.supplierName}
-                                                        {" — "}
-                                                        {offer.reference}
+                                                        {offerOptionLabel(offer)}
                                                     </option>
                                                 ))}
                                             </select>
                                         </FormField>
 
-                                        {selectedItem && matchingOffers.length === 0 && (
-                                            <AlertMessage type="warning">
-                                                No selected supplier offer is
-                                                available for this part. Complete
-                                                supplier comparison and selection first.
-                                            </AlertMessage>
-                                        )}
+                                        {selectedItem &&
+                                            matchingOffers.length === 0 &&
+                                            potentialUnlinkedOffers.length > 0 && (
+                                                <AlertMessage type="warning">
+                                                    Found selected offer from{" "}
+                                                    <strong>
+                                                        {
+                                                            potentialUnlinkedOffers[0]
+                                                                .supplierName
+                                                        }
+                                                    </strong>{" "}
+                                                    (
+                                                    {potentialUnlinkedOffers[0]
+                                                        .specificationCode ||
+                                                        "no code"}
+                                                    ), but it is not linked to
+                                                    this inventory part (
+                                                    {
+                                                        potentialUnlinkedOffers[0]
+                                                            .partMatchMethod
+                                                    }
+                                                    ). Link it in Supplier
+                                                    Quotation Comparison first.
+                                                </AlertMessage>
+                                            )}
+
+                                        {selectedItem &&
+                                            matchingOffers.length === 0 &&
+                                            potentialUnlinkedOffers.length ===
+                                                0 && (
+                                                <AlertMessage type="warning">
+                                                    No selected supplier offer is
+                                                    available for this part.
+                                                    Complete supplier comparison
+                                                    and selection first.
+                                                </AlertMessage>
+                                            )}
+
+                                        {selectedOffer &&
+                                            offerRemainingQuantity <= 0 && (
+                                                <AlertMessage type="warning">
+                                                    This selected supplier offer
+                                                    has no remaining requirement
+                                                    allowance left.
+                                                </AlertMessage>
+                                            )}
+
+                                        {selectedOffer &&
+                                            selectedOffer.source === "F3" &&
+                                            selectedOffer.partMatchMethod !==
+                                                "EXPLICIT" && (
+                                                <AlertMessage type="info">
+                                                    Matched to{" "}
+                                                    <strong>
+                                                        {
+                                                            selectedOffer.part
+                                                                .partCode
+                                                        }
+                                                    </strong>{" "}
+                                                    via fallback matching (
+                                                    {
+                                                        selectedOffer.partMatchMethod
+                                                    }
+                                                    ). Explicit linking is
+                                                    recommended in Supplier
+                                                    Quotation Comparison.
+                                                </AlertMessage>
+                                            )}
 
                                         <FormField
                                             id="replenishment-order-quantity"
                                             label="Order Quantity"
                                             required
                                             hint={
-                                                selectedItem
-                                                    ? `Plan allowance: ${selectedItem.remainingQuantity}`
-                                                    : "Select a plan item."
+                                                selectedOffer
+                                                    ? `Plan remaining: ${selectedItem.remainingQuantity} · Offer remaining: ${offerRemainingQuantity}`
+                                                    : selectedItem
+                                                      ? `Plan allowance: ${selectedItem.remainingQuantity}`
+                                                      : "Select a plan item."
                                             }
                                         >
                                             <input
@@ -447,10 +569,13 @@ export default function ReplenishmentActionDialog({
                                                 disabled={
                                                     disabled ||
                                                     !canOrder ||
-                                                    !selectedOffer
+                                                    !selectedOffer ||
+                                                    maxOrderQuantity <= 0
                                                 }
                                                 onChange={(event) =>
-                                                    setQuantityText(event.target.value)
+                                                    setQuantityText(
+                                                        event.target.value
+                                                    )
                                                 }
                                             />
                                         </FormField>
@@ -459,6 +584,62 @@ export default function ReplenishmentActionDialog({
                                     {selectedOffer && (
                                         <section className="replenishment-form-section">
                                             <h3>Supplier Offer Summary</h3>
+
+                                            <div>
+                                                <span className="replenishment-detail-label">
+                                                    Source
+                                                </span>
+                                                <span className="replenishment-detail-value">
+                                                    {selectedOffer.source === "F3"
+                                                        ? "Supplier Comparison (F3)"
+                                                        : "Demo Fixture"}
+                                                </span>
+                                            </div>
+
+                                            <div>
+                                                <span className="replenishment-detail-label">
+                                                    Specification Code
+                                                </span>
+                                                <span className="replenishment-detail-value">
+                                                    {selectedOffer.specificationCode ||
+                                                        "—"}
+                                                </span>
+                                            </div>
+
+                                            <div>
+                                                <span className="replenishment-detail-label">
+                                                    Specification
+                                                </span>
+                                                <span className="replenishment-detail-value">
+                                                    {selectedOffer.specification}
+                                                </span>
+                                            </div>
+
+                                            <div>
+                                                <span className="replenishment-detail-label">
+                                                    Unit Price / Delivery
+                                                </span>
+                                                <span className="replenishment-detail-value">
+                                                    {formatBdt(
+                                                        selectedOffer.unitCostMinor
+                                                    )}{" "}
+                                                    /{" "}
+                                                    {formatBdt(
+                                                        selectedOffer.deliveryChargeMinor
+                                                    )}
+                                                </span>
+                                            </div>
+
+                                            <div>
+                                                <span className="replenishment-detail-label">
+                                                    Expected Delivery
+                                                </span>
+                                                <span className="replenishment-detail-value">
+                                                    {formatReplenishmentDate(
+                                                        selectedOffer.expectedDeliveryDate
+                                                    )}
+                                                </span>
+                                            </div>
 
                                             <div>
                                                 <span className="replenishment-detail-label">
@@ -476,20 +657,15 @@ export default function ReplenishmentActionDialog({
                                                             Order Total
                                                         </span>
                                                         <strong>
-                                                            {new Intl.NumberFormat(
-                                                                "en-BD",
-                                                                {
-                                                                    style: "currency",
-                                                                    currency: "BDT",
-                                                                }
-                                                            ).format(totalMinor / 100)}
+                                                            {formatBdt(totalMinor)}
                                                         </strong>
                                                     </div>
                                                 )}
 
                                             <p className="replenishment-section-description">
                                                 Supplier requirement and offer
-                                                limits are checked again when saving.
+                                                limits are checked again when
+                                                saving.
                                             </p>
                                         </section>
                                     )}
@@ -515,20 +691,18 @@ export default function ReplenishmentActionDialog({
                         type="button"
                         className="replenishment-primary-btn"
                         disabled={
-                            disabled ||
-                            !(isReview ? validReview : validOrder)
+                            disabled || !(isReview ? validReview : validOrder)
                         }
                         onClick={submit}
                     >
                         {saving
                             ? "Processing..."
                             : isReview
-                                ? "Save Decision"
-                                : "Prepare Order"}
+                              ? "Save Decision"
+                              : "Prepare Order"}
                     </button>
                 </footer>
             </section>
         </div>
     );
 }
-

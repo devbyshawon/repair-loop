@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
 import { getPayments } from "../services/paymentService";
 import { formatBDT, formatInvoiceDate } from "../services/invoicingService";
-
 import "../styles/payment.css";
-import "../styles/f7-rebuild.css";
 
-const PaymentHistorySection = ({ invoiceId }) => {
+const PaymentHistorySection = ({
+    invoiceId,
+    refreshKey = 0,
+    onSelectPayment,
+}) => {
     const [payments, setPayments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
+        if (!invoiceId) return undefined;
+
         let active = true;
 
         const loadPayments = async () => {
@@ -29,7 +32,7 @@ const PaymentHistorySection = ({ invoiceId }) => {
                 if (active) {
                     setError(
                         err.response?.data?.message ||
-                        "Unable to load payment history."
+                            "Unable to load payment history."
                     );
                 }
             } finally {
@@ -42,41 +45,52 @@ const PaymentHistorySection = ({ invoiceId }) => {
         return () => {
             active = false;
         };
-    }, [invoiceId]);
+    }, [invoiceId, refreshKey]);
+
+    const getStatusClass = (status) =>
+        String(status || "unknown")
+            .toLowerCase()
+            .replace(/\s+/g, "-");
 
     return (
-        <section className="intake-assessment-card">
-            <div className="intake-section-heading">
+        <section className="f7-card">
+            <div className="f7-section-heading">
                 <div>
-                    <span className="intake-eyebrow">TRANSACTIONS</span>
-                    <h2>Payment History</h2>
-                    <p>Transactions associated with this invoice.</p>
+                    <span className="f7-eyebrow">Transactions</span>
+                    <h3>Payment History</h3>
+                    <p>Payments recorded against this invoice.</p>
                 </div>
+
                 {!loading && !error && (
-                    <span>{payments.length} transactions</span>
+                    <span className="f7-count-pill">
+                        {payments.length}{" "}
+                        {payments.length === 1 ? "transaction" : "transactions"}
+                    </span>
                 )}
             </div>
 
             {loading ? (
-                <div className="intake-case-card repair-list-card">
+                <div className="f7-state">
+                    <div className="f7-spinner" aria-hidden="true" />
                     <p>Loading payment history...</p>
                 </div>
             ) : error ? (
-                <div className="repair-alert" role="alert">
+                <div className="f7-alert" role="alert">
                     <h3>Unable to load payment history</h3>
                     <p>{error}</p>
                 </div>
             ) : payments.length === 0 ? (
-                <div className="intake-case-card repair-list-card">
+                <div className="f7-state">
+                    <div className="f7-state-icon" aria-hidden="true">৳</div>
                     <h3>No payment transactions yet</h3>
                     <p>
-                        No payment transactions have been recorded for this
-                        invoice.
+                        Payments recorded for this invoice will appear here
+                        automatically.
                     </p>
                 </div>
             ) : (
-                <div className="intake-table-wrapper repair-table-wrapper">
-                    <table className="intake-case-table repair-table f7-data-table">
+                <div className="f7-table-wrap">
+                    <table className="f7-table">
                         <thead>
                             <tr>
                                 <th>Transaction ID</th>
@@ -85,16 +99,18 @@ const PaymentHistorySection = ({ invoiceId }) => {
                                 <th>Amount</th>
                                 <th>Date</th>
                                 <th>Status</th>
-                                <th>Details</th>
+                                <th className="f7-align-right">Details</th>
                             </tr>
                         </thead>
                         <tbody>
                             {payments.map((payment) => (
                                 <tr key={payment._id}>
                                     <td data-label="Transaction ID">
-                                        <strong>
-                                            {payment.transactionId || "—"}
-                                        </strong>
+                                        <div className="f7-cell-primary">
+                                            <strong>
+                                                {payment.transactionId || "—"}
+                                            </strong>
+                                        </div>
                                     </td>
                                     <td data-label="Type">
                                         {payment.paymentType || "—"}
@@ -103,7 +119,7 @@ const PaymentHistorySection = ({ invoiceId }) => {
                                         {payment.paymentMethod || "—"}
                                     </td>
                                     <td data-label="Amount">
-                                        <strong>
+                                        <strong className="f7-money">
                                             {formatBDT(payment.amountPaisa)}
                                         </strong>
                                     </td>
@@ -114,20 +130,35 @@ const PaymentHistorySection = ({ invoiceId }) => {
                                     </td>
                                     <td data-label="Status">
                                         <span
-                                            className={`intake-status ${String(
-                                                payment.status || ""
-                                            ).toLowerCase().replace(/\s+/g, "-")}`}
+                                            className={`f7-status ${getStatusClass(
+                                                payment.status
+                                            )}`}
                                         >
-                                            {payment.status}
+                                            {payment.status || "Unknown"}
                                         </span>
                                     </td>
-                                    <td data-label="Details">
-                                        <Link
-                                            to={`/payments/${payment._id}`}
-                                            className="repair-primary-btn"
-                                        >
-                                            View Details
-                                        </Link>
+                                    <td
+                                        data-label="Details"
+                                        className="f7-align-right"
+                                    >
+                                        {onSelectPayment ? (
+                                            <button
+                                                type="button"
+                                                className="f7-table-btn"
+                                                onClick={() =>
+                                                    onSelectPayment(payment._id)
+                                                }
+                                            >
+                                                View Details
+                                            </button>
+                                        ) : (
+                                            <Link
+                                                to={`/payments/${payment._id}`}
+                                                className="f7-table-btn"
+                                            >
+                                                View Details
+                                            </Link>
+                                        )}
                                     </td>
                                 </tr>
                             ))}

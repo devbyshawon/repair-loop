@@ -4,8 +4,7 @@ import { getComplaints } from "../../services/complaintService";
 import ComplaintCreatePage from "./ComplaintCreatePage";
 import ComplaintDetailsPage from "./ComplaintDetailsPage";
 import SidebarIcon from "../../components/auth/dashboard/SidebarIcon";
-import "../../styles/invoicing.css";
-import "../../styles/f7-rebuild.css";
+import "../../styles/repair-warranty.css";
 import "../../styles/complaints.css";
 
 const STATUSES = [
@@ -168,7 +167,7 @@ export default function ComplaintListPage() {
     };
 
     return (
-        <div className="farah-intake admin-intake repair-page f7-finance-page f14-page">
+        <div className="farah-intake admin-intake repair-page f14-page">
             <header className="intake-page-header f14-page-header">
                 <div>
                     <p className="intake-eyebrow">

@@ -363,7 +363,6 @@ export default function IntakeWorkspace() {
                         </div>
 
                         <NewCase
-                            user={user}
                             done={createCase}
                             onCancel={() => setShowCreateModal(false)}
                         />
@@ -813,7 +812,7 @@ function IntakePhotoPreview({ file }) {
     );
 }
 
-function NewCase({ done, user, onCancel }) {
+function NewCase({ done, onCancel }) {
     const [step, setStep] = useState(0);
 
     const [form, setForm] = useState(() => ({
@@ -1630,31 +1629,5 @@ function Field({ label, value, onChange, area, ...props }) {
                 />
             )}
         </label>
-    );
-}
-
-function Select({ label, value, onChange, options }) {
-    return (
-        <label>
-            <span>{label}</span>
-
-            <select
-                value={value}
-                onChange={e => onChange(e.target.value)}
-            >
-                {options.map(x => (
-                    <option key={x}>{x}</option>
-                ))}
-            </select>
-        </label>
-    );
-}
-
-function Step({ n, title }) {
-    return (
-        <div className="step">
-            <i>{n}</i>
-            <h2>{title}</h2>
-        </div>
     );
 }

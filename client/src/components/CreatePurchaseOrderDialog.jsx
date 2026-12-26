@@ -14,12 +14,32 @@ function Notice({ type = "info", children }) {
     );
 }
 
+const matchMethodLabel = (method) => {
+    switch (method) {
+        case "EXPLICIT":
+            return "explicit requirement link";
+        case "SPECIFICATION_CODE":
+            return "specification code";
+        case "PART_NAME":
+            return "exact part name";
+        case "AMBIGUOUS_NAME":
+            return "ambiguous part name";
+        case "MISSING_LINKED_PART":
+            return "missing linked part";
+        case "DEMO":
+            return "demo fixture";
+        default:
+            return "unlinked";
+    }
+};
+
 export default function CreatePurchaseOrderDialog({
     api,
     onClose,
     onCreated,
 }) {
     const [offers, setOffers] = useState([]);
+    const [emptyMessage, setEmptyMessage] = useState("");
     const [offerReference, setOfferReference] = useState("");
     const [quantity, setQuantity] = useState("1");
     const [loading, setLoading] = useState(true);
@@ -31,14 +51,24 @@ export default function CreatePurchaseOrderDialog({
         (offer) => offer.reference === offerReference
     );
 
+    const isLinked = Boolean(selectedOffer?.part?._id);
+    const remainingOfferQty = selectedOffer
+        ? Math.min(
+              selectedOffer.offeredQuantity,
+              selectedOffer.remainingQuantity ?? selectedOffer.offeredQuantity
+          )
+        : 0;
+
     const orderedQuantity = Number(quantity);
 
     const validQuantity =
+        Boolean(selectedOffer) &&
+        isLinked &&
+        remainingOfferQty > 0 &&
         quantity.trim() !== "" &&
         Number.isSafeInteger(orderedQuantity) &&
         orderedQuantity > 0 &&
-        Boolean(selectedOffer) &&
-        orderedQuantity <= selectedOffer.offeredQuantity;
+        orderedQuantity <= remainingOfferQty;
 
     const totalMinor =
         selectedOffer && validQuantity
@@ -53,6 +83,7 @@ export default function CreatePurchaseOrderDialog({
             .then((data) => {
                 if (!active) return;
                 setOffers(data.offers || []);
+                setEmptyMessage(data.message || "");
             })
             .catch((requestError) => {
                 if (!active) return;
@@ -74,7 +105,7 @@ export default function CreatePurchaseOrderDialog({
 
         if (!validQuantity || !Number.isSafeInteger(totalMinor)) {
             setError(
-                "Select an offer and enter a valid quantity within its offered quantity."
+                "Select a linked offer with remaining allowance and enter a valid quantity."
             );
             return;
         }
@@ -111,6 +142,27 @@ export default function CreatePurchaseOrderDialog({
 
     const disabled = saving || uncertain;
 
+    const offerOptionLabel = (offer) => {
+        const partLabel =
+            offer.part?.name || offer.partName || "Unlinked part";
+        const codeLabel = offer.specificationCode || offer.part?.partCode || "";
+        const available = Math.min(
+            offer.offeredQuantity,
+            offer.remainingQuantity ?? offer.offeredQuantity
+        );
+
+        let statusTag = `${available} rem.`;
+        if (!offer.part?._id) {
+            statusTag = "Unlinked";
+        } else if (available <= 0) {
+            statusTag = "Fully ordered";
+        } else if (offer.source === "DEMO") {
+            statusTag = `Demo · ${available} rem.`;
+        }
+
+        return `${partLabel} — ${offer.supplierName}${codeLabel ? ` | ${codeLabel}` : ""} | ${statusTag}`;
+    };
+
     return (
         <div
             className="purchase-modal-backdrop"
@@ -131,7 +183,10 @@ export default function CreatePurchaseOrderDialog({
                     <div>
                         <div className="purchase-eyebrow">Purchase management</div>
                         <h2 id="create-purchase-title">Create Purchase Order</h2>
-                        <p>Select an approved supplier offer and enter the order quantity.</p>
+                        <p>
+                            Select an approved supplier offer and enter the order
+                            quantity.
+                        </p>
                     </div>
                     <button
                         type="button"
@@ -147,8 +202,8 @@ export default function CreatePurchaseOrderDialog({
                 <form className="purchase-form" onSubmit={handleSubmit}>
                     <div className="purchase-dialog-content">
                         <Notice type="info">
-                            Manager approval is required before this order can be emailed.
-                            Creating an order does not increase stock.
+                            Manager approval is required before this order can be
+                            emailed. Creating an order does not increase stock.
                         </Notice>
 
                         {error && <Notice type="error">{error}</Notice>}
@@ -159,7 +214,8 @@ export default function CreatePurchaseOrderDialog({
                             </div>
                         ) : offers.length === 0 ? (
                             <Notice type="warning">
-                                No selected supplier offers are available.
+                                {emptyMessage ||
+                                    "No selected supplier offers are available."}
                             </Notice>
                         ) : (
                             <>
@@ -172,17 +228,32 @@ export default function CreatePurchaseOrderDialog({
                                         required
                                         value={offerReference}
                                         disabled={disabled}
-                                        onChange={(event) =>
-                                            setOfferReference(event.target.value)
-                                        }
+                                        onChange={(event) => {
+                                            const nextRef = event.target.value;
+                                            const nextOffer = offers.find(
+                                                (item) => item.reference === nextRef
+                                            );
+                                            const nextMax = nextOffer
+                                                ? Math.min(
+                                                      nextOffer.offeredQuantity,
+                                                      nextOffer.remainingQuantity ??
+                                                          nextOffer.offeredQuantity
+                                                  )
+                                                : 0;
+                                            setOfferReference(nextRef);
+                                            setQuantity(nextMax > 0 ? "1" : "0");
+                                            setError("");
+                                        }}
                                     >
-                                        <option value="">Choose a supplier offer</option>
+                                        <option value="">
+                                            Choose a supplier offer
+                                        </option>
                                         {offers.map((offer) => (
                                             <option
                                                 key={offer.reference}
                                                 value={offer.reference}
                                             >
-                                                {offer.part.name} — {offer.supplierName}
+                                                {offerOptionLabel(offer)}
                                             </option>
                                         ))}
                                     </select>
@@ -192,29 +263,104 @@ export default function CreatePurchaseOrderDialog({
                                     <>
                                         {selectedOffer.source === "DEMO" && (
                                             <Notice type="warning">
-                                                This is a development demo offer. Shared
-                                                supplier-offer integration is pending.
+                                                This is a development demo offer
+                                                (enabled via environment flag).
                                             </Notice>
                                         )}
+
+                                        {!isLinked && (
+                                            <Notice type="warning">
+                                                This selected offer cannot be ordered
+                                                yet because it is not linked to an
+                                                inventory part (
+                                                {matchMethodLabel(
+                                                    selectedOffer.partMatchMethod
+                                                )}
+                                                ). Open Supplier Quotation Comparison
+                                                to link the requirement to an
+                                                inventory part.
+                                            </Notice>
+                                        )}
+
+                                        {isLinked && remainingOfferQty <= 0 && (
+                                            <Notice type="warning">
+                                                All units for this selected
+                                                requirement have already been
+                                                allocated to active purchase orders.
+                                            </Notice>
+                                        )}
+
+                                        {selectedOffer.source === "F3" &&
+                                            isLinked &&
+                                            selectedOffer.partMatchMethod !==
+                                                "EXPLICIT" && (
+                                                <Notice type="info">
+                                                    Matched to inventory part{" "}
+                                                    <strong>
+                                                        {selectedOffer.part.partCode}
+                                                    </strong>{" "}
+                                                    via{" "}
+                                                    {matchMethodLabel(
+                                                        selectedOffer.partMatchMethod
+                                                    )}
+                                                    . Linking it explicitly in
+                                                    Supplier Quotation Comparison is
+                                                    recommended.
+                                                </Notice>
+                                            )}
 
                                         <div className="purchase-detail-card">
                                             <h3>Selected offer details</h3>
                                             <dl className="purchase-detail-list">
                                                 <div>
-                                                    <dt>Part</dt>
-                                                    <dd>{selectedOffer.part.name}</dd>
+                                                    <dt>Source</dt>
+                                                    <dd>
+                                                        {selectedOffer.source === "F3"
+                                                            ? "Supplier Comparison (F3)"
+                                                            : "Demo Fixture"}
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt>Inventory part</dt>
+                                                    <dd>
+                                                        {selectedOffer.part
+                                                            ? `${selectedOffer.part.name} (${selectedOffer.part.partCode})`
+                                                            : `${selectedOffer.partName || "—"} (Unlinked)`}
+                                                    </dd>
                                                 </div>
                                                 <div>
                                                     <dt>Supplier</dt>
                                                     <dd>{selectedOffer.supplierName}</dd>
                                                 </div>
                                                 <div>
+                                                    <dt>Specification code</dt>
+                                                    <dd>
+                                                        {selectedOffer.specificationCode ||
+                                                            "—"}
+                                                    </dd>
+                                                </div>
+                                                <div>
                                                     <dt>Specification</dt>
                                                     <dd>{selectedOffer.specification}</dd>
                                                 </div>
                                                 <div>
-                                                    <dt>Offered quantity</dt>
-                                                    <dd>{selectedOffer.offeredQuantity}</dd>
+                                                    <dt>Offered / Required qty</dt>
+                                                    <dd>
+                                                        {selectedOffer.offeredQuantity} /{" "}
+                                                        {selectedOffer.requiredQuantity ??
+                                                            selectedOffer.offeredQuantity}
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt>Already allocated</dt>
+                                                    <dd>
+                                                        {selectedOffer.allocatedQuantity ??
+                                                            0}
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt>Remaining orderable</dt>
+                                                    <dd>{remainingOfferQty}</dd>
                                                 </div>
                                                 <div>
                                                     <dt>Unit price</dt>
@@ -247,7 +393,10 @@ export default function CreatePurchaseOrderDialog({
                                             </dl>
                                         </div>
 
-                                        <div className="purchase-field" style={{ marginTop: 16 }}>
+                                        <div
+                                            className="purchase-field"
+                                            style={{ marginTop: 16 }}
+                                        >
                                             <label htmlFor="purchase-order-quantity">
                                                 Order quantity *
                                             </label>
@@ -256,29 +405,35 @@ export default function CreatePurchaseOrderDialog({
                                                 required
                                                 type="number"
                                                 min="1"
-                                                max={selectedOffer.offeredQuantity}
+                                                max={Math.max(1, remainingOfferQty)}
                                                 step="1"
                                                 value={quantity}
-                                                disabled={disabled}
+                                                disabled={
+                                                    disabled ||
+                                                    !isLinked ||
+                                                    remainingOfferQty <= 0
+                                                }
                                                 onChange={(event) =>
                                                     setQuantity(event.target.value)
                                                 }
                                             />
                                             <small>
-                                                Maximum available offer quantity:{" "}
-                                                {selectedOffer.offeredQuantity}.
+                                                Maximum remaining orderable quantity:{" "}
+                                                {remainingOfferQty}.
                                             </small>
                                         </div>
 
-                                        <div className="purchase-detail-card">
-                                            <div className="purchase-eyebrow">
-                                                Order estimate
+                                        {Number.isSafeInteger(totalMinor) && (
+                                            <div className="purchase-detail-card">
+                                                <div className="purchase-eyebrow">
+                                                    Order estimate
+                                                </div>
+                                                <strong>
+                                                    Total including delivery:{" "}
+                                                    {formatPurchaseMoney(totalMinor)}
+                                                </strong>
                                             </div>
-                                            <strong>
-                                                Total including delivery:{" "}
-                                                {formatPurchaseMoney(totalMinor)}
-                                            </strong>
-                                        </div>
+                                        )}
                                     </>
                                 )}
                             </>
