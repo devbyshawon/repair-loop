@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
 import AuthBranding from "../../components/auth/AuthBranding";
 import { registerCustomer, googleRegister } from "../../services/authService";
 import { saveSession as saveAuthSession } from "../../utils/authSession";
-
 import bangladeshFlag from "../../assets/icons/bangladesh.svg";
 import googleIcon from "../../assets/icons/google.svg"
 import { PasswordVisibilityIcon } from "../../components/auth/PasswordVisibilityIcon";
@@ -45,7 +43,6 @@ const RegisterPage = () => {
 
     const validateForm = () => {
         const newErrors = {};
-
         const fullName = formData.fullName.trim();
         const email = formData.email.trim().toLowerCase();
         const phone = formData.phone.replace(/\D/g, "");
@@ -145,7 +142,6 @@ const RegisterPage = () => {
             };
 
             const response = await registerCustomer(registrationData);
-
             if (response.success) {
                 setFormData({
                     fullName: "",
@@ -182,7 +178,6 @@ const RegisterPage = () => {
             setIsSubmitting(false);
         }
     };
-
     
     const handleGoogleRegistration = async (codeResponse) => {
         if (!formData.acceptedTerms) {
@@ -213,8 +208,9 @@ const RegisterPage = () => {
 
             saveAuthSession(response.token, response.user, false);
 
-            setMessageType("success");
-            setServerMessage(response.message);
+            navigate("/dashboard", {
+                replace: true,
+            });
 
         } catch (error) {
             setMessageType("error");
@@ -230,7 +226,6 @@ const RegisterPage = () => {
         }
     };
 
-    
     const startGoogleRegistration = () => {
         if (!formData.acceptedTerms) {
             setErrors((previous) => ({
@@ -277,7 +272,6 @@ const RegisterPage = () => {
 
     return (
         <div className="auth-page">
-
             {/* LEFT BRANDING PANEL */}
             <AuthBranding
                 title={<>Welcome to<br />RepairLoop</>}
@@ -293,7 +287,6 @@ const RegisterPage = () => {
 
             {/* RIGHT REGISTRATION AREA */}
             <main className="auth-main">
-
                 <section className="auth-card">
 
                     {/* FORM HEADING */}
@@ -306,8 +299,6 @@ const RegisterPage = () => {
                     </p>
 
                     {/* GOOGLE REGISTRATION */}
-
-                    
                     <button
                         type="button"
                         className="auth-google-button"
@@ -328,7 +319,6 @@ const RegisterPage = () => {
                     {/* EMAIL DIVIDER */}
                     <div className="auth-divider">
                         <span className="auth-divider-line"></span>
-
                         <span className="auth-divider-text">
                             OR REGISTER WITH EMAIL
                         </span>
@@ -341,7 +331,6 @@ const RegisterPage = () => {
 
                         {/* FULL NAME */}
                         <div className="auth-field auth-field--name">
-
                             <label
                                 htmlFor="fullName"
                                 className="auth-label"
@@ -374,7 +363,6 @@ const RegisterPage = () => {
 
                         {/* EMAIL */}
                         <div className="auth-field auth-field--email">
-
                             <label
                                 htmlFor="email"
                                 className="auth-label"
@@ -406,7 +394,6 @@ const RegisterPage = () => {
 
                         {/* PHONE NUMBER */}
                         <div className="auth-field auth-field--phone">
-
                             <label
                                 htmlFor="phone"
                                 className="auth-label"
@@ -455,7 +442,6 @@ const RegisterPage = () => {
 
                         {/* PASSWORD */}
                         <div className="auth-field auth-field--password">
-
                             <label
                                 htmlFor="password"
                                 className="auth-label"
@@ -464,7 +450,6 @@ const RegisterPage = () => {
                             </label>
 
                             <div className="auth-password-wrapper">
-
                                 <input
                                     id="password"
                                     type={showPassword ? "text" : "password"}
@@ -504,7 +489,6 @@ const RegisterPage = () => {
 
                         {/* CONFIRM PASSWORD */}
                         <div className="auth-field auth-field--confirm-password">
-
                             <label
                                 htmlFor="confirmPassword"
                                 className="auth-label"
@@ -513,7 +497,6 @@ const RegisterPage = () => {
                             </label>
 
                             <div className="auth-password-wrapper">
-
                                 <input
                                     id="confirmPassword"
                                     type={
@@ -559,7 +542,6 @@ const RegisterPage = () => {
 
                         {/* TERMS AND CONDITIONS */}
                         <div className="auth-terms">
-
                             <input
                                 id="acceptedTerms"
                                 type="checkbox"
@@ -613,7 +595,7 @@ const RegisterPage = () => {
                         {/* LOGIN LINK */}
                         <p className="auth-login-link">
                             Already have an account?{" "}
-                            <a href="/login">Log in</a>
+                            <Link to="/login">Log in</Link>
                         </p>
 
                     </form>

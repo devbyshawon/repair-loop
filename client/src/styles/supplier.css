@@ -1,0 +1,379 @@
+.suppliers-page,
+.suppliers-page *,
+.suppliers-page *::before,
+.suppliers-page *::after {
+    box-sizing: border-box;
+}
+
+.suppliers-page .warranty-page-inner {
+    min-width: 0;
+}
+
+.suppliers-page .warranty-page-heading {
+    min-width: 0;
+}
+
+.suppliers-page .warranty-header-actions {
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.suppliers-active-meta {
+    display: inline-block;
+    margin-top: 10px;
+    color: #81747A;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.suppliers-eyebrow {
+    margin: 0 0 6px;
+    color: #81747A;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+/* Override repair-warranty.css field sizing (default width: 80%) */
+.suppliers-page .warranty-field > span i {
+    color: #A52B35;
+    font-style: normal;
+}
+
+.suppliers-page .warranty-field input,
+.suppliers-page .warranty-field select,
+.suppliers-page .warranty-field textarea {
+    width: 100%;
+    min-height: 44px;
+    font-size: 13px;
+}
+
+.suppliers-page .warranty-field textarea {
+    min-height: 105px;
+}
+
+.suppliers-page .warranty-field small {
+    color: #81747A;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   REQUIREMENT LOOKUP & ACTION CARDS
+========================================================= */
+
+.suppliers-lookup-card {
+    min-width: 0;
+}
+
+.suppliers-requirement-lookup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+}
+
+.suppliers-requirement-lookup .warranty-field {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.suppliers-action-card .customer-panel-heading {
+    margin-bottom: 0;
+}
+
+/* =========================================================
+   KPI / OVERVIEW / SELECTED GRIDS
+========================================================= */
+
+.suppliers-overview-grid,
+.suppliers-selected-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+}
+
+.suppliers-metric-card {
+    background: #FFF8F3;
+}
+
+.suppliers-metric-card small {
+    display: block;
+    color: #81747A;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.suppliers-metric-card h2 {
+    margin: 6px 0 0;
+    color: #3E102A;
+    font-size: 21px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.suppliers-overview-code {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.suppliers-specification {
+    margin-top: 18px;
+}
+
+.suppliers-specification > p:last-child {
+    margin: 0;
+    color: #55434D;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   COMPARISON TABLE & EMPTY STATE
+========================================================= */
+
+.suppliers-ineligibility-list {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: #A52B35;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.suppliers-page .warranty-table input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #FF9D28;
+    cursor: pointer;
+}
+
+.suppliers-page .warranty-table input[type="radio"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.suppliers-selection-hint {
+    margin: 14px 0 0;
+    color: #81747A;
+    font-size: 13px;
+}
+
+.suppliers-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 36px 20px;
+    color: #81747A;
+    text-align: center;
+}
+
+.suppliers-empty-state strong {
+    color: #3E102A;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.suppliers-empty-state span {
+    max-width: 460px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.suppliers-empty-state .warranty-primary-action {
+    margin-top: 8px;
+}
+
+/* =========================================================
+   MODALS (FORM & SELECTION)
+========================================================= */
+
+.suppliers-page .warranty-modal {
+    max-width: 720px;
+    background: #FFFFFF;
+}
+
+.suppliers-page .warranty-modal > form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.suppliers-page .warranty-modal-eyebrow {
+    margin: 0;
+}
+
+.suppliers-page .warranty-modal-header h2 {
+    margin: 6px 0 8px;
+}
+
+.suppliers-page .warranty-modal-header p:not(.warranty-modal-eyebrow) {
+    margin: 0;
+    color: #81747A;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.suppliers-page .warranty-modal-close {
+    flex-shrink: 0;
+}
+
+.suppliers-page .warranty-modal-close:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.suppliers-page .warranty-modal-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.suppliers-modal-note {
+    background: #FFF8F3;
+}
+
+.suppliers-modal-note strong {
+    display: block;
+    color: #3E102A;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.suppliers-modal-note p {
+    margin: 6px 0 0;
+    color: #65545D;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.suppliers-selection-preview {
+    padding: 17px;
+    border: 1px solid #F0E7E1;
+    border-radius: 12px;
+    background: #FFF8F3;
+}
+
+.suppliers-selection-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.suppliers-selection-preview-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.suppliers-selection-preview-grid small {
+    color: #81747A;
+    font-size: 12px;
+}
+
+.suppliers-selection-preview-grid strong {
+    color: #3E102A;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 700px) {
+    .suppliers-requirement-lookup {
+        grid-template-columns: 1fr;
+    }
+
+    .suppliers-requirement-lookup > button,
+    .suppliers-action-card .customer-panel-heading > button,
+    .suppliers-page .warranty-header-actions > button {
+        width: 100%;
+    }
+
+    .suppliers-page .warranty-table-wrap {
+        overflow: visible;
+    }
+
+    .suppliers-page .warranty-table,
+    .suppliers-page .warranty-table thead,
+    .suppliers-page .warranty-table tbody,
+    .suppliers-page .warranty-table tr,
+    .suppliers-page .warranty-table th,
+    .suppliers-page .warranty-table td {
+        display: block;
+    }
+
+    .suppliers-page .warranty-table {
+        min-width: 0;
+    }
+
+    .suppliers-page .warranty-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .suppliers-page .warranty-table tbody {
+        display: grid;
+        gap: 13px;
+    }
+
+    .suppliers-page .warranty-table tbody tr {
+        overflow: hidden;
+        border: 1px solid #F0E7E1;
+        border-radius: 11px;
+        background: #FFFFFF;
+    }
+
+    .suppliers-page .warranty-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+        min-width: 0;
+        padding: 11px 12px;
+        border-bottom: 1px solid #F3ECE7;
+        font-size: 12px;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .suppliers-page .warranty-table tbody td::before {
+        flex: 0 0 38%;
+        color: #81747A;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.035em;
+        text-align: left;
+        text-transform: uppercase;
+        content: attr(data-label);
+    }
+
+    .suppliers-page .warranty-table tbody td:last-child {
+        border-bottom: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .suppliers-selection-preview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .suppliers-page .warranty-modal-footer > button {
+        flex: 1;
+    }
+}

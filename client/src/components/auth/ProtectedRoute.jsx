@@ -1,14 +1,7 @@
 import { Navigate } from "react-router-dom";
 import { getSession } from "../../utils/authSession";
 
-const VALID_ROLES = [
-    "Customer",
-    "Manager",
-    "Technician",
-    "Inventory Officer",
-    "Delivery Staff",
-    "Admin",
-];
+const VALID_ROLES = ["Customer", "Manager", "Technician", "Inventory Officer", "Delivery Staff", "Admin"];
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
     const session = getSession();
@@ -16,7 +9,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
         return <Navigate to="/login" replace />;
     }
 
-    const userRole = session.user.role;
+    const userRole = session?.user?.role;
     if (!VALID_ROLES.includes(userRole)) {
         return <Navigate to="/login" replace />;
     }

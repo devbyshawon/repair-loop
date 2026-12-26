@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const User = require("../models/User");
 
 const authenticateUser = async (req, res, next) => {
@@ -11,8 +12,8 @@ const authenticateUser = async (req, res, next) => {
             });
         }
 
-        const token = authHeader.split(" ")[1];
-        if (!token) {
+        const token = authHeader.slice(7).trim();
+        if (!token || token.includes(" ")) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid authentication token.",
@@ -20,6 +21,7 @@ const authenticateUser = async (req, res, next) => {
         }
 
         if (!process.env.JWT_SECRET) {
+            console.error("JWT_SECRET is not configured.");
             return res.status(500).json({
                 success: false,
                 message: "Authentication configuration error.",
@@ -30,8 +32,11 @@ const authenticateUser = async (req, res, next) => {
         try {
             decoded = jwt.verify(token, process.env.JWT_SECRET);
         } catch (error) {
-            if (error.name === "TokenExpiredError" || 
-                error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
+            if (
+                error.name === "TokenExpiredError" ||
+                error.name === "JsonWebTokenError" ||
+                error.name === "NotBeforeError"
+            ) {
                 return res.status(401).json({
                     success: false,
                     message: "Invalid or expired authentication token.",
@@ -40,7 +45,12 @@ const authenticateUser = async (req, res, next) => {
             throw error;
         }
 
-        if (!decoded || typeof decoded !== "object" || !decoded.id) {
+        if (
+            !decoded ||
+            typeof decoded !== "object" ||
+            typeof decoded.id !== "string" ||
+            !mongoose.isValidObjectId(decoded.id)
+        ) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid authentication token.",
@@ -61,12 +71,12 @@ const authenticateUser = async (req, res, next) => {
             });
         }
 
-        // Use the current database user only not google client.
+        // Always use the current database user as the authentication source.
         req.user = user;
-        next();
+        return next();
     } catch (error) {
         console.error("Authentication middleware error:", error);
-        next(error);
+        return next(error);
     }
 };
 
