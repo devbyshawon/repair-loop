@@ -60,7 +60,7 @@ export default function TransportTaskCard({
 
         const details =
             dialog === "assignment"
-                ? { assignedTo: assignedId }
+                ? { deliveryStaffId: assignedId }
                 : dialog === "cancel"
                     ? { reason: notes }
                     : { notes };
