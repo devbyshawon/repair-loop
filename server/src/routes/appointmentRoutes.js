@@ -51,6 +51,12 @@ router.patch(
     controller.updateSlot
 );
 
+router.get(
+    "/technicians",
+    authorizeRoles(...appointmentManagers),
+    controller.listTechnicians
+);
+
 // Appointment booking and listing
 router.get(
     "/",

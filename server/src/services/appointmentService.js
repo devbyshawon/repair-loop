@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 const { randomBytes } = require("crypto");
 
@@ -140,10 +139,6 @@ const startTransaction = async (callback) => {
     }
 };
 
-// -----------------------------------------------------------------------------
-// SERVICE TYPES
-// -----------------------------------------------------------------------------
-
 const listServiceTypes = async ({ includeInactive = false } = {}) => {
     const filter = includeInactive ? {} : { isActive: true };
 
@@ -151,6 +146,16 @@ const listServiceTypes = async ({ includeInactive = false } = {}) => {
         .populate("createdBy", "fullName email role")
         .populate("updatedBy", "fullName email role")
         .sort({ name: 1 })
+        .lean();
+};
+
+const listTechnicians = async () => {
+    return User.find({
+        role: "Technician",
+        isActive: true,
+    })
+        .select("_id fullName")
+        .sort({ fullName: 1 })
         .lean();
 };
 
@@ -276,10 +281,6 @@ const updateServiceType = async (serviceId, body, actor) => {
 
     return service;
 };
-
-// -----------------------------------------------------------------------------
-// SLOT MANAGEMENT
-// -----------------------------------------------------------------------------
 
 const createSlot = async (body, actor) => {
     if (!STAFF_ROLES.includes(actor.role)) {
@@ -478,10 +479,6 @@ const updateSlot = async (slotId, body, actor) => {
     return slot;
 };
 
-// -----------------------------------------------------------------------------
-// CAPACITY CONTROL
-// -----------------------------------------------------------------------------
-
 const reserveSlot = async (slotId, session) => {
     const now = new Date();
 
@@ -527,10 +524,6 @@ const releaseSlot = async (slotId, session) => {
         fail("Unable to release the original appointment slot.", 409);
     }
 };
-
-// -----------------------------------------------------------------------------
-// BOOKING
-// -----------------------------------------------------------------------------
 
 const bookAppointment = async (body, actor) => {
     if (actor.role !== "Customer") {
@@ -586,10 +579,6 @@ const bookAppointment = async (body, actor) => {
         return appointment;
     });
 };
-
-// -----------------------------------------------------------------------------
-// APPOINTMENT LISTING AND ACCESS
-// -----------------------------------------------------------------------------
 
 const listAppointments = async (query, actor) => {
     if (!["Customer", ...STAFF_ROLES].includes(actor.role)) {
@@ -680,10 +669,6 @@ const getAppointment = async (appointmentId, actor) => {
     return appointment;
 };
 
-// -----------------------------------------------------------------------------
-// CANCELLATION
-// -----------------------------------------------------------------------------
-
 const cancelAppointment = async (appointmentId, body, actor) => {
     requireId(appointmentId, "appointment ID");
 
@@ -738,10 +723,6 @@ const cancelAppointment = async (appointmentId, body, actor) => {
         return appointment;
     });
 };
-
-// -----------------------------------------------------------------------------
-// RESCHEDULING
-// -----------------------------------------------------------------------------
 
 const rescheduleAppointment = async (appointmentId, body, actor) => {
     requireId(appointmentId, "appointment ID");
@@ -817,10 +798,6 @@ const rescheduleAppointment = async (appointmentId, body, actor) => {
     });
 };
 
-// -----------------------------------------------------------------------------
-// ATTENDANCE
-// -----------------------------------------------------------------------------
-
 const recordAttendance = async (appointmentId, body, actor) => {
     requireId(appointmentId, "appointment ID");
 
@@ -891,6 +868,7 @@ const recordAttendance = async (appointmentId, body, actor) => {
 module.exports = {
     AppointmentError,
     listServiceTypes,
+    listTechnicians,
     createServiceType,
     updateServiceType,
     createSlot,

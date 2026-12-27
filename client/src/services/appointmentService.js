@@ -53,6 +53,9 @@ export const createAppointmentService = (token) => {
         updateSlot: (id, body) =>
             patch(`/appointments/slots/${id}`, body),
 
+        listTechnicians: () =>
+            get("/appointments/technicians"),
+
         listAppointments: (params = {}) =>
             get("/appointments", params),
 

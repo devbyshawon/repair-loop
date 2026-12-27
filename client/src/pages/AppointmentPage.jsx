@@ -73,6 +73,10 @@ const AppointmentPage = () => {
     const [attendanceTarget, setAttendanceTarget] = useState(null);
     const [cancelTarget, setCancelTarget] = useState(null);
 
+    const [technicians, setTechnicians] = useState([]);
+    const [techniciansLoading, setTechniciansLoading] = useState(false);
+    const [techniciansError, setTechniciansError] = useState("");
+
     const [serviceForm, setServiceForm] = useState({
         name: "",
         code: "",
@@ -154,6 +158,47 @@ const AppointmentPage = () => {
     useEffect(() => {
         loadStaffSlots();
     }, [loadStaffSlots]);
+
+    useEffect(() => {
+        if (!isManagement || !session?.token) {
+            setTechnicians([]);
+            return;
+        }
+
+        let isMounted = true;
+
+        const loadTechnicians = async () => {
+            setTechniciansLoading(true);
+            setTechniciansError("");
+
+            try {
+                const data = await createAppointmentService(
+                    session.token
+                ).listTechnicians();
+
+                if (isMounted) {
+                    setTechnicians(Array.isArray(data) ? data : []);
+                }
+            } catch (error) {
+                if (isMounted) {
+                    setTechnicians([]);
+                    setTechniciansError(
+                        error.message || "Unable to load technicians."
+                    );
+                }
+            } finally {
+                if (isMounted) {
+                    setTechniciansLoading(false);
+                }
+            }
+        };
+
+        loadTechnicians();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [isManagement, session?.token]);
 
     const resetMessages = () => {
         setError("");
@@ -1171,8 +1216,9 @@ const AppointmentPage = () => {
 
                             {isManagement && (
                                 <div className="appointment-field">
-                                    <label>Assigned technician ID</label>
-                                    <input
+                                    <label>Assigned Technician</label>
+
+                                    <select
                                         value={slotForm.assignedPersonnel}
                                         onChange={(event) =>
                                             setSlotForm({
@@ -1180,12 +1226,44 @@ const AppointmentPage = () => {
                                                 assignedPersonnel: event.target.value,
                                             })
                                         }
-                                        placeholder="Technician MongoDB ObjectId"
                                         required
-                                    />
-                                    <small>
-                                        Enter the ID of an active Technician account.
-                                    </small>
+                                        disabled={
+                                            techniciansLoading ||
+                                            technicians.length === 0 ||
+                                            Boolean(techniciansError)
+                                        }
+                                    >
+                                        <option value="">
+                                            {techniciansLoading
+                                                ? "Loading technicians..."
+                                                : technicians.length === 0
+                                                    ? "No active technicians available"
+                                                    : "Select a technician"}
+                                        </option>
+
+                                        {technicians.map((technician) => (
+                                            <option
+                                                key={technician._id}
+                                                value={technician._id}
+                                            >
+                                                {technician.fullName}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    {techniciansError && (
+                                        <small className="form-error">
+                                            {techniciansError}
+                                        </small>
+                                    )}
+
+                                    {!techniciansLoading &&
+                                        !techniciansError &&
+                                        technicians.length === 0 && (
+                                            <small>
+                                                No active Technician accounts are available.
+                                            </small>
+                                        )}
                                 </div>
                             )}
 

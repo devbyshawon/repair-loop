@@ -34,6 +34,10 @@ const listServiceTypes = handle(async (req) => {
     return service.listServiceTypes({ includeInactive });
 });
 
+const listTechnicians = handle(async () => {
+    return service.listTechnicians();
+});
+
 const createServiceType = handle(async (req) => {
     return service.createServiceType(req.body, req.user);
 }, 201);
@@ -100,6 +104,7 @@ const recordAttendance = handle(async (req) => {
 
 module.exports = {
     listServiceTypes,
+    listTechnicians,
     createServiceType,
     updateServiceType,
     listSlots,
