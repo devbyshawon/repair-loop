@@ -747,3 +747,48 @@
         white-space: normal;
     }
 }
+
+
+/* F4: Loan request modal viewport and scrolling fix */
+
+.f4-workspace .repair-modal.f4-request-modal {
+    overflow-x: hidden;
+}
+
+.f4-workspace .f4-request-modal form {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.f4-workspace .f4-request-modal .repair-modal-content {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.f4-workspace .f4-request-modal .repair-form-grid {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.f4-workspace .f4-request-modal input,
+.f4-workspace .f4-request-modal textarea {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+@media (max-width: 600px) {
+    .f4-workspace .repair-modal-backdrop {
+        align-items: center;
+        padding: 10px;
+    }
+
+    .f4-workspace .repair-modal.f4-request-modal {
+        max-height: calc(100vh - 20px);
+        max-height: calc(100dvh - 20px);
+    }
+}
