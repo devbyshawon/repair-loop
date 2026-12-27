@@ -264,7 +264,7 @@ export default function PaymentHistoryPage({ initialPaymentId = null }) {
                                                         )
                                                     }
                                                 >
-                                                    View Details →
+                                                    View Details
                                                 </button>
                                             </td>
                                         </tr>

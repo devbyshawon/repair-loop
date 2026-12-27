@@ -1435,7 +1435,7 @@ export default function InvoiceListPage({
                                                     );
                                                 }}
                                             >
-                                                View Details →
+                                                View Details
                                             </button>
                                         </td>
                                     </tr>
